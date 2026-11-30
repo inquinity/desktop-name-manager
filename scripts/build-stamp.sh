@@ -4,13 +4,13 @@
 # binary. Used by the justfile and the live-kit script, so `dnm --version` says exactly what you are testing.
 #
 # Usage: scripts/build-stamp.sh [--bump] [--release] [--help]
-#   (no option)  an interim build: reported as "<version> build <build> (<commit>)" (with + if uncommitted changes)
-#   --bump       first move the build number in Version.xcconfig forward by one (`just build`, `just build-release`
-#                and the live kit do, so every build has a new number; `just test` and outskirts do not)
+#   (no option)  a development build: reported as "<version> build <release build>.<n> · <commit>[+]", + for
+#                uncommitted changes to tracked files
+#   --bump       first count this build (`just build`, `just build-release` and the live kit do, so every build has
+#                its own n; `just test` and the dead-code scan do not). Version.xcconfig is never edited by a build.
 #   --release    a release build: reported as "<version> build <build>". Only the release procedure (spec 005) uses
 #                this; it never bumps (the release commit already holds the release's build number).
-# The version and build number come from Version.xcconfig. A change to its build-number line alone does not count
-# as uncommitted (scripts/tree-state), so a bumped build of a committed tree still shows no +.
+# The version and build number come from Version.xcconfig; the dev counter is scripts/build-id's.
 #
 # Prints the linker flags on standard output, one per line (so a path with spaces stays one argument);
 # everything else goes to standard error. Read them into an array, for example:
@@ -59,24 +59,27 @@ if [[ "$kind" == "release" && "$bump" == true ]]; then
     exit 2
 fi
 
-commit="$(git -C "$repository_root" rev-parse --short HEAD)"
-# Uncommitted changes, including new files that are not ignored; a bumped build number alone is not one.
-tree_state="$("${repository_root}/scripts/tree-state")"
+# The commit, with + when tracked files have uncommitted changes (the same rule the other builds use).
+commit_id="$("${repository_root}/scripts/build-id" --commit)"
+commit="${commit_id%+}"
 dirty=0
-[[ "$tree_state" == "dirty" ]] && dirty=1
-# A release build must match its commit exactly, build number included.
-if [[ "$kind" == "release" && "$tree_state" != "clean" ]]; then
+[[ "$commit_id" == *+ ]] && dirty=1
+# A release build must match its commit exactly, and nothing untracked may sit in the tree either.
+if [[ "$kind" == "release" && -n "$(git -C "$repository_root" status --porcelain)" ]]; then
     print_colored "$COLOR_RED" "A release build must come from a clean tree."
     exit 1
 fi
 
-# The version and build number come from Version.xcconfig, the single source (as in the sibling project). A bump
-# reports the number it wrote: read back from the file, another build's bump in between could give both the same.
+# The version and build number come from Version.xcconfig, the single source. A release build carries the release
+# build number (69); any other build carries <release build>.<n> (69.3), where n counts dev builds in this clone
+# (scripts/build-id): a bump counts this build first, so no two dev builds of a clone share a number.
 version="$("${repository_root}/scripts/ver")"
-if "$bump"; then
-    build="$("${repository_root}/scripts/bump-version.sh" build)"
+if [[ "$kind" == "release" ]]; then
+    build="$("${repository_root}/scripts/build-id" --release --number)"
+elif "$bump"; then
+    build="$("${repository_root}/scripts/build-id" --bump --number)"
 else
-    build="$("${repository_root}/scripts/build-num")"
+    build="$("${repository_root}/scripts/build-id" --number)"
 fi
 
 # The file name carries the stamp, so a different commit changes the link command and forces a relink.

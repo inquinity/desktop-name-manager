@@ -1,0 +1,2 @@
+# The colour palette is declared in every script by convention; not every script uses every colour.
+disable=SC2034

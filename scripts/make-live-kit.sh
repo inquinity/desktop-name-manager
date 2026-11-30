@@ -54,7 +54,7 @@ fi
 
 commit="$(git -C "$repository_root" rev-parse --short HEAD)"
 dirty=""
-if [[ "$("${repository_root}/scripts/tree-state")" == "dirty" ]]; then
+if [[ -n "$(git -C "$repository_root" status --porcelain --untracked-files=no)" ]]; then
     dirty=" (with uncommitted changes)"
 fi
 

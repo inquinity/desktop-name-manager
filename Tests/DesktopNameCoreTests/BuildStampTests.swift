@@ -7,6 +7,7 @@ import Testing
         let stamp = try #require(BuildStamp.parse("version=0.1.0\nbuild=1\ncommit=9398ae4\ndirty=1\nkind=interim\n"))
         #expect(stamp == BuildStamp(version: "0.1.0", build: "1", commit: "9398ae4", dirty: true, isRelease: false))
         #expect(BuildStamp.parse("version=1.2.3\nbuild=17\ncommit=abc123\ndirty=0\nkind=release")?.isRelease == true)
+        #expect(BuildStamp.parse("version=1.2.3\nbuild=17.3\ncommit=abc123\ndirty=0\nkind=interim")?.build == "17.3")
     }
 
     @Test(arguments: ["", "commit=\n", "version=0.1.0\nbuild=1\ncommit=not-hex!\n", "build=1\ncommit=abc\n",
@@ -21,10 +22,10 @@ import Testing
     }
 
     @Test func otherBuildsAlsoShowTheCommit() {
-        let clean = BuildStamp(version: "0.1.0", build: "1", commit: "9398ae4", dirty: false, isRelease: false)
-        let dirty = BuildStamp(version: "0.1.0", build: "1", commit: "9398ae4", dirty: true, isRelease: false)
-        #expect(DesktopNameCoreInfo.displayVersion(stamp: clean) == "0.1.0 build 1 (9398ae4)")
-        #expect(DesktopNameCoreInfo.displayVersion(stamp: dirty) == "0.1.0 build 1 (9398ae4+)")
+        let clean = BuildStamp(version: "0.1.0", build: "1.3", commit: "9398ae4", dirty: false, isRelease: false)
+        let dirty = BuildStamp(version: "0.1.0", build: "1.3", commit: "9398ae4", dirty: true, isRelease: false)
+        #expect(DesktopNameCoreInfo.displayVersion(stamp: clean) == "0.1.0 build 1.3 · 9398ae4")
+        #expect(DesktopNameCoreInfo.displayVersion(stamp: dirty) == "0.1.0 build 1.3 · 9398ae4+")
     }
 
     @Test func aBuildWithoutAStampSaysSoInsteadOfLookingLikeARelease() {
