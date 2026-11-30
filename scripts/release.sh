@@ -9,11 +9,11 @@
 # "Release X build N" commit, signed tag), `just publish <stage>` runs these stages for it, and `record`
 # finally moves Version.xcconfig to the next revision.
 #
-# Nothing is published, pushed or changed in the tap unless that stage is run with --confirm. Credentials come
+# Nothing is published, pushed or changed in the tap unless that stage is run with --go. Credentials come
 # from the environment (DNM_SIGNING_IDENTITY, DNM_NOTARY_PROFILE) or the local, git-ignored Secrets.xcconfig
 # (SIGNING_IDENTITY, NOTARY_PROFILE); the identity can also be found in the keychain. They are never printed.
 #
-# Usage: scripts/release.sh <version> <stage> [--dry-run] [--confirm] [--tap DIR] [--uninstall-first] [--help]
+# Usage: scripts/release.sh <version> <stage> [--dry-run] [--go] [--tap DIR] [--uninstall-first] [--help]
 
 set -euo pipefail
 
@@ -43,24 +43,24 @@ stages="check build notarize verify push draft publish cask reinstall record"
 version=""
 stage=""
 dry_run=false
-confirmed=false
+go=false
 uninstall_first=false
 tap_directory=""
 temporary_directory=""
 unmet_gates=0
 
 usage() {
-    print_colored "$COLOR_YELLOW" "Usage: scripts/release.sh <version> <stage> [--dry-run] [--confirm] [--tap DIR] [--uninstall-first] [--help]"
+    print_colored "$COLOR_YELLOW" "Usage: scripts/release.sh <version> <stage> [--dry-run] [--go] [--tap DIR] [--uninstall-first] [--help]"
     print_colored "$COLOR_YELLOW" "Stages, in order: ${stages}"
     print_colored "$COLOR_YELLOW" "  check     the gates (clean tree, signed tag on HEAD, version, tests, outskirts, live checks, reviews)"
     print_colored "$COLOR_YELLOW" "  build     release build, binary checks, signing, zip and SHA-256"
     print_colored "$COLOR_YELLOW" "  notarize  submit the zip to Apple and wait (up to 30 minutes)"
     print_colored "$COLOR_YELLOW" "  verify    run a quarantined copy as a user's Mac would; compare the checksum"
-    print_colored "$COLOR_YELLOW" "  push      push main and the tag to origin (needs --confirm)"
-    print_colored "$COLOR_YELLOW" "  draft     create a draft GitHub release (needs --confirm)"
-    print_colored "$COLOR_YELLOW" "  publish   make the draft public (needs --confirm)"
-    print_colored "$COLOR_YELLOW" "  cask      test the cask in a temporary local tap, write it into --tap DIR (needs --confirm); never pushes"
-    print_colored "$COLOR_YELLOW" "  reinstall put the cask back on this Mac from the tap, once the tap serves this version (needs --confirm)"
+    print_colored "$COLOR_YELLOW" "  push      push main and the tag to origin (needs --go)"
+    print_colored "$COLOR_YELLOW" "  draft     create a draft GitHub release (needs --go)"
+    print_colored "$COLOR_YELLOW" "  publish   make the draft public (needs --go)"
+    print_colored "$COLOR_YELLOW" "  cask      test the cask in a temporary local tap, write it into --tap DIR (needs --go); never pushes"
+    print_colored "$COLOR_YELLOW" "  reinstall put the cask back on this Mac from the tap, once the tap serves this version (needs --go)"
     print_colored "$COLOR_YELLOW" "  record    append the procedure log to the gate record and start the next revision"
     print_colored "$COLOR_YELLOW" "  --uninstall-first  with cask: uninstall the cask installed on this Mac for the test (reinstall restores it)"
     print_colored "$COLOR_YELLOW" "  --dry-run  with check or build: list every unmet gate, sign ad hoc if no identity is set, send nothing"
@@ -84,7 +84,7 @@ cleanup() {
 while (($# > 0)); do
     case "$1" in
         --dry-run) dry_run=true; shift ;;
-        --confirm) confirmed=true; shift ;;
+        --go) go=true; shift ;;
         --tap) tap_directory="${2:?--tap needs a folder}"; shift 2 ;;
         --uninstall-first) uninstall_first=true; shift ;;
         -h|--help) usage; exit 0 ;;
@@ -148,11 +148,11 @@ require_command() {
     command -v "$1" >/dev/null || die "the command \"$1\" is needed for ${stage}"
 }
 
-require_confirmation() {
-    # require_confirmation <what would happen>
-    if ! "$confirmed"; then
+require_go() {
+    # require_go <what would happen>
+    if ! "$go"; then
         print_colored "$COLOR_YELLOW" "${stage} would: $1"
-        die "${stage} changes something outside this Mac; run it again with --confirm"
+        die "${stage} changes something outside this Mac; run it again with --go"
     fi
 }
 
@@ -186,7 +186,7 @@ tag_is_signed_on_head() {
     git rev-parse -q --verify "refs/tags/${tag}" >/dev/null || return 1
     [[ "$(git cat-file -t "$tag")" == "tag" ]] || return 1
     [[ "$(git rev-list -n 1 "$tag")" == "$(git rev-parse HEAD)" ]] || return 1
-    git cat-file tag "$tag" | grep -qE "BEGIN (SSH|PGP) SIGNATURE"
+    git tag -v "$tag" >/dev/null 2>&1
 }
 
 source_version() { scripts/ver; }
@@ -201,7 +201,9 @@ version_is_unreleased() { ! gh release view "$tag" --repo "$release_repository" 
 
 tests_pass() { just test >"${temporary_directory}/test.log" 2>&1; }
 
-outskirts_is_clean() { just outskirts >"${temporary_directory}/outskirts.log" 2>&1; }
+lint_passes() { just lint >"${temporary_directory}/lint.log" 2>&1; }
+
+dead_code_is_clean() { just dead-code >"${temporary_directory}/outskirts.log" 2>&1; }
 
 acknowledgements_current() { scripts/make-acknowledgements.sh --check >/dev/null 2>&1; }
 
@@ -273,7 +275,8 @@ stage_check() {
     gate "Acknowledgements.md is up to date (license check)" acknowledgements_current
     gate "every maintainer gate in ${gate_record#"${repository_root}"/} is checked" maintainer_gates_checked
     gate "just test passes" tests_pass
-    gate "just outskirts finds no unused code" outskirts_is_clean
+    gate "just lint passes (shellcheck, and the shared files are current)" lint_passes
+    gate "just dead-code finds no unused code" dead_code_is_clean
     if "$dry_run" && ((unmet_gates > 0)); then
         print_colored "$COLOR_RED" "${unmet_gates} gate(s) unmet."
         exit 1
@@ -503,7 +506,7 @@ render_release_notes() {
 }
 
 stage_push() {
-    require_confirmation "push main and the tag ${tag} to origin"
+    require_go "push main and the tag ${tag} to origin"
     tag_is_signed_on_head || die "${tag} is not a signed tag on HEAD: run just release first"
     [[ "$(git rev-parse --abbrev-ref HEAD)" == "main" ]] || die "not on main"
     git push origin main
@@ -512,7 +515,7 @@ stage_push() {
 }
 
 stage_draft() {
-    require_confirmation "create a DRAFT release ${tag} on ${release_repository} with ${zip_name} and its .sha256 (not public)"
+    require_go "create a DRAFT release ${tag} on ${release_repository} with ${zip_name} and its .sha256 (not public)"
     require_command gh
     require_file "$zip_path" build
     grep -q "Accepted" "${artifact_directory}/notarization.json" 2>/dev/null || die "the zip is not notarized: run notarize and verify first"
@@ -528,7 +531,7 @@ stage_draft() {
 }
 
 stage_publish() {
-    require_confirmation "check the draft ${tag}'s download against the recorded SHA-256, then make the release PUBLIC"
+    require_go "check the draft ${tag}'s download against the recorded SHA-256, then make the release PUBLIC"
     require_command gh
     local is_draft
     is_draft="$(gh release view "$tag" --repo "$release_repository" --json isDraft -q .isDraft 2>/dev/null)" \
@@ -538,7 +541,7 @@ stage_publish() {
     gh release download "$tag" --repo "$release_repository" --pattern "$zip_name" --dir "$downloaded"
     [[ "$(shasum -a 256 "${downloaded}/${zip_name}" | awk '{print $1}')" == "$(recorded_sha256)" ]] \
         || die "the draft's ${zip_name} does not match the recorded SHA-256"
-    gh release edit "$tag" --repo "$release_repository" --draft=false
+    gh release edit "$tag" --repo "$release_repository" --draft=false --verify-tag
     log_result "release ${tag} published"
 }
 
@@ -555,8 +558,8 @@ generate_completion_files() {
         [[ -s "${directory}/${completion_file}" ]] || die "the completion file ${completion_file} is empty"
     done
     grep -q '^#compdef dnm$' "${directory}/_dnm" || die "completions/_dnm does not start with #compdef dnm"
-    grep -q 'complete -o filenames -F _dnm dnm$' "${directory}/dnm.bash" \
-        && grep -q 'complete -o filenames -F _dnm desktop-name$' "${directory}/dnm.bash" \
+    { grep -q 'complete -o filenames -F _dnm dnm$' "${directory}/dnm.bash" \
+        && grep -q 'complete -o filenames -F _dnm desktop-name$' "${directory}/dnm.bash"; } \
         || die "completions/dnm.bash does not register both dnm and desktop-name"
     # Like the binary (security plan S7), the scripts must not carry the build folder, home folder or user name.
     local needle
@@ -565,7 +568,7 @@ generate_completion_files() {
     done
     bash -n "${directory}/dnm.bash" || die "completions/dnm.bash is not valid bash"
     if command -v zsh >/dev/null; then
-        zsh -n "${directory}/_dnm" && zsh -n "${directory}/_desktop-name" || die "a zsh completion file is not valid zsh"
+        { zsh -n "${directory}/_dnm" && zsh -n "${directory}/_desktop-name"; } || die "a zsh completion file is not valid zsh"
     fi
     log_result "completions: zsh (dnm, desktop-name) and bash files generated, registered and syntax-checked"
 }
@@ -622,7 +625,7 @@ cask_stage_exit() {
 }
 
 stage_cask() {
-    require_confirmation "test the cask in a temporary local tap (${temporary_tap}), then write Casks/desktop-name-manager.rb into the tap clone given with --tap"
+    require_go "test the cask in a temporary local tap (${temporary_tap}), then write Casks/desktop-name-manager.rb into the tap clone given with --tap"
     require_command brew
     [[ -n "$tap_directory" && -d "${tap_directory}/Casks" ]] || die "--tap must name the local clone of the tap (a folder with Casks/)"
     # The test below installs and then uninstalls a cask with the same name, which would remove an installation
@@ -715,7 +718,7 @@ stage_cask() {
 # Put the cask back on this Mac after the cask stage uninstalled it: wait until the tap serves this version (a push is
 # not visible at once; the first install after the 0.1.2 push got 0.1.1), install or upgrade, and check what a user sees.
 stage_reinstall() {
-    require_confirmation "install or upgrade desktop-name-manager ${version} from the tap on this Mac"
+    require_go "install or upgrade desktop-name-manager ${version} from the tap on this Mac"
     require_command brew
     local tap_cask="inquinity/tap/desktop-name-manager" served="" attempt
     for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
@@ -767,7 +770,12 @@ stage_record() {
         "${repository_root}/scripts/bump-version.sh" revision
     fi
     : >"$procedure_log"
-    print_colored "$COLOR_GREEN" "Appended the procedure log to ${gate_record#"${repository_root}"/} and started $(source_version) in Version.xcconfig; review and commit both."
+    git add Version.xcconfig "${gate_record#"${repository_root}"/}"
+    git diff --cached --quiet || git commit -q -m "chore: start $(source_version)
+
+- record the ${version} procedure log in the gate record
+- start $(source_version) as the target in Version.xcconfig"
+    print_colored "$COLOR_GREEN" "Recorded the ${version} procedure log in ${gate_record#"${repository_root}"/} and started $(source_version) in Version.xcconfig (committed)."
 }
 
 # --- Main ------------------------------------------------------------------------------------------

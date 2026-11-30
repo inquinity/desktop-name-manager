@@ -54,7 +54,10 @@ index_store="${repository_root}/build.noindex/$(uname -m)-apple-macosx/debug/ind
 scan_status=0
 dot_build_existed=false
 [[ -d "${repository_root}/.build" ]] && dot_build_existed=true
-outskirts scan --strict --disable-update-check --index-store-path "$index_store" \
+# A reviewed baseline (docs/dead-code-baseline.txt, written by outskirts itself) is used when there is one.
+baseline_flags=()
+[[ -f "${repository_root}/docs/dead-code-baseline.txt" ]] && baseline_flags=(--baseline "${repository_root}/docs/dead-code-baseline.txt")
+outskirts scan --strict --disable-update-check --index-store-path "$index_store" ${baseline_flags[@]+"${baseline_flags[@]}"} \
     -- --build-system native --scratch-path "${repository_root}/build.noindex" || scan_status=$?
 
 # outskirts asks SwiftPM about the package first, which can create a .build folder; we do not use it, so
