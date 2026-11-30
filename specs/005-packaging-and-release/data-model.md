@@ -44,7 +44,7 @@ Rendered from `packaging/desktop-name-manager.rb.template`; see [contracts/cask.
 ## State changes
 
 ```text
-check ──► build ──► notarize ──► verify ──► draft (--confirm) ──► publish (--confirm) ──► cask (--confirm)
+check ──► build ──► notarize ──► verify ──► draft (--go) ──► publish (--go) ──► cask (--go)
 ```
 
 Each arrow requires the previous stage's output in `build.noindex/release-artifacts/<version>/`. A failed

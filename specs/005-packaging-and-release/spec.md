@@ -29,13 +29,13 @@ Decided by the maintainer before this session (roadmap and security plan), recor
   holds the version and build number; `--version` prints `0.1.0 (1)`; 0.1.0 is build 1; `just release
   <segment>` bumps, composes `docs/release-notes/<version>.md` from `UNRELEASED.md`, commits "Release <v> build
   <n>" and makes the tag, and `just publish <stage>` runs the procedure. Tags stay signed.
-- **Version format, build numbers and when the version moves** (maintainer decision, 2026-11-06; amends the
-  item above and FR-003): `--version` prints `0.2.2 build 6` for a release and `0.2.2 build 6 (<commit>[+])`
-  for any other build. Every `just build` and `just build-release` adds one to the build number in
-  `Version.xcconfig` (`just test` and outskirts do not, so the release check leaves the tagged tree clean), and
-  `just release` adds one for the release itself. The version is the one being worked on: `just release` takes
-  no segment and releases it, the `record` stage moves it to the next revision, and `just bump <segment>` moves
-  it by hand. A change to the build-number line alone does not count as an uncommitted change.
+- **Version format, build numbers and when the version moves** (maintainer decision, 2026-11-30; replaces the
+  2026-11-06 decision and FR-003's `build` format): `--version` prints `0.5.1 build 69` for a release and
+  `0.5.1 build 69.3 · <commit>[+]` for any other build. `Version.xcconfig` holds the target version and the
+  release build number, which only `just release` changes (it adds one, in the release commit). Development
+  builds count themselves, `<release build>.<n>`, in the git common directory (`scripts/build-id`), so a build never
+  edits the file. `just release` takes no segment and releases the target; the `record` stage starts the next
+  revision; `just bump <minor|major>` raises the target above the latest release.
 
 Asked in this session:
 

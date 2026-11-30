@@ -1,10 +1,10 @@
 # Contract: `scripts/release.sh`
 
 ```text
-scripts/release.sh <version> <stage> [--dry-run] [--confirm] [--tap DIR] [--help]
+scripts/release.sh <version> <stage> [--dry-run] [--go] [--tap DIR] [--help]
 just release                                  # before the stages: new build number, notes, "Release X build N", signed tag
-just bump <major|minor|revision>              # start a next version other than the next revision
-just publish <stage> [--confirm] ...          # a stage for the version in Version.xcconfig
+just bump <major|minor|revision>              # raise the target above the latest release
+just publish <stage> [--go] ...          # a stage for the version in Version.xcconfig
 ```
 
 Run from the repository root on the maintainer's Mac. Stages run in the order `check`, `build`, `notarize`,
@@ -17,11 +17,11 @@ stage's output in `build.noindex/release-artifacts/<version>/`.
 | `build` | (From 0.4.0, amendment-app.md: builds `dnm` and the app, assembles the bundle with `scripts/make-app.sh`, runs the binary checks on both executables, signs `Helpers/dnm` and then the app (hardened runtime, timestamp, no entitlements, verified with `--deep --strict`), and zips the payload folder as `desktop-name-manager-<version>-arm64.zip`. The text below is the 0.1 to 0.3 form.) Release build for arm64 with the release stamp; `dnm --version` equals `<version>`; binary checks (no build folder, home folder or user name in `strings`; only allowed libraries in `otool -L`); sign (hardened runtime, timestamp, no entitlements); verify the signature; generate the shell completion files from the binary (`completions/_dnm`, `completions/_desktop-name`, `completions/dnm.bash`; fail if one is missing, empty, unregistered or carries a build or home path; syntax-checked); zip `dnm`, `LICENSE`, `Acknowledgements.md`, `completions/` and the license files of the components in the binary (`Licenses/swift-argument-parser-LICENSE.txt`) with `ditto`; SHA-256. | no |
 | `notarize` | Submit the zip, wait up to 30 minutes, require "Accepted"; on failure fetch Apple's log and stop. From 0.4.0: then staple the ticket to the app, validate it, and zip again (the checksum is of the stapled zip). | no (sends the zip to Apple) |
 | `verify` | (From 0.4.0: the quarantined app must verify with `--deep --strict`, have a valid stapled ticket, and pass `spctl --assess` as Notarized Developer ID; `syspolicy_check` must report nothing; `Helpers/dnm --version` runs quarantined.) Unzip to a temporary folder, mark the binary as downloaded, run `dnm --version` (macOS's first-run check), `syspolicy_check distribution`, compare the SHA-256; results go to the procedure log. | no |
-| `push` | Pushes `main` and the signed tag to `origin`. | **yes** (the code and tag). Needs `--confirm` |
-| `draft` | `gh release create v<version> --draft --verify-tag` with the zip, the `.sha256` file and the rendered release notes. | a **draft**, not public. Needs `--confirm` |
-| `publish` | Turns the draft public. | **yes**. Needs `--confirm` |
-| `cask` | Renders the cask into the local tap clone given by `--tap`, runs `brew audit --cask --strict --online` and a local-tap install, run and uninstall test, then prints the `git` commands to commit and push the tap. Never pushes. | no (prints the push). Needs `--confirm` |
-| `reinstall` | After `cask --uninstall-first` removed the cask from this Mac and the tap has been pushed: wait until the tap serves the version, install or upgrade only if the installed version differs, and check that `dnm --version` and `desktop-name --version` equal the release and every completion file is in place. | **yes**, with `--confirm` (installs software on this Mac) |
+| `push` | Pushes `main` and the signed tag to `origin`. | **yes** (the code and tag). Needs `--go` |
+| `draft` | `gh release create v<version> --draft --verify-tag` with the zip, the `.sha256` file and the rendered release notes. | a **draft**, not public. Needs `--go` |
+| `publish` | Turns the draft public. | **yes**. Needs `--go` |
+| `cask` | Renders the cask into the local tap clone given by `--tap`, runs `brew audit --cask --strict --online` and a local-tap install, run and uninstall test, then prints the `git` commands to commit and push the tap. Never pushes. | no (prints the push). Needs `--go` |
+| `reinstall` | After `cask --uninstall-first` removed the cask from this Mac and the tap has been pushed: wait until the tap serves the version, install or upgrade only if the installed version differs, and check that `dnm --version` and `desktop-name --version` equal the release and every completion file is in place. | **yes**, with `--go` (installs software on this Mac) |
 | `record` | Moves `Version.xcconfig` to the next revision (the build number stays), then appends the procedure log (kept in the build folder so the tree stays clean during the release) to the gate record; the maintainer reviews and commits both. Stages run after it name the next version. | no |
 
 ## Options
@@ -29,7 +29,7 @@ stage's output in `build.noindex/release-artifacts/<version>/`.
 - `--dry-run`: runs `check` (reporting every unmet gate instead of stopping at the first) and `build`
   (signing ad hoc when `DNM_SIGNING_IDENTITY` is not set), then prints what `notarize`, `verify`, `draft`,
   `publish` and `cask` would do. Sends nothing anywhere.
-- `--confirm`: required by `push`, `draft`, `publish`, `cask` and `reinstall`; without it they print what they would do
+- `--go`: required by `push`, `draft`, `publish`, `cask` and `reinstall`; without it they print what they would do
   and exit 1.
 - `--uninstall-first`: with `cask`, allows the stage to uninstall the cask installed on this Mac, after the audit has
   passed and only then, because the test installs the cask under its real name. Without it the stage refuses while the
@@ -49,7 +49,7 @@ variable's name only.
 
 ## Exit codes
 
-`0` success; `1` a gate or step failed, or a stage needs `--confirm` (the message names it); `2` invalid
+`0` success; `1` a gate or step failed, or a stage needs `--go` (the message names it); `2` invalid
 usage (unknown stage or option, malformed version).
 
 ## Output
