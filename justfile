@@ -46,9 +46,9 @@ test *args:
     Tests/scripts/version-scripts-test.sh; \
     Tests/scripts/make-app-test.sh
 
-# Unused-code scan (needs `brew install periphery`).
-periphery:
-    scripts/periphery.sh
+# Unused-code scan (needs `brew install tiny-earth-moon/tap/outskirts`).
+outskirts:
+    scripts/outskirts.sh
 
 # Assemble the live-test kit to copy to another Mac (dist/dnm-live-kit).
 kit:

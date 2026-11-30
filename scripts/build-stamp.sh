@@ -6,7 +6,7 @@
 # Usage: scripts/build-stamp.sh [--bump] [--release] [--help]
 #   (no option)  an interim build: reported as "<version> build <build> (<commit>)" (with + if uncommitted changes)
 #   --bump       first move the build number in Version.xcconfig forward by one (`just build`, `just build-release`
-#                and the live kit do, so every build has a new number; `just test` and periphery do not)
+#                and the live kit do, so every build has a new number; `just test` and outskirts do not)
 #   --release    a release build: reported as "<version> build <build>". Only the release procedure (spec 005) uses
 #                this; it never bumps (the release commit already holds the release's build number).
 # The version and build number come from Version.xcconfig. A change to its build-number line alone does not count

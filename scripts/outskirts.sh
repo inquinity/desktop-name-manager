@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# Scan the package for unused code with Periphery and fail on any finding.
+# Scan the package for unused code with outskirts and fail on any finding.
 # Read-only: it builds into build.noindex/ and prints a report; it changes no tracked file.
 #
-# Usage: scripts/periphery.sh [--help]
+# Usage: scripts/outskirts.sh [--help]
 
 set -euo pipefail
 
@@ -25,9 +25,9 @@ print_colored() {
 }
 
 usage() {
-    print_colored "$COLOR_YELLOW" "Usage: scripts/periphery.sh [--help]"
+    print_colored "$COLOR_YELLOW" "Usage: scripts/outskirts.sh [--help]"
     print_colored "$COLOR_YELLOW" "Scans the Swift package for unused code and exits non-zero on any finding."
-    print_colored "$COLOR_YELLOW" "Configuration: .periphery.yml. Requires the 'periphery' command (Homebrew)."
+    print_colored "$COLOR_YELLOW" "Configuration: .outskirts.yml. Requires the 'outskirts' command (brew install tiny-earth-moon/tap/outskirts)."
 }
 
 while (($# > 0)); do
@@ -37,27 +37,27 @@ while (($# > 0)); do
     esac
 done
 
-if ! command -v periphery >/dev/null 2>&1; then
-    print_colored "$COLOR_RED" "periphery is not installed. Install it with: brew install periphery"
+if ! command -v outskirts >/dev/null 2>&1; then
+    print_colored "$COLOR_RED" "outskirts is not installed. Install it with: brew install tiny-earth-moon/tap/outskirts"
     exit 1
 fi
 
-# Run from the repository root so Package.swift and .periphery.yml are found.
+# Run from the repository root so Package.swift and .outskirts.yml are found.
 repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repository_root"
 
-print_colored "$COLOR_BRIGHTYELLOW" "Scanning for unused code (periphery $(periphery version))..."
-# Periphery reads the compiler's index store. With Xcode 27's default SwiftPM build system
-# that store is not written where Periphery looks, so the native build system is used.
+print_colored "$COLOR_BRIGHTYELLOW" "Scanning for unused code (outskirts $(outskirts --version))..."
+# outskirts reads the compiler's index store. With Xcode 27's default SwiftPM build system
+# that store is not written where outskirts looks, so the native build system is used.
 # The native build system keeps its index store under the architecture folder of the scratch path.
 index_store="${repository_root}/build.noindex/$(uname -m)-apple-macosx/debug/index/store"
 scan_status=0
 dot_build_existed=false
 [[ -d "${repository_root}/.build" ]] && dot_build_existed=true
-periphery scan --strict --index-store-path "$index_store" \
+outskirts scan --strict --disable-update-check --index-store-path "$index_store" \
     -- --build-system native --scratch-path "${repository_root}/build.noindex" || scan_status=$?
 
-# Periphery asks SwiftPM about the package first, which can create a .build folder; we do not use it, so
+# outskirts asks SwiftPM about the package first, which can create a .build folder; we do not use it, so
 # remove it unless it was there before this run.
 if ! "$dot_build_existed" && [[ -d "${repository_root}/.build" ]]; then
     rm -rf "${repository_root}/.build"
@@ -66,6 +66,6 @@ fi
 if ((scan_status == 0)); then
     print_colored "$COLOR_GREEN" "No unused code found."
 else
-    print_colored "$COLOR_RED" "Periphery failed or reported unused code (see above)."
+    print_colored "$COLOR_RED" "outskirts failed or reported unused code (see above)."
     exit 1
 fi

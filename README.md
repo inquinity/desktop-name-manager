@@ -344,7 +344,7 @@ just version      # the version and build number from Version.xcconfig, e.g. "0.
 just bump <s>     # start a different next version (major, minor or revision); a release already moves to the next revision
 just release      # cut a release of the version in Version.xcconfig: new build number, notes, commit, signed tag
 just publish <stage> [--confirm]  # run a stage of scripts/release.sh for that version (see spec 005)
-just periphery    # unused-code scan (needs `brew install periphery`)
+just outskirts     # unused-code scan (needs `brew install tiny-earth-moon/tap/outskirts`)
 just kit          # assemble the live-test kit to copy to another Mac
 ```
 

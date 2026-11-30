@@ -1,5 +1,4 @@
 import CoreGraphics
-import DesktopNameCore
 import SwiftUI
 
 /// The live preview: this Desktop's wallpaper with the label as it would be applied (FR-005, research R6).

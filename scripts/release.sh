@@ -52,7 +52,7 @@ unmet_gates=0
 usage() {
     print_colored "$COLOR_YELLOW" "Usage: scripts/release.sh <version> <stage> [--dry-run] [--confirm] [--tap DIR] [--uninstall-first] [--help]"
     print_colored "$COLOR_YELLOW" "Stages, in order: ${stages}"
-    print_colored "$COLOR_YELLOW" "  check     the gates (clean tree, signed tag on HEAD, version, tests, Periphery, live checks, reviews)"
+    print_colored "$COLOR_YELLOW" "  check     the gates (clean tree, signed tag on HEAD, version, tests, outskirts, live checks, reviews)"
     print_colored "$COLOR_YELLOW" "  build     release build, binary checks, signing, zip and SHA-256"
     print_colored "$COLOR_YELLOW" "  notarize  submit the zip to Apple and wait (up to 30 minutes)"
     print_colored "$COLOR_YELLOW" "  verify    run a quarantined copy as a user's Mac would; compare the checksum"
@@ -201,7 +201,7 @@ version_is_unreleased() { ! gh release view "$tag" --repo "$release_repository" 
 
 tests_pass() { just test >"${temporary_directory}/test.log" 2>&1; }
 
-periphery_is_clean() { just periphery >"${temporary_directory}/periphery.log" 2>&1; }
+outskirts_is_clean() { just outskirts >"${temporary_directory}/outskirts.log" 2>&1; }
 
 acknowledgements_current() { scripts/make-acknowledgements.sh --check >/dev/null 2>&1; }
 
@@ -273,7 +273,7 @@ stage_check() {
     gate "Acknowledgements.md is up to date (license check)" acknowledgements_current
     gate "every maintainer gate in ${gate_record#"${repository_root}"/} is checked" maintainer_gates_checked
     gate "just test passes" tests_pass
-    gate "just periphery finds no unused code" periphery_is_clean
+    gate "just outskirts finds no unused code" outskirts_is_clean
     if "$dry_run" && ((unmet_gates > 0)); then
         print_colored "$COLOR_RED" "${unmet_gates} gate(s) unmet."
         exit 1

@@ -32,7 +32,7 @@ Decided by the maintainer before this session (roadmap and security plan), recor
 - **Version format, build numbers and when the version moves** (maintainer decision, 2026-11-06; amends the
   item above and FR-003): `--version` prints `0.2.2 build 6` for a release and `0.2.2 build 6 (<commit>[+])`
   for any other build. Every `just build` and `just build-release` adds one to the build number in
-  `Version.xcconfig` (`just test` and periphery do not, so the release check leaves the tagged tree clean), and
+  `Version.xcconfig` (`just test` and outskirts do not, so the release check leaves the tagged tree clean), and
   `just release` adds one for the release itself. The version is the one being worked on: `just release` takes
   no segment and releases it, the `record` stage moves it to the next revision, and `just bump <segment>` moves
   it by hand. A change to the build-number line alone does not count as an uncommitted change.
