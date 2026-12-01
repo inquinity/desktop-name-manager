@@ -4,13 +4,13 @@
 # binary. Used by the justfile and the live-kit script, so `dnm --version` says exactly what you are testing.
 #
 # Usage: scripts/build-stamp.sh [--bump] [--release] [--help]
-#   (no option)  a development build: reported as "<version> build <release build>.<n> · <commit>[+]", + for
-#                uncommitted changes to tracked files
+#   (no option)  a development build: reported as "<version> build <n> · <commit>[+]", + for uncommitted
+#                changes to tracked files
 #   --bump       first count this build (`just build`, `just build-release` and the live kit do, so every build has
-#                its own n; `just test` and the dead-code scan do not). Version.xcconfig is never edited by a build.
+#                its own number; `just test` and the dead-code scan do not). Version.xcconfig is never edited by a build.
 #   --release    a release build: reported as "<version> build <build>". Only the release procedure (spec 005) uses
 #                this; it never bumps (the release commit already holds the release's build number).
-# The version and build number come from Version.xcconfig; the dev counter is scripts/build-id's.
+# The version comes from Version.xcconfig; the build number is scripts/build-id's odometer.
 #
 # Prints the linker flags on standard output, one per line (so a path with spaces stays one argument);
 # everything else goes to standard error. Read them into an array, for example:
@@ -70,9 +70,9 @@ if [[ "$kind" == "release" && -n "$(git -C "$repository_root" status --porcelain
     exit 1
 fi
 
-# The version and build number come from Version.xcconfig, the single source. A release build carries the release
-# build number (69); any other build carries <release build>.<n> (69.3), where n counts dev builds in this clone
-# (scripts/build-id): a bump counts this build first, so no two dev builds of a clone share a number.
+# The version comes from Version.xcconfig, the single source. The build number is the odometer (scripts/build-id): a
+# release build carries the number its release commit holds (70); any other build carries the odometer reading, and a
+# bump counts this build first, so no two builds of a clone share a number.
 version="$("${repository_root}/scripts/ver")"
 if [[ "$kind" == "release" ]]; then
     build="$("${repository_root}/scripts/build-id" --release --number)"

@@ -9,7 +9,7 @@ scratch := "build.noindex"
 default:
     @just --list
 
-# Debug build of the library, dnm and the app's executables. Every build is counted (<release build>.<n>) and stamped with
+# Debug build of the library, dnm and the app's executables. Every build is counted on the build-number odometer and stamped with
 # that and its commit (see scripts/build-stamp.sh), so `dnm --version` shows exactly what you run.
 build *args:
     stamp="$(scripts/build-stamp.sh --bump)"; flags=(); while IFS= read -r flag; do flags+=("$flag"); done <<<"$stamp"; \
@@ -77,7 +77,7 @@ version:
 bump segment:
     scripts/bump-version.sh {{ segment }}
 
-# Cut a release of the version in Version.xcconfig: give it a new build number, compose the notes, commit
+# Cut a release of the version in Version.xcconfig: take the odometer's next build number, compose the notes, commit
 # "Release <v> build <n>", make the signed tag, then check the gates. Pushes nothing.
 release: _require-clean _require-notes
     #!/usr/bin/env bash

@@ -30,12 +30,14 @@ Decided by the maintainer before this session (roadmap and security plan), recor
   <segment>` bumps, composes `docs/release-notes/<version>.md` from `UNRELEASED.md`, commits "Release <v> build
   <n>" and makes the tag, and `just publish <stage>` runs the procedure. Tags stay signed.
 - **Version format, build numbers and when the version moves** (maintainer decision, 2026-11-30; replaces the
-  2026-11-06 decision and FR-003's `build` format): `--version` prints `0.5.1 build 69` for a release and
-  `0.5.1 build 69.3 · <commit>[+]` for any other build. `Version.xcconfig` holds the target version and the
-  release build number, which only `just release` changes (it adds one, in the release commit). Development
-  builds count themselves, `<release build>.<n>`, in the git common directory (`scripts/build-id`), so a build never
-  edits the file. `just release` takes no segment and releases the target; the `record` stage starts the next
-  revision; `just bump <minor|major>` raises the target above the latest release.
+  2026-11-06 decision and FR-003's `build` format): `--version` prints `0.5.1 build 70` for a release and
+  `0.5.1 build 72 · <commit>[+]` for any other build. The build number is an odometer: a whole number that every
+  build adds one to (`scripts/build-id`, which keeps this clone's count in the git common directory, so a build
+  never edits the file) and that never goes down or resets; it has no connection to the version. `Version.xcconfig`
+  holds the target version and the build number of the last release, which `just release` commits in the release
+  commit after taking the odometer's next reading. A release is its signed tag `v<version>`; its build number is the
+  one in the tagged commit. `just release` takes no segment and releases the target; the `record` stage starts the
+  next revision; `just bump <minor|major>` raises the target above the latest release.
 
 Asked in this session:
 

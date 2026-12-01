@@ -25,14 +25,14 @@ public enum DesktopNameCoreInfo {
 struct BuildStamp: Equatable {
     /// `MARKETING_VERSION`, for example `0.1.0`.
     var version: String
-    /// The build number: the release build (`69`), or for a development build the release build and its counter (`69.3`).
+    /// The build number: the odometer reading, a whole number (`72`).
     var build: String
     var commit: String
     var dirty: Bool
     /// True only for a release build made by the release procedure.
     var isRelease: Bool
 
-    /// Parses the stamp text: lines of `key=value` with keys `version` (x.y.z), `build` (`69` or `69.3`), `commit`
+    /// Parses the stamp text: lines of `key=value` with keys `version` (x.y.z), `build` (a whole number), `commit`
     /// (hex), `dirty` (0 or 1) and `kind` (`interim` or `release`).
     static func parse(_ text: String) -> BuildStamp? {
         var values: [String: String] = [:]
@@ -41,7 +41,7 @@ struct BuildStamp: Equatable {
             if parts.count == 2 { values[parts[0].trimmingCharacters(in: .whitespaces)] = parts[1].trimmingCharacters(in: .whitespaces) }
         }
         guard let version = values["version"], version.wholeMatch(of: /[0-9]+\.[0-9]+\.[0-9]+/) != nil,
-              let build = values["build"], build.wholeMatch(of: /[0-9]+(\.[0-9]+)?/) != nil,
+              let build = values["build"], build.wholeMatch(of: /[0-9]+/) != nil,
               let commit = values["commit"], !commit.isEmpty, commit.allSatisfy({ $0.isHexDigit }) else { return nil }
         return BuildStamp(version: version, build: build, commit: commit, dirty: values["dirty"] == "1",
                           isRelease: values["kind"] == "release")

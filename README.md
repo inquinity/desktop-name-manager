@@ -291,8 +291,8 @@ picture too (exit `3`). To label that still on purpose, copy it to another folde
 in System Settings > Wallpaper.
 
 `dnm --version` says which build you have: a release prints its version and build number (for example
-`0.2.2 build 6`); any other build adds a development build counter and the commit it was built from (for example
-`0.2.2 build 6.3 · 9398ae4`, with `+` if there were uncommitted changes). A build without a stamp says so.
+`0.2.2 build 6`); any other build adds the commit it was built from (for example
+`0.2.2 build 7 · 9398ae4`, with `+` if there were uncommitted changes). A build without a stamp says so.
 
 Good to know:
 - Labeling the Desktop on screen needs no macOS permissions; only `--desktop` needs Accessibility.
@@ -337,7 +337,7 @@ yet. `prototype/` holds the proof of concept that validated the approach, and
 ## Development
 
 ```sh
-just build        # build the library and the tool (output goes to build.noindex/, not .build/); counts a dev build (e.g. 68.3)
+just build        # build the library and the tool (output goes to build.noindex/, not .build/); counts a build (e.g. 69)
 just test         # unit and contract tests (they never change your real wallpaper)
 just build-release  # optimized build: build.noindex/release/dnm (counted like just build; the version and commit are stamped in)
 just version      # the version and build number from Version.xcconfig, e.g. "0.2.2 build 6"

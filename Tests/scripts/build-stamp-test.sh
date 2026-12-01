@@ -65,13 +65,13 @@ stamp() {
 
 print_colored "$COLOR_YELLOW" "build-stamp.sh"
 stamp --bump
-expect_equal "the first counted build is <release build>.1" "68.1" "$(stamp_value build)"
+expect_equal "the first counted build adds one to the committed number" "69" "$(stamp_value build)"
 expect_equal "an interim build is not a release" "interim" "$(stamp_value kind)"
 expect_equal "a clean tree is not dirty" "0" "$(stamp_value dirty)"
 stamp --bump
-expect_equal "the second counted build is .2" "68.2" "$(stamp_value build)"
+expect_equal "the next counted build adds one more" "70" "$(stamp_value build)"
 stamp
-expect_equal "a build without --bump keeps the count" "68.2" "$(stamp_value build)"
+expect_equal "a build without --bump keeps the reading" "70" "$(stamp_value build)"
 expect_equal "building never edits Version.xcconfig" "68" "$("${scratch}/scripts/build-num")"
 
 printf 'x\n' >"${scratch}/tracked.txt"

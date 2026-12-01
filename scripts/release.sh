@@ -5,7 +5,7 @@
 #
 #   check -> build -> notarize -> verify -> push -> draft -> publish -> cask -> reinstall -> record
 #
-# `just release` prepares a release of the version in Version.xcconfig first (new build number, notes,
+# `just release` prepares a release of the version in Version.xcconfig first (the odometer's next build number, notes,
 # "Release X build N" commit, signed tag), `just publish <stage>` runs these stages for it, and `record`
 # finally moves Version.xcconfig to the next revision.
 #
@@ -103,8 +103,7 @@ done
 [[ " ${stages} " == *" ${stage} "* ]] || die "unknown stage \"${stage}\"; stages: ${stages}" 2
 
 tag="v${version}"
-# The release commit holds the build number. A `just build` after `just release` moves the one in the working
-# tree, so read it from HEAD; the build stage refuses such a tree outright.
+# The release commit holds the release's build number; read it from HEAD, which is what gets built and tagged.
 build_number="$(git -C "$repository_root" show HEAD:Version.xcconfig \
     | awk -F' *= *' '$1 == "CURRENT_PROJECT_VERSION" { print $2; exit }')"
 [[ "$build_number" =~ ^[0-9]+$ ]] || die "no build number in Version.xcconfig at HEAD"
@@ -301,7 +300,7 @@ stage_build() {
     # otherwise be signed and notarized, and only push would notice); a dry run on a dirty tree builds an interim
     # stamp instead.
     if ! "$dry_run"; then
-        tree_is_clean || die "the working tree is not clean (a \`just build\` since \`just release\` moves the build number): run git checkout Version.xcconfig and retry, and build nothing else until the record stage (the next build would reuse that number)"
+        tree_is_clean || die "the working tree is not clean: a release build comes from the tagged commit alone, so commit or discard the changes and retry"
         tag_is_signed_on_head || die "${tag} is not a signed tag on HEAD: run the check stage again"
     fi
     local stamp_option="--release" expected_version="$release_display"
@@ -763,8 +762,8 @@ stage_record() {
     if ! grep -qxF -- "$last_logged" "$gate_record"; then
         cat "$procedure_log" >>"$gate_record"
     fi
-    # The release is out: from here on, builds are of the next version. The build number stays; the next build
-    # moves it. `just bump <segment>` changes the version again if the next one is not a revision. Stages run
+    # The release is out: from here on, builds are of the next version. The build number is the odometer's and has
+    # no tie to the version; the next build adds one. `just bump <segment>` changes the version again if the next one is not a revision. Stages run
     # after this one (through `just publish`) name the next version.
     if [[ "$(source_version)" == "$version" ]]; then
         "${repository_root}/scripts/bump-version.sh" revision
