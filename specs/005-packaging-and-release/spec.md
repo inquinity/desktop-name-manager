@@ -29,13 +29,15 @@ Decided by the maintainer before this session (roadmap and security plan), recor
   holds the version and build number; `--version` prints `0.1.0 (1)`; 0.1.0 is build 1; `just release
   <segment>` bumps, composes `docs/release-notes/<version>.md` from `UNRELEASED.md`, commits "Release <v> build
   <n>" and makes the tag, and `just publish <stage>` runs the procedure. Tags stay signed.
-- **Version format, build numbers and when the version moves** (maintainer decision, 2026-11-06; amends the
-  item above and FR-003): `--version` prints `0.2.2 build 6` for a release and `0.2.2 build 6 (<commit>[+])`
-  for any other build. Every `just build` and `just build-release` adds one to the build number in
-  `Version.xcconfig` (`just test` and periphery do not, so the release check leaves the tagged tree clean), and
-  `just release` adds one for the release itself. The version is the one being worked on: `just release` takes
-  no segment and releases it, the `record` stage moves it to the next revision, and `just bump <segment>` moves
-  it by hand. A change to the build-number line alone does not count as an uncommitted change.
+- **Version format, build numbers and when the version moves** (maintainer decision, 2026-11-30; replaces the
+  2026-11-06 decision and FR-003's `build` format): `--version` prints `0.5.1 build 70` for a release and
+  `0.5.1 build 72 · <commit>[+]` for any other build. The build number is an odometer: a whole number that every
+  build adds one to (`scripts/build-id`, which keeps this clone's count in the git common directory, so a build
+  never edits the file) and that never goes down or resets; it has no connection to the version. `Version.xcconfig`
+  holds the target version and the build number of the last release, which `just release` commits in the release
+  commit after taking the odometer's next reading. A release is its signed tag `v<version>`; its build number is the
+  one in the tagged commit. `just release` takes no segment and releases the target; the `record` stage starts the
+  next revision; `just bump <minor|major>` raises the target above the latest release.
 
 Asked in this session:
 

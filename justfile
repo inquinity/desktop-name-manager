@@ -9,13 +9,13 @@ scratch := "build.noindex"
 default:
     @just --list
 
-# Debug build of the library, dnm and the app's executables. Every build moves the build number in Version.xcconfig forward and is
-# stamped with it and its commit (see scripts/build-stamp.sh), so `dnm --version` shows exactly what you run.
+# Debug build of the library, dnm and the app's executables. Every build is counted on the build-number odometer and stamped with
+# that and its commit (see scripts/build-stamp.sh), so `dnm --version` shows exactly what you run.
 build *args:
     stamp="$(scripts/build-stamp.sh --bump)"; flags=(); while IFS= read -r flag; do flags+=("$flag"); done <<<"$stamp"; \
     swift build --scratch-path {{ scratch }} --force-resolved-versions "${flags[@]}" {{ args }}
 
-# Optimized build of dnm (build.noindex/release/dnm), with a new build number like `just build`.
+# Optimized build of dnm (build.noindex/release/dnm), counted like `just build`.
 build-release *args:
     stamp="$(scripts/build-stamp.sh --bump)"; flags=(); while IFS= read -r flag; do flags+=("$flag"); done <<<"$stamp"; \
     swift build -c release --scratch-path {{ scratch }} --force-resolved-versions "${flags[@]}" {{ args }}
@@ -37,18 +37,26 @@ run-app:
         open "$bundle"
     fi
 
-# Unit and contract tests (they never change your real wallpaper). They keep the build number: the release
-# check runs them on the tagged commit, which must stay clean. The version-script tests run in a throwaway
-# repository afterwards.
+# Unit and contract tests (they never change your real wallpaper). They do not count a build. The script tests
+# run in throwaway repositories afterwards.
 test *args:
     stamp="$(scripts/build-stamp.sh)"; flags=(); while IFS= read -r flag; do flags+=("$flag"); done <<<"$stamp"; \
     swift test --scratch-path {{ scratch }} --force-resolved-versions "${flags[@]}" {{ args }}; \
-    Tests/scripts/version-scripts-test.sh; \
+    Tests/scripts/build-stamp-test.sh; \
     Tests/scripts/make-app-test.sh
 
-# Unused-code scan (needs `brew install periphery`).
-periphery:
-    scripts/periphery.sh
+# Unused-code scan with outskirts (needs `brew install tiny-earth-moon/tap/outskirts`); see docs/RELEASING.md.
+dead-code:
+    scripts/outskirts.sh
+
+# shellcheck every script, and check the shared files are current.
+lint:
+    shellcheck scripts/*.sh Tests/scripts/*.sh scripts/ver scripts/build-num scripts/build-id scripts/conventions-check
+    scripts/conventions-check
+
+# Preview the release notes `just release` would compose.
+notes:
+    scripts/compose-release-notes.sh --version "$(scripts/ver)" --name "Desktop Name Manager"
 
 # Assemble the live-test kit to copy to another Mac (dist/dnm-live-kit).
 kit:
@@ -64,30 +72,34 @@ observe *args:
 version:
     @printf '%s build %s\n' "$(scripts/ver)" "$(scripts/build-num)"
 
-# Start the next version by hand (seg: major|minor|revision). The release procedure already moves to the next
-# revision after a release (`just publish record`); use this when the next version should be something else.
-bump seg:
-    scripts/bump-version.sh {{ seg }}
+# Raise the target version above the latest release (minor|major). Never lowers it; repeating it changes nothing.
+# `just publish record` already starts the next revision after a release.
+bump segment:
+    scripts/bump-version.sh {{ segment }}
 
-# Cut a release of the version in Version.xcconfig: give it a new build number, compose the notes, commit
+# Cut a release of the version in Version.xcconfig: take the odometer's next build number, compose the notes, commit
 # "Release <v> build <n>", make the signed tag, then check the gates. Pushes nothing.
 release: _require-clean _require-notes
     #!/usr/bin/env bash
     set -euo pipefail
     v="$(scripts/ver)"
-    if git rev-parse -q --verify "refs/tags/v$v" >/dev/null; then
-        echo "v$v is already tagged: start the next version first (just bump <segment>)" >&2; exit 1
+    latest="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sed 's/^v//' | sort -V | tail -n 1)"
+    if [[ -n "$latest" ]]; then
+        top="$(printf '%s\n%s\n' "$latest" "$v" | sort -V | tail -n 1)"
+        if [[ "$latest" == "$v" || "$top" != "$v" ]]; then
+            echo "target $v is not above the latest release v$latest: raise it with just bump <minor|major>" >&2; exit 1
+        fi
     fi
     n="$(scripts/bump-version.sh build)"
     notes="docs/release-notes/$v.md"
-    scripts/compose-release-notes.sh --version "$v" > "$notes.tmp"
+    scripts/compose-release-notes.sh --version "$v" --name "Desktop Name Manager" > "$notes.tmp"
     mv "$notes.tmp" "$notes"
     scripts/compose-release-notes.sh --stub > docs/release-notes/UNRELEASED.md.tmp
     mv docs/release-notes/UNRELEASED.md.tmp docs/release-notes/UNRELEASED.md
     git add Version.xcconfig "$notes" docs/release-notes/UNRELEASED.md
     git commit -m "Release $v build $n"
     git tag -s "v$v" -m "Desktop Name Manager $v"
-    printf '\nTagged v%s (signed). Checking the gates; then: just publish build, notarize, verify, and push/draft/publish/cask with --confirm\n\n' "$v"
+    printf '\nTagged v%s (signed). Checking the gates; then: just publish build, notarize, verify, and push/draft/publish/cask with --go\n\n' "$v"
     scripts/release.sh "$v" check
 
 # Run one stage of the release procedure for the version in Version.xcconfig (see scripts/release.sh --help).
@@ -98,11 +110,9 @@ publish stage *args:
 _require-notes:
     @scripts/compose-release-notes.sh --check
 
-# (internal) fail unless the working tree is clean; a build number moved by `just build` is fine, since the
-# release commit takes Version.xcconfig anyway
+# (internal) fail unless the working tree is clean
 _require-clean:
-    @[[ "$(scripts/tree-state)" != "dirty" ]] \
-        || { echo "working tree is dirty -- commit or stash first" >&2; exit 1; }
+    @[[ -z "$(git status --porcelain)" ]] || { echo "working tree is dirty -- commit or stash first" >&2; exit 1; }
 
 # Remove build output.
 clean:

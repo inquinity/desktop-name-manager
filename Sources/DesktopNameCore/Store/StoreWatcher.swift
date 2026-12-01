@@ -120,8 +120,11 @@ public final class StoreWatcher {
 /// Enough of the manifest file's identity to tell it was replaced: a rename gives a new inode, and a rewrite in place
 /// a new modification time or size.
 struct ManifestIdentity: Equatable {
+    // outskirts:ignore - compared by the synthesized Equatable, which the scan does not see as a read
     var inode: UInt64
+    // outskirts:ignore - compared by the synthesized Equatable
     var modified: Date?
+    // outskirts:ignore - compared by the synthesized Equatable
     var size: UInt64
 
     init?(of url: URL) {

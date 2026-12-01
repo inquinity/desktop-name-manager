@@ -30,7 +30,7 @@ One file per release, written by the procedure and committed by the maintainer a
 | Section | Contents |
 |---|---|
 | Release | version, tag, commit, date (UTC), toolchain |
-| Gates | each gate (clean tree, tag, new version, tests, Periphery, live checks on 26 and 27, reviews) with pass or the name of the accepting record |
+| Gates | each gate (clean tree, tag, new version, tests, outskirts, live checks on 26 and 27, reviews) with pass or the name of the accepting record |
 | Artifact | file name, SHA-256, signing authority (the certificate's common name, which is public), notarization id and status |
 | Verification | results of the codesign, first-run and `syspolicy_check` checks |
 | Cask | `brew audit` result; local install, run and uninstall results |
@@ -44,7 +44,7 @@ Rendered from `packaging/desktop-name-manager.rb.template`; see [contracts/cask.
 ## State changes
 
 ```text
-check ──► build ──► notarize ──► verify ──► draft (--confirm) ──► publish (--confirm) ──► cask (--confirm)
+check ──► build ──► notarize ──► verify ──► draft (--go) ──► publish (--go) ──► cask (--go)
 ```
 
 Each arrow requires the previous stage's output in `build.noindex/release-artifacts/<version>/`. A failed

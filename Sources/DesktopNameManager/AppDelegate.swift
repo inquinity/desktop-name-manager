@@ -22,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var presenter = PopoverPresenter(controller: controller, settings: settings,
                                                   openSettings: { [unowned self] pane in settingsWindow.show(pane) })
     private lazy var statusItem = StatusItemController(onClick: { [unowned self] button in presenter.toggle(from: button) })
+    // outskirts:ignore - only held so the welcome window stays alive until it is dismissed
     private var welcome: WelcomeWindowController?
 
     func applicationWillFinishLaunching(_ notification: Notification) {

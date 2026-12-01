@@ -116,7 +116,7 @@ The menu-bar app (M2) comes after the MVP.
 
 | Gate | M1: MVP (unlisted cask) | M5: 1.0.0 (listed) |
 |---|---|---|
-| Unit, contract and Periphery checks pass | yes | yes |
+| Unit, contract and outskirts checks pass | yes | yes |
 | Live checks on macOS 27 (26 only up to 0.4.0) | the ones above | the full quickstart (T070) |
 | Signed and notarized build | yes | yes |
 | Independent code review (`/code-review ultra`) | **open question** | yes (T091, T072) |

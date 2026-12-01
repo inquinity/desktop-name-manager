@@ -7,15 +7,16 @@ public enum DesktopNameCoreInfo {
     public static var version: String { BuildStamp.read()?.version ?? "unknown" }
 
     /// What `dnm --version` prints: `0.2.2 build 6` for a release (version and build number), and
-    /// `0.2.2 build 6 (9398ae4)` for any other build (with the commit it was built from, and `+` if the tree
-    /// had uncommitted changes), so a tester can see exactly what they run. A build without a stamp says so.
+    /// `0.2.2 build 6.3 · 9398ae4` for any other build (a development build counter after the release build, and the
+    /// commit it was built from, with `+` if the tree had uncommitted changes), so a tester can see exactly what
+    /// they run. A build without a stamp says so.
     public static var displayVersion: String { displayVersion(stamp: BuildStamp.read()) }
 
     static func displayVersion(stamp: BuildStamp?) -> String {
         guard let stamp else { return "unknown version (built without a build stamp)" }
         let release = "\(stamp.version) build \(stamp.build)"
         if stamp.isRelease { return release }
-        return "\(release) (\(stamp.commit)\(stamp.dirty ? "+" : ""))"
+        return "\(release) · \(stamp.commit)\(stamp.dirty ? "+" : "")"
     }
 }
 
@@ -24,14 +25,14 @@ public enum DesktopNameCoreInfo {
 struct BuildStamp: Equatable {
     /// `MARKETING_VERSION`, for example `0.1.0`.
     var version: String
-    /// `CURRENT_PROJECT_VERSION`, the build number.
+    /// The build number: the odometer reading, a whole number (`72`).
     var build: String
     var commit: String
     var dirty: Bool
     /// True only for a release build made by the release procedure.
     var isRelease: Bool
 
-    /// Parses the stamp text: lines of `key=value` with keys `version` (x.y.z), `build` (digits), `commit`
+    /// Parses the stamp text: lines of `key=value` with keys `version` (x.y.z), `build` (a whole number), `commit`
     /// (hex), `dirty` (0 or 1) and `kind` (`interim` or `release`).
     static func parse(_ text: String) -> BuildStamp? {
         var values: [String: String] = [:]
@@ -40,7 +41,7 @@ struct BuildStamp: Equatable {
             if parts.count == 2 { values[parts[0].trimmingCharacters(in: .whitespaces)] = parts[1].trimmingCharacters(in: .whitespaces) }
         }
         guard let version = values["version"], version.wholeMatch(of: /[0-9]+\.[0-9]+\.[0-9]+/) != nil,
-              let build = values["build"], !build.isEmpty, build.allSatisfy(\.isNumber),
+              let build = values["build"], build.wholeMatch(of: /[0-9]+/) != nil,
               let commit = values["commit"], !commit.isEmpty, commit.allSatisfy({ $0.isHexDigit }) else { return nil }
         return BuildStamp(version: version, build: build, commit: commit, dirty: values["dirty"] == "1",
                           isRelease: values["kind"] == "release")
