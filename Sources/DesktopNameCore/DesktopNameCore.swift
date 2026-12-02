@@ -6,8 +6,8 @@ public enum DesktopNameCoreInfo {
     /// The version (`MARKETING_VERSION` in Version.xcconfig), as stamped into this binary; "unknown" without a stamp.
     public static var version: String { BuildStamp.read()?.version ?? "unknown" }
 
-    /// What `dnm --version` prints: `0.2.2 build 6` for a release (version and build number), and
-    /// `0.2.2 build 6.3 · 9398ae4` for any other build (a development build counter after the release build, and the
+    /// What `dnm --version` prints: `0.2.2 build 70` for a release (version and build number), and
+    /// `0.2.2 build 72 · 9398ae4` for any other build (the next number on the build odometer, and the
     /// commit it was built from, with `+` if the tree had uncommitted changes), so a tester can see exactly what
     /// they run. A build without a stamp says so.
     public static var displayVersion: String { displayVersion(stamp: BuildStamp.read()) }
