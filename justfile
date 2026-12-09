@@ -51,7 +51,7 @@ dead-code:
 
 # shellcheck every script, and check the shared files are current.
 lint:
-    shellcheck scripts/*.sh Tests/scripts/*.sh scripts/ver scripts/build-num scripts/build-id scripts/conventions-check
+    shellcheck scripts/*.sh Tests/scripts/*.sh scripts/ver scripts/build-num scripts/build-id scripts/conventions-check scripts/local-secret
     scripts/conventions-check
 
 # Preview the release notes `just release` would compose.
