@@ -55,6 +55,10 @@ command-line tool and for this repository's rule that no credential name is ever
 - **Why:** the constitution forbids keychain profile names in tracked files; the sibling project's
   built-in defaults are exactly what must not be copied. The hygiene scan's hashed deny-list (security plan
   S6) guards the profile name.
+- **Revised 2026-12-09:** the lookup moved into the shared `scripts/local-secret` (environment, then
+  `Secrets.xcconfig`, then for the identity the keychain), with the plain names `SIGNING_IDENTITY` and
+  `NOTARY_PROFILE`. The `DNM_` prefixed environment names are no longer read; where R4 and R6 below name
+  `$DNM_SIGNING_IDENTITY` and `$DNM_NOTARY_PROFILE`, read `$SIGNING_IDENTITY` and `$NOTARY_PROFILE`.
 
 ## R6. Notarization
 

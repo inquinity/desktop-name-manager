@@ -9,9 +9,9 @@
 # "Release X build N" commit, signed tag), `just publish <stage>` runs these stages for it, and `record`
 # finally moves Version.xcconfig to the next revision.
 #
-# Nothing is published, pushed or changed in the tap unless that stage is run with --go. Credentials come
-# from the environment (DNM_SIGNING_IDENTITY, DNM_NOTARY_PROFILE) or the local, git-ignored Secrets.xcconfig
-# (SIGNING_IDENTITY, NOTARY_PROFILE); the identity can also be found in the keychain. They are never printed.
+# Nothing is published, pushed or changed in the tap unless that stage is run with --go. Credentials
+# (SIGNING_IDENTITY, NOTARY_PROFILE) come from scripts/local-secret: the environment, else the local, git-ignored
+# Secrets.xcconfig; the identity can also be found in the keychain. No default, and never printed.
 #
 # Usage: scripts/release.sh <version> <stage> [--dry-run] [--go] [--tap DIR] [--uninstall-first] [--help]
 
@@ -64,8 +64,8 @@ usage() {
     print_colored "$COLOR_YELLOW" "  record    append the procedure log to the gate record and start the next revision"
     print_colored "$COLOR_YELLOW" "  --uninstall-first  with cask: uninstall the cask installed on this Mac for the test (reinstall restores it)"
     print_colored "$COLOR_YELLOW" "  --dry-run  with check or build: list every unmet gate, sign ad hoc if no identity is set, send nothing"
-    print_colored "$COLOR_YELLOW" "Credentials: DNM_SIGNING_IDENTITY / DNM_NOTARY_PROFILE, or SIGNING_IDENTITY / NOTARY_PROFILE in the"
-    print_colored "$COLOR_YELLOW" "git-ignored Secrets.xcconfig; the keychain's only Developer ID identity is used if none is set. Never printed."
+    print_colored "$COLOR_YELLOW" "Credentials: SIGNING_IDENTITY and NOTARY_PROFILE, from the environment or the git-ignored Secrets.xcconfig"
+    print_colored "$COLOR_YELLOW" "(see Secrets.xcconfig.example); the keychain's only Developer ID identity is used if no identity is set. Never printed."
 }
 
 die() {
@@ -216,43 +216,31 @@ maintainer_gates_checked() {
     ! awk '/^## Maintainer gates/{inside=1; next} /^## /{inside=0} inside' "$gate_record" | grep -q '^- \[ \]'
 }
 
-# A value from the local, git-ignored Secrets.xcconfig (the sibling project's file name), or nothing.
-local_secret() {
-    local secrets="${repository_root}/Secrets.xcconfig"
-    [[ -f "$secrets" ]] || return 0
-    awk -F' *= *' -v key="$1" '$1 == key { print $2; exit }' "$secrets"
-}
-
-# The signing identity: DNM_SIGNING_IDENTITY, else SIGNING_IDENTITY in Secrets.xcconfig, else the keychain's only
-# "Developer ID Application" identity. Never printed.
+# The signing identity and the notary profile come from scripts/local-secret: the environment (SIGNING_IDENTITY,
+# NOTARY_PROFILE), else the git-ignored Secrets.xcconfig, and for the identity alone the keychain's only
+# "Developer ID Application" identity. There is no default, and neither value is ever printed.
 resolve_signing_identity() {
-    [[ -n "${DNM_SIGNING_IDENTITY:-}" ]] && return 0
-    DNM_SIGNING_IDENTITY="$(local_secret SIGNING_IDENTITY)"
-    if [[ -z "$DNM_SIGNING_IDENTITY" ]]; then
-        local identities
-        identities="$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(Developer ID Application: .*\)"$/\1/p' | sort -u)"
-        [[ "$(grep -c . <<<"$identities")" == "1" ]] && DNM_SIGNING_IDENTITY="$identities"
-    fi
+    [[ -n "${SIGNING_IDENTITY:-}" ]] && return 0
+    SIGNING_IDENTITY="$("${repository_root}/scripts/local-secret" --signing-identity 2>/dev/null)" || SIGNING_IDENTITY=""
     return 0
 }
 
-# The notary profile: DNM_NOTARY_PROFILE, else NOTARY_PROFILE in Secrets.xcconfig. Never printed.
 resolve_notary_profile() {
-    [[ -n "${DNM_NOTARY_PROFILE:-}" ]] && return 0
-    DNM_NOTARY_PROFILE="$(local_secret NOTARY_PROFILE)"
+    [[ -n "${NOTARY_PROFILE:-}" ]] && return 0
+    NOTARY_PROFILE="$("${repository_root}/scripts/local-secret" NOTARY_PROFILE 2>/dev/null)" || NOTARY_PROFILE=""
     return 0
 }
 
 signing_identity_usable() {
     resolve_signing_identity
-    [[ -n "${DNM_SIGNING_IDENTITY:-}" ]] || return 1
-    security find-identity -v -p codesigning 2>/dev/null | grep -qF "$DNM_SIGNING_IDENTITY"
+    [[ -n "${SIGNING_IDENTITY:-}" ]] || return 1
+    security find-identity -v -p codesigning 2>/dev/null | grep -qF "$SIGNING_IDENTITY"
 }
 
 notary_profile_usable() {
     resolve_notary_profile
-    [[ -n "${DNM_NOTARY_PROFILE:-}" ]] || return 1
-    xcrun notarytool history --keychain-profile "$DNM_NOTARY_PROFILE" >/dev/null 2>&1
+    [[ -n "${NOTARY_PROFILE:-}" ]] || return 1
+    xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1
 }
 
 # --- Stages ----------------------------------------------------------------------------------------
@@ -291,9 +279,9 @@ stage_build() {
         # A real signature asks Apple's timestamp server; a dry run sends nothing anywhere.
         print_colored "$COLOR_YELLOW" "Dry run: signing ad hoc."
     elif signing_identity_usable; then
-        signing_identity="$DNM_SIGNING_IDENTITY"
+        signing_identity="$SIGNING_IDENTITY"
     else
-        die "no usable signing identity: set DNM_SIGNING_IDENTITY or SIGNING_IDENTITY in Secrets.xcconfig (needed when the keychain has no single Developer ID Application identity)"
+        die "no usable signing identity: set SIGNING_IDENTITY in the environment or in Secrets.xcconfig (needed when the keychain has no single Developer ID Application identity)"
     fi
 
     # A release stamp needs a clean tree and the signed tag on HEAD (check said so, but a commit since then would
@@ -416,17 +404,17 @@ make_zip() {
 
 stage_notarize() {
     require_file "$zip_path" build
-    notary_profile_usable || die "no usable notary profile: set NOTARY_PROFILE in Secrets.xcconfig (or DNM_NOTARY_PROFILE), naming a notarytool keychain profile that can sign in"
+    notary_profile_usable || die "no usable notary profile: set NOTARY_PROFILE in the environment or in Secrets.xcconfig, naming a notarytool keychain profile that can sign in"
     print_colored "$COLOR_BRIGHTYELLOW" "Submitting ${zip_name} to Apple's notary service (waiting up to 30 minutes)..."
     local result="${artifact_directory}/notarization.json"
-    xcrun notarytool submit "$zip_path" --keychain-profile "$DNM_NOTARY_PROFILE" --wait --timeout 30m \
+    xcrun notarytool submit "$zip_path" --keychain-profile "$NOTARY_PROFILE" --wait --timeout 30m \
         --output-format json >"$result" || true
     local status submission
     status="$(plutil -extract status raw -o - "$result" 2>/dev/null || printf 'unknown')"
     submission="$(plutil -extract id raw -o - "$result" 2>/dev/null || printf 'unknown')"
     if [[ "$status" != "Accepted" ]]; then
         if [[ "$submission" != "unknown" ]]; then
-            xcrun notarytool log "$submission" --keychain-profile "$DNM_NOTARY_PROFILE" || true
+            xcrun notarytool log "$submission" --keychain-profile "$NOTARY_PROFILE" || true
         fi
         die "notarization ended with status \"${status}\" (submission ${submission})"
     fi

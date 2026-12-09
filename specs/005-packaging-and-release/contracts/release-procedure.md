@@ -27,7 +27,7 @@ stage's output in `build.noindex/release-artifacts/<version>/`.
 ## Options
 
 - `--dry-run`: runs `check` (reporting every unmet gate instead of stopping at the first) and `build`
-  (signing ad hoc when `DNM_SIGNING_IDENTITY` is not set), then prints what `notarize`, `verify`, `draft`,
+  (always signing ad hoc), then prints what `notarize`, `verify`, `draft`,
   `publish` and `cask` would do. Sends nothing anywhere.
 - `--go`: required by `push`, `draft`, `publish`, `cask` and `reinstall`; without it they print what they would do
   and exit 1.
@@ -39,13 +39,16 @@ stage's output in `build.noindex/release-artifacts/<version>/`.
 
 ## Environment
 
-- `DNM_SIGNING_IDENTITY`, else `SIGNING_IDENTITY` in the git-ignored `Secrets.xcconfig`, else the keychain's
+Both are read by `scripts/local-secret` (see `docs/RELEASING.md`, Credentials), and have no default:
+
+- `SIGNING_IDENTITY` in the environment, else in the git-ignored `Secrets.xcconfig`, else the keychain's
   only "Developer ID Application" identity (used by `build`; a dry run always signs ad hoc).
-- `DNM_NOTARY_PROFILE`, else `NOTARY_PROFILE` in `Secrets.xcconfig`: a `notarytool` keychain profile (used
+- `NOTARY_PROFILE` in the environment, else in `Secrets.xcconfig`: a `notarytool` keychain profile (used
   by `notarize`).
 
-Neither value is ever printed, logged or written to a file. A missing or unusable one is reported by the
-variable's name only.
+`Secrets.xcconfig.example` lists the names. Neither value is ever printed, logged or written to a file. A
+missing or unusable one is reported by the setting's name only. The earlier `DNM_SIGNING_IDENTITY` and
+`DNM_NOTARY_PROFILE` environment names are no longer read.
 
 ## Exit codes
 
