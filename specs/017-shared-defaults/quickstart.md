@@ -31,8 +31,8 @@ Live checks change the real wallpaper (principle VII). Ask the maintainer first,
 With a throwaway store the Desktop may show black after labeling (spec 016 quickstart, Finding); judge what a label
 looks like from its image (`dnm show` names the file) and use `dnm show` for its options.
 
-No scenario uses the real store: the first write by this build converts a store to format 4, after which the installed
-0.5.0 cannot read it. The carry-over of 0.5.x preferences into the real store (research R6) is covered by the app tests
+No scenario uses the real store of the installed release: development builds keep their own data folder (ending in
+`.dev`) and never read it. The carry-over of 0.5.x preferences into the real store (research R6) is covered by the app tests
 and checked once when 0.6.0 is installed on this Mac (scenario 8).
 
 ### Before

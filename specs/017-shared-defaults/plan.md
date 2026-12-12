@@ -39,10 +39,10 @@ temporary store and the fake wallpaper system); live checks in quickstart.md.
 **Constraints**: with no defaults chosen, `dnm set` on an unlabeled Desktop behaves exactly as in 0.5.x (SC-003); a
 throwaway store never sees the person's defaults (SC-006); no permission, no network, public APIs only.
 
-**Development hazard**: from step 1 of the order of work, any write to a store by a development build (a label, or
-the app's start with the carry-over) converts that store to format 4, and the installed 0.5.0 `dnm` and app then refuse
-it until 0.6.0 is installed. While this branch is being built, run development builds with `DNM_STORE_DIR` set, and do
-not run the development app on the real store.
+**Development builds and the real store**: a development build keeps its data in its own folder (the data folder name
+ends in `.dev`), so it never reads or converts the store the installed release uses; 0.5.0 keeps working beside it.
+(Corrected 2026-12-12: an earlier version of this plan warned that a development build would convert the real store.)
+The upgrade of a real 0.5.x store is therefore checked only at the 0.6.0 install (quickstart scenario 8).
 
 **Scale/Scope**: about fifteen source files (core model, store, set and check operations; `dnm` set and check
 commands; app settings, pane, model, quick label, editor wiring), their tests, the README, contracts of specs 001 and

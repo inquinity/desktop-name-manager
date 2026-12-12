@@ -12,9 +12,8 @@ them. In each phase the tests are written first and must fail before the code th
 pane): it is the smallest complete slice, needs no interface, and proves the core rule the pane relies on. US3 (P2,
 relabel keeps options) and US4 (P3, showing the defaults) follow.
 
-**Store safety**: from Phase 2 on, a development build that writes to a store converts it to format 4, and the
-installed 0.5.0 then refuses it (plan.md, Development hazard). Run every development build of this branch with
-`DNM_STORE_DIR` set to a throwaway folder.
+**Store safety**: development builds use their own data folder (ending in `.dev`), so they never touch the store
+the installed release uses (plan.md, corrected). Live checks still use a throwaway `DNM_STORE_DIR`.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -25,9 +24,9 @@ installed 0.5.0 then refuses it (plan.md, Development hazard). Run every develop
 
 ## Phase 1: Setup
 
-**Purpose**: protect the maintainer's real store before any code changes.
+**Purpose**: settle how development builds meet the maintainer's real store.
 
-- [ ] T001 Ask the maintainer before building anything from this branch: the development app (`build.noindex/app/Desktop Name Manager.app`, bundle id `com.altmansoftwaredesign.desktop-name-manager.dev`) has "Open at login" on and runs on the real store, so a new build of it would convert the real store to format 4 at the next login. Propose quitting it and turning off its Open at login (or keeping it on the last 0.6.0-before-017 build) until 0.6.0 is installed; do what the maintainer chooses. Record the choice in this task.
+- [X] T001 Settle how development builds meet the maintainer's store before building. *(2026-12-12: no risk: development builds keep their data in the `.dev` data folder, apart from the installed 0.5.0's. The maintainer switched to the 0.6.0 development app as the app started at login, and `~/mac-config/bin/dnm` links to `build.noindex/debug/dnm`, so the terminal's `dnm` is the latest development build. The earlier hazard note was wrong and is corrected in plan.md.)*
 
 ---
 
