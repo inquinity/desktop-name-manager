@@ -86,7 +86,7 @@ specs/017-shared-defaults/
 │   └── app-ui.md        # Defaults pane, General, Configuration, carry-over (amends spec 014)
 ├── checklists/
 │   └── requirements.md
-└── tasks.md             # /speckit-tasks, not yet written
+└── tasks.md             # T001 to T044
 ```
 
 ### Source Code (repository root)
