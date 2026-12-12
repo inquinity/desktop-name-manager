@@ -74,8 +74,11 @@ version_from_xcconfig() {
 needs_a_configuration() { ! "$make_app" --dry-run >/dev/null 2>&1; }
 rejects_unknown_options() { ! "$make_app" --dry-run --sign debug >/dev/null 2>&1; }
 build_directory_is_used() {
-    "$make_app" --dry-run --build-directory /nonexistent-dnm-build release 2>&1 | sed 's/\x1b\[[0-9;]*m//g' \
-        | grep -qF "Not built yet: /nonexistent-dnm-build/DesktopNameManager"
+    # make-app exits non-zero here (nothing is built), so read its output and search that, not a pipe (SC2337).
+    local output
+    output="$("$make_app" --dry-run --build-directory /nonexistent-dnm-build release 2>&1 \
+        | sed 's/\x1b\[[0-9;]*m//g' || true)"
+    grep -qF "Not built yet: /nonexistent-dnm-build/DesktopNameManager" <<<"$output"
 }
 build_directory_needs_a_value() { ! "$make_app" --dry-run release --build-directory >/dev/null 2>&1; }
 template_has_no_usage_descriptions() { ! grep -q 'UsageDescription' "${repository_root}/Resources/App/Info.plist"; }
