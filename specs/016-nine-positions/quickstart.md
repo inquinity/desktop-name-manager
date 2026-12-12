@@ -108,7 +108,7 @@ One display (built-in). Throwaway stores; `Index.plist` backed up first; the ori
 **Finding (not caused by this branch):** with a throwaway store, the Desktop showed black after a label was set,
 both from this build and from the released 0.5.0, at old and new positions alike, with the store in the session
 scratch folder or in `$TMPDIR`. macOS reported the labeled file as the wallpaper and the file was intact (the images
-above were read from it). Removing the label brought the wallpaper back each time. Not yet checked: the same with
-the real store (the everyday setup); it was not run because it adds a label to the real store. Until it is checked,
-the live checks of this and earlier specs cannot tell whether a labeled wallpaper is drawn on screen when the store
-is a throwaway one.
+above were read from it). Removing the label brought the wallpaper back each time. The same check with the real store
+(0.5.0, `dnm set` without `DNM_STORE_DIR`) drew the labeled wallpaper normally, so everyday use is not affected. Only
+the on-screen look of throwaway-store runs is: judge placement from the labeled image itself, as above, or use the
+real store with the backup and `dnm remove` rules.
