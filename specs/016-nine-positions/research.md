@@ -73,8 +73,8 @@ No open questions remain.
 - **Rationale**: layout is pure arithmetic over the geometry, so equal boxes and alignments mean identical pixels;
   this runs in CI without the local wallpaper samples.
 - **Alternatives considered**: pixel comparisons over `wallpaper-samples/`: kept as the local legibility sweep and
-  preview snapshot run, which iterate `Position.allCases` and so cover the new positions automatically, but not
-  usable in CI.
+  preview snapshot run, but not usable in CI. (Corrected during implementation: only the preview snapshots iterated
+  `Position.allCases`; the legibility sweep checked the default position alone and was extended to all nine.)
 
 ## R7. Tests that grow on their own
 

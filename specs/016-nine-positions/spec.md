@@ -190,9 +190,19 @@ run `dnm list` and `dnm show`, relabel and remove; run an existing script that p
 - **SC-002**: Labels at the six existing positions are drawn identically to 0.5.x (pixel for pixel on the local sample
   wallpapers), and every existing script and stored label works unchanged.
 - **SC-003**: On every local sample wallpaper, a label at each new position is fully on screen, clear of the menu bar
-  and Dock, and as legible as the same label at the existing positions (the legibility sweep passes for all nine).
+  and Dock, and as legible as the same label at the existing positions (the legibility sweep passes for all nine),
+  except the accepted limitation below.
 - **SC-004**: The preview in Style and Preview matches the applied label for each of the nine positions.
 - **SC-005**: Removing a label at any new position restores the original wallpaper and its placement exactly.
+
+## Known limitations
+
+- **Sample 2 at `right`** (accepted by the maintainer, 2026-12-12): of the 81 local sample and position pairs, this
+  one is 93.6% legible, below the 95% rule. Automatic picks Halo with white text because most of the label sits on a
+  dark area; the last letters run onto a lighter edge and pale sky. The label still reads clearly, and Frosted there
+  is 99.2% legible. Making Automatic stricter about Halo would change its choice at the six existing positions too
+  (SC-002), so it is not done here. The legibility sweep accepts this one case down to 93%; any drop below that, or
+  any other case under 95%, still fails.
 
 ## Assumptions
 
