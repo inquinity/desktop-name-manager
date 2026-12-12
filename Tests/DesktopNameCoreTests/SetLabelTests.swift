@@ -201,3 +201,20 @@ import DNMTestSupport
         #expect(try h.manifest().stamps.last?.label.size == .large)
     }
 }
+
+/// Spec 017 US2 scenario 7: every display labeled in one command takes the same defaults.
+@Suite struct SetLabelDefaultsOnSeveralDisplaysTests {
+    @Test func eachDisplayTakesTheSameDefaults() throws {
+        let other = FakeWallpaperSystem.makeDisplay(name: "LG HDR 4K", uuid: "DISPLAY-B", isMain: false, width: 800, height: 500, scale: 1)
+        let h = try LabelerHarness(extraDisplays: [other]); defer { h.cleanUp() }
+        try h.showOriginal()
+        let second = try SyntheticImages.write(SyntheticImages.dark(), to: h.root.appendingPathComponent("b.png"))
+        h.system.show(second, on: other)
+        try h.store.setLabelDefaults(LabelDefaults(style: .fixed(.halo), position: .top, size: .large))
+
+        // `dnm set` calls `setLabel` once per display (DisplayBatch); each call reads the same stored defaults.
+        let labels = try [h.display, other].map { try h.labeler.setLabel(LabelText("Mail"), request: OptionRequest(), on: $0).label }
+        #expect(labels.count == 2)
+        #expect(labels.allSatisfy { $0.look == .halo && $0.position == .top && $0.size == .large })
+    }
+}

@@ -7,7 +7,9 @@ struct SetCommand: ParsableCommand, HasGlobalOptions {
         abstract: "Set the Desktop label (the current Desktop, or pick displays and --desktop).",
         usage: "dnm set [<display>] <label> [options]\n       dnm set [<display>] --label <text> [options]",
         discussion: """
-        A label is one line of 1 to 30 characters. Options you leave out use their defaults; they never inherit from a label being replaced.
+        A label is one line of 1 to 30 characters. An option you leave out takes the default chosen in the app \
+        (Settings > Defaults), else the built-in one; dnm check shows which. A script that must place a label the same \
+        way on every Mac names every option.
 
         With two words, the first is the display and the second the label: dnm set DP1 "Mail". With one word it is the label \
         for the main display, unless it is the name of a display or an alias (then it is refused: say which you mean). \
@@ -33,23 +35,23 @@ struct SetCommand: ParsableCommand, HasGlobalOptions {
     @OptionGroup var target: DisplayOption
     @OptionGroup var place: DesktopOption
 
-    @Option(name: .long, help: "plain, halo or frosted. Default: chosen from the wallpaper.", completion: Completions.values(of: Look.self))
+    @Option(name: .long, help: "automatic, plain, halo or frosted. Left out: the default chosen in the app, else automatic (chosen from the wallpaper).", completion: .list(["automatic"] + Look.allCases.map(\.rawValue)))
     var style: String?
 
-    @Option(name: .long, help: "light, dark or #RRGGBB. Default: chosen from the wallpaper.", completion: .list(["light", "dark"]))
+    @Option(name: .long, help: "automatic, light, dark or #RRGGBB. Left out: the default chosen in the app, else automatic.", completion: .list(["automatic", "light", "dark"]))
     var color: String?
 
-    @Option(name: .long, help: "top-left, top, top-right, left, center, right, bottom-left (default), bottom or bottom-right.", completion: Completions.values(of: Position.self))
+    @Option(name: .long, help: "top-left, top, top-right, left, center, right, bottom-left, bottom or bottom-right. Left out: the default chosen in the app, else bottom-left.", completion: Completions.values(of: Position.self))
     var position: String?
 
-    @Option(name: .long, help: "small, medium (default) or large.", completion: Completions.values(of: Size.self))
+    @Option(name: .long, help: "small, medium or large. Left out: the default chosen in the app, else medium.", completion: Completions.values(of: Size.self))
     var size: String?
 
     @OptionGroup var global: GlobalOptions
 
     func run() throws {
         try Self.guarded {
-            let options = try LabelOptions.parse(style: style, color: color, position: position, size: size)
+            let options = try OptionRequest.parse(style: style, color: color, position: position, size: size)
             let context = Context()
             let request = try context.setRequest(words: (first.map { [$0] } ?? []) + (second.map { [$0] } ?? []) + extra,
                                                  option: target, labelFlags: labelFlag)
@@ -59,7 +61,7 @@ struct SetCommand: ParsableCommand, HasGlobalOptions {
                 // The line is printed on the Desktop, as soon as the change is made: a failure on the way back
                 // follows it, and the display is counted as changed.
                 try context.onDesktop(place, of: display) {
-                    var result = try context.labeler.setLabel(text, options: options, on: display)
+                    var result = try context.labeler.setLabel(text, request: options, on: display)
                     changed()
                     result.displayName = place.describe(result.displayName)
                     Output.out(result.confirmation)

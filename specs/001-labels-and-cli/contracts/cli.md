@@ -78,15 +78,21 @@ Labels the target Desktop. A label is 1 to 30 characters after trimming, on one 
 characters (escape, tab and so on) or text-direction marks; emoji are allowed and count as one
 character each (FR-006, FR-007). A rejected label exits `2`.
 
-| Option | Values | Default |
+| Option | Values | Built-in default |
 |---|---|---|
 | `--position` | `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` (the middle row since 0.6.0, spec 016) | `bottom-left` |
 | `--size` | `small`, `medium`, `large` | `medium` |
-| `--style` | `plain`, `halo`, `frosted` | chosen automatically |
-| `--color` | `light`, `dark`, or `#RRGGBB` | chosen automatically |
+| `--style` | `automatic`, `plain`, `halo`, `frosted` (`automatic` since 0.6.0, spec 017) | `automatic` (chosen from the wallpaper) |
+| `--color` | `automatic`, `light`, `dark`, or `#RRGGBB` (`automatic` since 0.6.0) | `automatic` |
 
-- Options the user leaves out use their default; they never inherit from a label being
-  replaced (FR-009).
+- An option the user leaves out is chosen in this order (since 0.6.0, spec 017; it replaces FR-009's "never
+  inherit"): on a Desktop that already has a label, that label's own option (a style or color chosen
+  automatically stays automatic and is chosen again for the new text); else the default chosen in the app's
+  Settings › Defaults for the store in use; else the built-in default above. No option sets the defaults.
+- Help text: each option names its values and says "Left out: the default chosen in the app, else <built-in>";
+  the discussion adds "A script that must place a label the same way on every Mac names every option."
+- An unknown `--style` or `--color` lists `automatic` first: `Use one of: automatic, plain, halo, frosted.`,
+  `Use automatic, light, dark, or #RRGGBB.`
 - Output (human): one line naming the display, the label, and the style and color chosen,
   for example `Labeled "Email" on Built-in Display (frosted, light text, bottom-left, medium).`
 - Replacing an existing label keeps the recorded original.

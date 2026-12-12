@@ -48,8 +48,8 @@ Desktop Name Manager is also a menu-bar app. It labels the Desktop on screen, wi
   position and size options.
 - **Hotkeys.** Two optional shortcuts, off until you record them in Settings: one opens the main window, one the
   editor, on the display you are using. Pressing a shortcut again moves the window to the next display.
-- **Settings.** The menu-bar item (icon and text, icon, or hidden), the defaults for new labels, the hotkeys, Open at
-  login, Clean Up (it lists old labeled images, and deletes the ones you choose after asking), Configuration, the
+- **Settings.** The menu-bar item (icon and text, icon, or hidden), the hotkeys, Open at login, Defaults (the style,
+  color, position and size of new labels, shared with `dnm`; see [Defaults](#defaults)), Clean Up (it lists old labeled images, and deletes the ones you choose after asking), Configuration, the
   Displays pane (display aliases), the Labels pane and About.
 - **First launch.** A welcome window appears once. Opening the app again while it runs opens Settings, so Settings
   are always reachable even with the menu-bar item hidden.
@@ -72,7 +72,7 @@ Desktop for you (see below).
 
 | Command | What it does |
 |---|---|
-| `dnm set [<display>] <label>` | Label the current Desktop (of the main display, or of the display you name first; add more with `--display`). Options: `--style plain\|halo\|frosted`, `--color light\|dark\|#RRGGBB`, `--position top-left\|top\|top-right\|left\|center\|right\|bottom-left\|bottom\|bottom-right`, `--size small\|medium\|large`. Anything left out is chosen from the wallpaper or uses its default. |
+| `dnm set [<display>] <label>` | Label the current Desktop (of the main display, or of the display you name first; add more with `--display`). Options: `--style automatic\|plain\|halo\|frosted`, `--color automatic\|light\|dark\|#RRGGBB`, `--position top-left\|top\|top-right\|left\|center\|right\|bottom-left\|bottom\|bottom-right`, `--size small\|medium\|large`. Anything left out follows the rule under [Defaults](#defaults). |
 | `dnm remove [<display> ...]` | Remove the label and restore the original wallpaper exactly. |
 | `dnm undo [<display> ...]` | Undo the last change on each display named, for 60 seconds (one level). |
 | `dnm show [<display>]` | Show the label on the current Desktop. |
@@ -128,6 +128,21 @@ dnm set lg "Mail"                        # an alias avoids the quotes
   "Multiple displays for a single command are not currently supported."
 - **Order.** Options may come before, between or after the words; the examples put the display first because it
   reads best.
+
+## Defaults
+
+An option you leave out of `dnm set` is chosen in this order:
+
+1. On a Desktop that already has a label, that label's own option, so new text keeps its look. A style or color that
+   was chosen automatically is chosen again for the new text.
+2. The default chosen in the app's Settings › Defaults. The app and `dnm` share these defaults; with `DNM_STORE_DIR`,
+   that store has its own.
+3. The built-in default: style and color chosen from the wallpaper, `bottom-left`, `medium`.
+
+There is no command to set the defaults; `dnm check` shows the ones in effect and where each comes from. Because a
+script that leaves options out follows your defaults, a script that must place a label the same way on every Mac
+names every option. `--style automatic` and `--color automatic` ask for the automatic choice whatever the defaults
+say.
 
 ## Display aliases
 
