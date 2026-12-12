@@ -38,10 +38,19 @@ import Testing
     func theErrorNamesTheAcceptedValues() throws {
         let style = try CLI.run(["set", "x", "--style", "neon"])
         #expect(style.errors.contains("plain, halo, frosted"))
-        let position = try CLI.run(["set", "x", "--position", "middle"])
-        #expect(position.errors.contains("bottom-left"))
+        let position = try CLI.run(["set", "x", "--position", "middle"])   // spec 016 Q2: still not a position
+        #expect(position.status == 2)
+        #expect(position.errors.contains("top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right"))
         let color = try CLI.run(["set", "x", "--color", "red"])
         #expect(color.errors.contains("#RRGGBB"))
+    }
+
+    /// Spec 016 FR-007: `dnm set --help` lists the nine positions and names the default.
+    @Test(.enabled(if: CLI.binary != nil))
+    func setHelpListsTheNinePositions() throws {
+        let help = try CLI.run(["set", "--help"]).output.replacingOccurrences(of: "\n", with: " ")
+            .split(separator: " ", omittingEmptySubsequences: true).joined(separator: " ")
+        #expect(help.contains("top-left, top, top-right, left, center, right, bottom-left (default), bottom or bottom-right."))
     }
 
     @Test(.enabled(if: CLI.binary != nil))

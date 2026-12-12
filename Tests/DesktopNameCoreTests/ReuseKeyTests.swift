@@ -30,6 +30,15 @@ import DNMTestSupport
         #expect(try key(original: Original(path: "/tmp/original.png", bookmark: nil, scaling: 3, clipping: true, fillColor: Data([1, 2]))) != base)
     }
 
+    /// Spec 016 FR-011: a middle-row label never reuses a stamp made for another position, and two identical ones share.
+    @Test func theMiddleRowHasKeysOfItsOwn() throws {
+        let center = try key(options: LabelOptions(position: .center))
+        #expect(try key(options: LabelOptions(position: .center)) == center)
+        for other in Position.allCases where other != .center {
+            #expect(try key(options: LabelOptions(position: other)) != center, "\(other)")
+        }
+    }
+
     @Test func theDisplayAndItsSizeAreInTheKey() throws {
         let base = try key()
         #expect(try key(display: FakeWallpaperSystem.makeDisplay(name: "Built-in Display", uuid: "DISPLAY-B", isMain: true)) != base)

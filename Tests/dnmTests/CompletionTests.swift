@@ -77,7 +77,7 @@ import Testing
         let result = try CLI.run(["--generate-completion-script", shell])
         #expect(result.status == 0 && result.errors.isEmpty)
         let script = result.output
-        for value in ["plain", "halo", "frosted", "bottom-left", "bottom-right", "top-left", "top-right", "bottom", "top",
+        for value in ["plain", "halo", "frosted", "bottom-left", "bottom-right", "top-left", "top-right", "bottom", "top", "left", "center", "right",
                       "small", "medium", "large", "light", "dark"] {
             #expect(script.contains(value), "\(shell): \(value)")
         }
@@ -102,6 +102,14 @@ import Testing
     @Test(.enabled(if: CLI.binary != nil), arguments: ["zsh", "bash"])
     func scanIsOfferedForCleanup(_ shell: String) throws {
         #expect(try CLI.run(["--generate-completion-script", shell]).output.contains("--scan"), "\(shell)")
+    }
+
+    /// Spec 016 FR-007: `--position` completes to the nine positions, in grid order.
+    @Test(.enabled(if: CLI.binary != nil), arguments: ["zsh", "bash"])
+    func positionOffersTheNineInGridOrder(_ shell: String) throws {
+        // zsh quotes each value and separates them with spaces; bash joins them with quoted newlines.
+        let script = try CLI.run(["--generate-completion-script", shell]).output.replacingOccurrences(of: "'$'\\n''", with: "' '")
+        #expect(script.contains("'top-left' 'top' 'top-right' 'left' 'center' 'right' 'bottom-left' 'bottom' 'bottom-right'"), "\(shell)")
     }
 
     @Test(.enabled(if: CLI.binary != nil))

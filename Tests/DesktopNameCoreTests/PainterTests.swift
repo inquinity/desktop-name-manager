@@ -128,3 +128,42 @@ import DNMTestSupport
         }
     }
 }
+
+/// Spec 016 FR-003, FR-004: the middle row sits halfway between the bottom and top rows, against the same sides.
+@Suite struct MiddleRowTests {
+    func layout(_ position: Position, _ geometry: DisplayGeometry, size: Size = .medium, look: Look = .plain) -> Painter.Layout {
+        Painter.layout(text: "Status Report", position: position, size: size, geometry: geometry, look: look)
+    }
+
+    @Test(arguments: [Position.left, .center, .right])
+    func isHalfwayBetweenTheBottomAndTopRows(_ position: Position) {
+        for (name, geometry) in ExistingPositionsTests.geometries {
+            for look in [Look.plain, .frosted] {
+                let box = layout(position, geometry, look: look).box
+                let bottom = layout(.bottomLeft, geometry, look: look).box, top = layout(.topLeft, geometry, look: look).box
+                #expect(abs(box.midY - (bottom.midY + top.midY) / 2) < 0.001, "\(position) \(name) \(look)")
+            }
+        }
+    }
+
+    @Test func eachColumnLinesUpWithTheRowsAboveAndBelow() {
+        for (name, geometry) in ExistingPositionsTests.geometries {
+            #expect(layout(.left, geometry).box.minX == layout(.bottomLeft, geometry).box.minX, "\(name)")
+            #expect(layout(.center, geometry).box.midX == layout(.bottom, geometry).box.midX, "\(name)")
+            #expect(layout(.right, geometry).box.maxX == layout(.bottomRight, geometry).box.maxX, "\(name)")
+        }
+    }
+
+    @Test func textAlignsToItsColumn() {
+        let geometry = ExistingPositionsTests.geometries[0].geometry
+        #expect(layout(.left, geometry).alignment == .left)
+        #expect(layout(.center, geometry).alignment == .center)
+        #expect(layout(.right, geometry).alignment == .right)
+    }
+
+    @Test func aBottomDockRaisesTheMiddleByHalfItsHeight() {
+        let noDock = DisplayGeometry(pointWidth: 1440, pointHeight: 900, scale: 2, insetTop: 24)
+        let dock = DisplayGeometry(pointWidth: 1440, pointHeight: 900, scale: 2, insetTop: 24, insetBottom: 70)
+        #expect(abs(layout(.center, dock).box.midY - layout(.center, noDock).box.midY - 35) < 0.001)
+    }
+}

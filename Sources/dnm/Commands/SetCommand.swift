@@ -39,7 +39,7 @@ struct SetCommand: ParsableCommand, HasGlobalOptions {
     @Option(name: .long, help: "light, dark or #RRGGBB. Default: chosen from the wallpaper.", completion: .list(["light", "dark"]))
     var color: String?
 
-    @Option(name: .long, help: "bottom-left (default), bottom-right, top-left, top-right, bottom or top.", completion: Completions.values(of: Position.self))
+    @Option(name: .long, help: "top-left, top, top-right, left, center, right, bottom-left (default), bottom or bottom-right.", completion: Completions.values(of: Position.self))
     var position: String?
 
     @Option(name: .long, help: "small, medium (default) or large.", completion: Completions.values(of: Size.self))

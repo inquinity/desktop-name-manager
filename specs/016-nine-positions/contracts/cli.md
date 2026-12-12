@@ -28,8 +28,8 @@ The six existing positions are placed exactly as in 0.5.x.
 
 ## Reports
 
-`dnm show` (`position:   center`), `dnm show --json` and `dnm list --json` (`"position": "center"`) report the new
-positions by their names. No other field changes.
+`dnm show` (`position:   center`) and `dnm show --json` (`"position": "center"`) report the new positions by their
+names. `dnm list` reports labels by their text only, so it is unchanged. No other field changes.
 
 ## Completions
 

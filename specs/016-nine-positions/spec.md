@@ -67,8 +67,8 @@ is drawn in the middle of the screen; repeat for `left` and `right`; `dnm show` 
    is the middle of the screen (see FR-004) and its text is centred.
 3. **Given** the same Desktop, **When** the person runs `dnm set Mail --position right`, **Then** the label sits
    against the right side at the same margin as the right-hand corners, halfway up, its text aligned right.
-4. **Given** a label at `center`, **When** the person runs `dnm show` (or `dnm show --json`, or `dnm list --json`),
-   **Then** the position is reported as `center`.
+4. **Given** a label at `center`, **When** the person runs `dnm show` (or `dnm show --json`), **Then** the position is
+   reported as `center`. (`dnm list` reports labels by their text only.)
 5. **Given** a label at `left`, **When** the person runs `dnm remove`, **Then** the original wallpaper and its
    placement are restored exactly, as for any other position.
 6. **Given** any of the new positions, **When** the person types `--position` and asks the shell to complete it,
@@ -161,8 +161,9 @@ run `dnm list` and `dnm show`, relabel and remove; run an existing script that p
   `top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right`.
 - **FR-007**: `dnm set --help` MUST list the nine values and name `bottom-left` as the default; shell completions for
   `--position` MUST offer all nine.
-- **FR-008**: Every place that reports a label's position (the `set` confirmation line, `dnm show`, `dnm show --json`,
-  `dnm list --json`) MUST report the new positions by the names in FR-001.
+- **FR-008**: Every place that reports a label's position (the `set` confirmation line, `dnm show` and
+  `dnm show --json`) MUST report the new positions by the names in FR-001. (`dnm list` reports only the label's text;
+  corrected 2026-12-12 during implementation.)
 - **FR-009**: Style and Preview's position control MUST be a three-by-three grid matching the screen, with an
   accessible name per cell and the selected cell marked.
 - **FR-010**: The app's new-label Position setting MUST offer all nine positions, in grid order, named as in the

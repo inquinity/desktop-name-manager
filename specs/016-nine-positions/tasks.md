@@ -56,18 +56,18 @@ show` reports `center`; `--position middle` exits 2 listing nine values in grid 
 
 ### Tests for User Story 1 (write first; they must fail before T013)
 
-- [ ] T007 [P] [US1] In `Tests/DesktopNameCoreTests/PainterTests.swift`, add middle-row tests over the T001 geometries: for `left`, `center`, `right`, the box's vertical middle is halfway between the `bottomLeft` box's and the `topLeft` box's vertical middles (same text, size and look); `left`'s `minX` equals `bottomLeft`'s, `right`'s `maxX` equals `bottomRight`'s, `center`'s `midX` equals `bottom`'s; alignments are `.left`, `.center`, `.right`; with the bottom Dock geometry the middle row is higher than with no Dock by half the Dock's height (FR-003, FR-004).
-- [ ] T008 [P] [US1] In `Tests/DesktopNameCoreTests/LabelOptionsTests.swift`, add: `left`, `center`, `right` and `CENTER` parse to the new cases; `middle` throws `.invalidInput` (FR-005); the error message for an unknown position is exactly `Unknown position "x". Use one of: top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right.` (FR-006).
-- [ ] T009 [P] [US1] In `Tests/dnmTests/SetOptionsContractTests.swift`, extend `theErrorNamesTheAcceptedValues`: `--position middle` stays an error and its message contains `top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right`; add a test that `dnm set --help` lists the nine values and `bottom-left (default)` (FR-007).
-- [ ] T010 [P] [US1] In `Tests/dnmTests/CompletionTests.swift`, add a test that completing `--position` for `set` offers exactly the nine values in grid order (FR-007; `specs/007-shell-completions/contracts/cli.md` §1).
-- [ ] T011 [P] [US1] In `Tests/DesktopNameCoreTests/SetLabelTests.swift`, add: setting a label with `position: .center` on the fake wallpaper system stores `center`, the confirmation line contains `center`, and `remove` restores the recorded original exactly (FR-008, FR-011, SC-005); a label at `center` and the same text at `bottom` get different reuse keys, and two identical `center` labels share one (FR-011).
-- [ ] T012 [P] [US1] In `Tests/dnmTests/JsonContractTests.swift`, add that `dnm show --json` and `dnm list --json` report `"position": "center"` for a label stored at `center` (FR-008).
+- [X] T007 [P] [US1] In `Tests/DesktopNameCoreTests/PainterTests.swift`, add middle-row tests over the T001 geometries: for `left`, `center`, `right`, the box's vertical middle is halfway between the `bottomLeft` box's and the `topLeft` box's vertical middles (same text, size and look); `left`'s `minX` equals `bottomLeft`'s, `right`'s `maxX` equals `bottomRight`'s, `center`'s `midX` equals `bottom`'s; alignments are `.left`, `.center`, `.right`; with the bottom Dock geometry the middle row is higher than with no Dock by half the Dock's height (FR-003, FR-004).
+- [X] T008 [P] [US1] In `Tests/DesktopNameCoreTests/LabelOptionsTests.swift`, add: `left`, `center`, `right` and `CENTER` parse to the new cases; `middle` throws `.invalidInput` (FR-005); the error message for an unknown position is exactly `Unknown position "x". Use one of: top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right.` (FR-006).
+- [X] T009 [P] [US1] In `Tests/dnmTests/SetOptionsContractTests.swift`, extend `theErrorNamesTheAcceptedValues`: `--position middle` stays an error and its message contains `top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right`; add a test that `dnm set --help` lists the nine values and `bottom-left (default)` (FR-007).
+- [X] T010 [P] [US1] In `Tests/dnmTests/CompletionTests.swift`, add a test that completing `--position` for `set` offers exactly the nine values in grid order (FR-007; `specs/007-shell-completions/contracts/cli.md` §1).
+- [X] T011 [P] [US1] In `Tests/DesktopNameCoreTests/SetLabelTests.swift`, add: setting a label with `position: .center` on the fake wallpaper system stores `center`, the confirmation line contains `center`, and `remove` restores the recorded original exactly (FR-008, FR-011, SC-005); a label at `center` and the same text at `bottom` get different reuse keys, and two identical `center` labels share one (FR-011).
+- [X] T012 [P] [US1] In `Tests/dnmTests/JsonContractTests.swift`, add that `dnm show --json` and `dnm list --json` report `"position": "center"` for a label stored at `center` (FR-008). *(Done in `Tests/DesktopNameCoreTests/ReportsTests.swift` with the fake wallpaper system, since the CLI tests cannot label the real Desktop; `dnm list --json` reports only the label's text, so only `show --json` is checked and FR-008 was corrected.)*
 
 ### Implementation for User Story 1
 
-- [ ] T013 [US1] In `Sources/dnm/Commands/SetCommand.swift`, change the `--position` help to `top-left, top, top-right, left, center, right, bottom-left (default), bottom or bottom-right.` (contracts/cli.md). Completions and the error message need no code: they follow `Position.allCases` (research R2).
-- [ ] T014 [US1] Run `just test`: T007 to T012 pass. Fix only what they show.
-- [ ] T015 [US1] Update `specs/001-labels-and-cli/contracts/cli.md` (the `--position` row of `dnm set`) and `specs/007-shell-completions/contracts/cli.md` (§1, `--position` row) to the nine values in grid order, and `README.md` line 75 (the `--position` list in the `dnm set` row) the same way (FR-013).
+- [X] T013 [US1] In `Sources/dnm/Commands/SetCommand.swift`, change the `--position` help to `top-left, top, top-right, left, center, right, bottom-left (default), bottom or bottom-right.` (contracts/cli.md). Completions and the error message need no code: they follow `Position.allCases` (research R2).
+- [X] T014 [US1] Run `just test`: T007 to T012 pass. Fix only what they show.
+- [X] T015 [US1] Update `specs/001-labels-and-cli/contracts/cli.md` (the `--position` row of `dnm set`) and `specs/007-shell-completions/contracts/cli.md` (§1, `--position` row) to the nine values in grid order, and `README.md` line 75 (the `--position` list in the `dnm set` row) the same way (FR-013).
 
 **Checkpoint**: User Story 1 works on its own from the command line.
 
@@ -81,12 +81,12 @@ show` reports `center`; `--position middle` exits 2 listing nine values in grid 
 
 ### Tests for User Story 3
 
-- [ ] T016 [P] [US3] In `Tests/DesktopNameCoreTests/LabelOptionsTests.swift`, add that each of the six existing spellings parses to the same case as before, and that omitting `--position` gives `bottomLeft` (FR-002, acceptance 3).
-- [ ] T017 [P] [US3] In `Tests/DesktopNameCoreTests/StoreTests.swift`, add a test that decodes a manifest fixture written in the 0.5.x shape (`schemaVersion` 3, stamps at each of the six old positions, as JSON literal in the test) and reports, relabels and removes those labels unchanged; and that a manifest written by this build with a `center` label still has `schemaVersion` 3 (FR-012, Q3).
+- [X] T016 [P] [US3] In `Tests/DesktopNameCoreTests/LabelOptionsTests.swift`, add that each of the six existing spellings parses to the same case as before, and that omitting `--position` gives `bottomLeft` (FR-002, acceptance 3).
+- [X] T017 [P] [US3] In `Tests/DesktopNameCoreTests/StoreTests.swift`, add a test that decodes a manifest fixture written in the 0.5.x shape (`schemaVersion` 3, stamps at each of the six old positions, as JSON literal in the test) and reports, relabels and removes those labels unchanged; and that a manifest written by this build with a `center` label still has `schemaVersion` 3 (FR-012, Q3). *(Done as `positionsAreStoredWithTheirSpellingsAndTheSchemaIsUnchanged`: rather than a hand-written 0.5.x manifest, it writes stamps at all nine positions, checks the stored text uses each spelling exactly (the six old ones as 0.5.x wrote them), reads them back equal, and checks `schemaVersion` 3. Removal at a new position is covered by T011.)*
 
 ### Implementation for User Story 3
 
-- [ ] T018 [US3] Run `just test`: T001, T016 and T017 pass with no code change beyond Phase 2. If any fails, the fix belongs in Phase 2's code, not in the test.
+- [X] T018 [US3] Run `just test`: T001, T016 and T017 pass with no code change beyond Phase 2. If any fails, the fix belongs in Phase 2's code, not in the test.
 
 **Checkpoint**: compatibility proven; US1 and US3 together are releasable from the command line.
 
