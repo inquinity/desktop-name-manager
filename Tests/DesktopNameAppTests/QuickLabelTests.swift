@@ -36,7 +36,7 @@ import Testing
         #expect(!quick.canApply)   // unchanged
         quick.setText("Mail and calendar")
         await quick.apply()
-        #expect(recorder.applied.first?.1 == OptionRequest(style: .fixed(.frosted), textColor: .automatic, position: .bottomRight, size: .large))
+        #expect(recorder.applied.first?.1 == OptionRequest())   // the core keeps the label's options (spec 017 FR-009)
     }
 
     @Test func invalidTextKeepsLabelOffWithTheEditorsSentence() {
@@ -62,5 +62,25 @@ import Testing
         try cli.labeler.setLabel(LabelText("Mail"), request: OptionRequest(), on: cli.display)
         #expect(try app.labeler.currentLabel(on: app.display) == cli.labeler.currentLabel(on: cli.display))
         #expect(try app.shownBytes() == cli.shownBytes())
+    }
+}
+
+/// Spec 017 FR-009 through the real controller: new text from the main window keeps the label's look.
+@MainActor
+@Suite struct QuickRelabelTests {
+    @Test func newTextKeepsTheLabelsOptionsAndIgnoresTheDefaults() async throws {
+        let rig = try AppRig()
+        try rig.labeler.setLabel(LabelText("Mail"), options: LabelOptions(look: .frosted, position: .bottomRight, size: .large), on: rig.display)
+        try rig.store.setLabelDefaults(LabelDefaults(style: .fixed(.plain), position: .top))
+        let label = try rig.labeler.currentLabel(on: rig.display)
+        let quick = QuickLabel(display: rig.display, currentLabel: label) { text, request in
+            try rig.controller.apply(text, request: request, on: rig.display)
+        }
+        quick.setText("Mail and calendar")
+        await quick.apply()
+        let after = try #require(try rig.labeler.currentLabel(on: rig.display))
+        #expect(after.text.value == "Mail and calendar")
+        #expect(after.look == .frosted && after.position == .bottomRight && after.size == .large)
+        #expect(after.automatic == [.textColor])
     }
 }

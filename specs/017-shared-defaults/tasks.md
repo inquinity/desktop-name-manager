@@ -114,13 +114,13 @@ Style and Preview on an unlabeled Desktop opens on them.
 
 ### Tests for User Story 3
 
-- [ ] T029 [P] [US3] In `Tests/DesktopNameCoreTests/ReplaceLabelTests.swift`: a label Halo, Light, `top`, Large, relabeled with an empty request, keeps all four; with request position `right`, keeps the other three; a label whose style was automatic stays automatic and is picked again for the new text; stored defaults do not apply to a relabel (data-model.md, Resolution step 2). Update existing tests there that expect a relabel to reset omitted options (spec 001's superseded answer).
-- [ ] T030 [P] [US3] In `Tests/dnmTests/SetOptionsContractTests.swift`: `dnm set Email` on a Desktop labeled Halo at `top` prints `(halo, …, top, …)`.
+- [X] T029 [P] [US3] In `Tests/DesktopNameCoreTests/ReplaceLabelTests.swift`: a label Halo, Light, `top`, Large, relabeled with an empty request, keeps all four; with request position `right`, keeps the other three; a label whose style was automatic stays automatic and is picked again for the new text; stored defaults do not apply to a relabel (data-model.md, Resolution step 2). Update existing tests there that expect a relabel to reset omitted options (spec 001's superseded answer).
+- [X] T030 [P] [US3] *(Adapted as T012: the contract tests never label; covered by `ReplaceLabelTests` through the core rule `dnm set` uses, and by quickstart scenario 3 live.)* In `Tests/dnmTests/SetOptionsContractTests.swift`: `dnm set Email` on a Desktop labeled Halo at `top` prints `(halo, …, top, …)`.
 
 ### Implementation for User Story 3
 
-- [ ] T031 [US3] In `Sources/DesktopNameCore/Operations/SetLabel.swift`, add step 2 of the resolution: when the Desktop's label is being replaced, take each unspecified option from the replaced label, keeping options recorded in `Label.automatic` automatic (the rule of `LabelOptions(keeping:)` in `QuickLabel.swift`, moved to the core). In `Sources/DesktopNameApp/Model/QuickLabel.swift`, send an empty request on relabel too and delete `LabelOptions(keeping:)`. Make T029 and T030 pass; `QuickLabelTests` still pass.
-- [ ] T032 [US3] Annotate spec 001's relabel answer in `specs/001-labels-and-cli/spec.md` Clarifications as superseded by spec 017 FR-009 (replace "To be superseded in 0.6.0" with "Superseded by spec 017"); `just test`; commit (`feat: keep a label's options when its text changes`).
+- [X] T031 [US3] *(Also: `ReuseKey` keys the built-in position and size as left out, as 0.5.x did, so a relabel that now states them still reuses the same image; `SettleTests` and a confirmation test that relied on the old reset now name the size they need.)* In `Sources/DesktopNameCore/Operations/SetLabel.swift`, add step 2 of the resolution: when the Desktop's label is being replaced, take each unspecified option from the replaced label, keeping options recorded in `Label.automatic` automatic (the rule of `LabelOptions(keeping:)` in `QuickLabel.swift`, moved to the core). In `Sources/DesktopNameApp/Model/QuickLabel.swift`, send an empty request on relabel too and delete `LabelOptions(keeping:)`. Make T029 and T030 pass; `QuickLabelTests` still pass.
+- [X] T032 [US3] Annotate spec 001's relabel answer in `specs/001-labels-and-cli/spec.md` Clarifications as superseded by spec 017 FR-009 (replace "To be superseded in 0.6.0" with "Superseded by spec 017"); `just test`; commit (`feat: keep a label's options when its text changes`).
 
 **Checkpoint**: relabeling behaves the same in both interfaces.
 

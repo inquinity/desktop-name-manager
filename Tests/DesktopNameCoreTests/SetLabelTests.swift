@@ -69,15 +69,16 @@ import DNMTestSupport
         #expect(h.storeFiles.count == 2)   // the old stamp stays until `cleanup`
     }
 
-    @Test func replacementDoesNotInheritOptionsFromTheOldLabel() throws {
+    /// Spec 017 FR-009 (superseding spec 001's answer): a relabel keeps the old label's options for what is left out.
+    @Test func replacementKeepsTheOldLabelsOptions() throws {
         let h = try LabelerHarness(); defer { h.cleanUp() }
         try h.showOriginal()
         try h.labeler.setLabel(LabelText("Email"), options: LabelOptions(look: .halo, textColor: .dark, position: .topRight, size: .large), on: h.display)
         let result = try h.labeler.setLabel(LabelText("Mail"), on: h.display)
 
-        #expect(result.label.position == .bottomLeft)
-        #expect(result.label.size == .medium)
-        #expect(result.label.automatic.isSuperset(of: [.look, .textColor]))
+        #expect(result.label.look == .halo && result.label.textColor == .dark)
+        #expect(result.label.position == .topRight && result.label.size == .large)
+        #expect(result.label.automatic.isEmpty)
     }
 
     /// Spec 016 FR-008, FR-011, SC-005: a label at a new position is stored, confirmed and removed like any other.
@@ -142,7 +143,7 @@ import DNMTestSupport
         try h.showOriginal()
         let large = try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(look: .halo, textColor: .light, size: .large), on: h.display)
         #expect(large.confirmation == "Labeled \"Mail\" on Built-in Display (halo, light text, bottom-left, large).")
-        let medium = try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(look: .halo, textColor: .light), on: h.display)
+        let medium = try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(look: .halo, textColor: .light, size: .medium), on: h.display)
         #expect(medium.confirmation.hasSuffix("bottom-left, medium)."))
     }
 }

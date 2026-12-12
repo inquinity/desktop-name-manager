@@ -57,8 +57,8 @@ extension DesktopLabeler {
         let manifest = try store.readManifest()
 
         let (original, replacing) = try labelingSource(current, in: manifest)
-        // The relabel rule (step 2) is spec 017's user story 3; until then a relabel resolves like a new label.
-        let options = Self.resolve(request, keeping: nil, defaults: manifest.defaults)
+        // A relabel keeps the replaced label's options for what is left out (spec 017 FR-009).
+        let options = Self.resolve(request, keeping: replacing?.label, defaults: manifest.defaults)
 
         // Render from the recorded original, never from a previous stamp, so labels do not stack.
         let baseURL = try Self.resolve(original)
