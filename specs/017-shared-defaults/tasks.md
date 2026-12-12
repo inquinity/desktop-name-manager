@@ -134,15 +134,15 @@ Style and Preview on an unlabeled Desktop opens on them.
 
 ### Tests for User Story 4
 
-- [ ] T033 [P] [US4] In `Tests/DesktopNameCoreTests/AboutCheckTests.swift`: the report has a "Label defaults" item right after "Aliases", state `info`, detail as contracts/cli.md (for example `frosted (chosen in the app), automatic text color (built in), center (chosen in the app), large (chosen in the app)`); with an unreadable entry the state is `attention`, the detail ends with `<option> could not be read; the built-in one is used.`, and `fix` is `Choose it again in the app's Settings › Defaults.`; with a malformed `defaults` object the item says the defaults could not be read.
-- [ ] T034 [P] [US4] In `Tests/dnmTests/JsonContractTests.swift`: `dnm check --json` has a top-level `defaults` object with `style`, `textColor`, `position`, `size`, each `{ "value", "source": "app" | "built-in" }`, and the existing `items` unchanged in shape.
-- [ ] T035 [P] [US4] In `Tests/DesktopNameAppTests/SettingsTests.swift` (or a Configuration test): `ConfigurationSummary` carries the four defaults with "chosen" or "built in", matching the core report.
+- [X] T033 [P] [US4] In `Tests/DesktopNameCoreTests/AboutCheckTests.swift`: the report has a "Label defaults" item right after "Aliases", state `info`, detail as contracts/cli.md (for example `frosted (chosen in the app), automatic text color (built in), center (chosen in the app), large (chosen in the app)`); with an unreadable entry the state is `attention`, the detail ends with `<option> could not be read; the built-in one is used.`, and `fix` is `Choose it again in the app's Settings › Defaults.`; with a malformed `defaults` object the item says the defaults could not be read.
+- [X] T034 [P] [US4] *(Done in `SetOptionsContractTests.swift`, beside the existing check test.)* In `Tests/dnmTests/JsonContractTests.swift`: `dnm check --json` has a top-level `defaults` object with `style`, `textColor`, `position`, `size`, each `{ "value", "source": "app" | "built-in" }`, and the existing `items` unchanged in shape.
+- [X] T035 [P] [US4] *(Done in `LabelDefaultsModelTests.swift`, `ConfigurationDefaultsTests`.)* In `Tests/DesktopNameAppTests/SettingsTests.swift` (or a Configuration test): `ConfigurationSummary` carries the four defaults with "chosen" or "built in", matching the core report.
 
 ### Implementation for User Story 4
 
-- [ ] T036 [US4] In `Sources/DesktopNameCore/Operations/Check.swift`, add `defaultsItem()` after `aliasesItem()` and a `defaults` field on `CheckReport` (encoded as the JSON object of contracts/cli.md); read with `labelDefaults()`, no lock. Make T033 and T034 pass.
-- [ ] T037 [US4] In `Sources/DesktopNameApp/Model/ConfigurationSummary.swift` and the Configuration pane in `Sources/DesktopNameApp/Windows/SettingsWindowView.swift`, show the "Label defaults" group read-only with a "Change…" link to the Defaults pane (contracts/app-ui.md). Make T035 pass.
-- [ ] T038 [US4] Update `specs/001-labels-and-cli/contracts/cli.md` §`dnm check` (the item and the JSON object) and `specs/014-menu-bar-app/contracts/app-ui.md` §Configuration; `just test`; commit (`feat: show the label defaults in check and Configuration`).
+- [X] T036 [US4] *(One `DefaultsInEffect` value in the core feeds the line, the JSON and the app. Also: `dnm set --help` now uses contracts/cli.md's words, which name the Desktop's current label first.)* In `Sources/DesktopNameCore/Operations/Check.swift`, add `defaultsItem()` after `aliasesItem()` and a `defaults` field on `CheckReport` (encoded as the JSON object of contracts/cli.md); read with `labelDefaults()`, no lock. Make T033 and T034 pass.
+- [X] T037 [US4] In `Sources/DesktopNameApp/Model/ConfigurationSummary.swift` and the Configuration pane in `Sources/DesktopNameApp/Windows/SettingsWindowView.swift`, show the "Label defaults" group read-only with a "Change…" link to the Defaults pane (contracts/app-ui.md). Make T035 pass.
+- [X] T038 [US4] Update `specs/001-labels-and-cli/contracts/cli.md` §`dnm check` (the item and the JSON object) and `specs/014-menu-bar-app/contracts/app-ui.md` §Configuration; `just test`; commit (`feat: show the label defaults in check and Configuration`).
 
 **Checkpoint**: all four stories work.
 

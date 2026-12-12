@@ -51,10 +51,10 @@ import Testing
     func setHelpSaysHowOptionsLeftOutAreChosen() throws {
         let help = try CLI.run(["set", "--help"]).output.replacingOccurrences(of: "\n", with: " ")
             .split(separator: " ", omittingEmptySubsequences: true).joined(separator: " ")
-        #expect(help.contains("top-left, top, top-right, left, center, right, bottom-left, bottom or bottom-right. Left out: the default chosen in the app, else bottom-left."))
-        #expect(help.contains("automatic, plain, halo or frosted."))
-        #expect(help.contains("automatic, light, dark or #RRGGBB."))
-        #expect(help.contains("small, medium or large. Left out: the default chosen in the app, else medium."))
+        #expect(help.contains("top-left, top, top-right, left, center, right, bottom-left, bottom or bottom-right. Left out: as --style; built in: bottom-left."))
+        #expect(help.contains("automatic, plain, halo or frosted. Left out: the Desktop's current style, else the default chosen in the app, else automatic."))
+        #expect(help.contains("automatic, light, dark or #RRGGBB. Left out: as --style; built in: automatic."))
+        #expect(help.contains("small, medium or large. Left out: as --style; built in: medium."))
         #expect(help.contains("A script that must place a label the same way on every Mac names every option."))
     }
 
@@ -106,8 +106,31 @@ import Testing
         #expect(check.output.contains("Space shortcuts"))
         let json = try CLI.run(["check", "--json"], store: store)
         let root = try #require(try JSONSerialization.jsonObject(with: Data(json.output.utf8)) as? [String: Any])
-        #expect((root["items"] as? [[String: Any]])?.count == 7)
+        #expect((root["items"] as? [[String: Any]])?.count == 8)
+        // Spec 017 FR-014: the defaults in effect, each with its source.
+        let defaults = try #require(root["defaults"] as? [String: [String: String]])
+        #expect(defaults["style"] == ["value": "automatic", "source": "built-in"])
+        #expect(defaults["textColor"] == ["value": "automatic", "source": "built-in"])
+        #expect(defaults["position"] == ["value": "bottom-left", "source": "built-in"])
+        #expect(defaults["size"] == ["value": "medium", "source": "built-in"])
         #expect(!FileManager.default.fileExists(atPath: store))
+    }
+
+    /// Spec 017 FR-014: a default chosen in the app is reported with `source` `app`, in text and JSON.
+    @Test(.enabled(if: CLI.binary != nil))
+    func checkShowsADefaultChosenInTheApp() throws {
+        let store = CLI.scratchStore()
+        defer { try? FileManager.default.removeItem(atPath: store) }
+        try FileManager.default.createDirectory(atPath: store, withIntermediateDirectories: true)
+        try Data(#"{"schemaVersion": 4, "stamps": [], "changes": [], "defaults": {"style": "halo", "position": "center"}}"#.utf8)
+            .write(to: URL(fileURLWithPath: store).appendingPathComponent("manifest.json"))
+        let text = try CLI.run(["check"], store: store).output
+        #expect(text.contains("halo (chosen in the app), automatic text color (built in), center (chosen in the app), medium (built in)"))
+        let json = try CLI.run(["check", "--json"], store: store)
+        let root = try #require(try JSONSerialization.jsonObject(with: Data(json.output.utf8)) as? [String: Any])
+        let defaults = try #require(root["defaults"] as? [String: [String: String]])
+        #expect(defaults["style"] == ["value": "halo", "source": "app"])
+        #expect(defaults["size"] == ["value": "medium", "source": "built-in"])
     }
 
     @Test(.enabled(if: CLI.binary != nil))

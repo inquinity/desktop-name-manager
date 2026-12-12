@@ -27,7 +27,7 @@ import DNMTestSupport
     @Test func aReadyMacHasNothingToFixExceptWhatCannotBeRead() throws {
         let h = try LabelerHarness(); defer { h.cleanUp() }
         let report = h.labeler.check(Self.ready)
-        #expect(report.items.map(\.name) == ["macOS", "Separate Spaces", "Displays", "Aliases", "Accessibility", "Space shortcuts", "Stored labels"])
+        #expect(report.items.map(\.name) == ["macOS", "Separate Spaces", "Displays", "Aliases", "Label defaults", "Accessibility", "Space shortcuts", "Stored labels"])
         #expect(report.items.allSatisfy { $0.state != .attention })
         #expect(try item("Space shortcuts", in: report).state == .unknown)
         #expect(try item("Displays", in: report).detail == "Built-in Display (main)")
@@ -75,6 +75,44 @@ import DNMTestSupport
         let first = try #require((root["items"] as? [[String: Any]])?.first)
         #expect(Set(first.keys) == ["name", "state", "detail", "fix"])
         #expect(first["fix"] is NSNull)
+    }
+
+    // MARK: Label defaults row (spec 017 FR-014)
+
+    @Test func theDefaultsAreListedWithWhereEachComesFrom() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        let none = try item("Label defaults", in: h.labeler.check(Self.ready))
+        #expect(none.state == .info)
+        #expect(none.detail == "automatic style (built in), automatic text color (built in), bottom-left (built in), medium (built in)")
+
+        try h.store.setLabelDefaults(LabelDefaults(style: .fixed(.frosted), position: .center, size: .large))
+        let report = h.labeler.check(Self.ready)
+        let row = try item("Label defaults", in: report)
+        #expect(row.state == .info && row.fix == nil)
+        #expect(row.detail == "frosted (chosen in the app), automatic text color (built in), center (chosen in the app), large (chosen in the app)")
+        #expect(report.defaults?.style == DefaultsInEffect.Entry(value: "frosted", source: .app))
+        #expect(report.defaults?.textColor == DefaultsInEffect.Entry(value: "automatic", source: .builtIn))
+    }
+
+    @Test func anUnreadableEntryNeedsAttentionAndSaysHowToFixIt() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        try FileManager.default.createDirectory(at: h.store.directory, withIntermediateDirectories: true)
+        try Data(#"{"schemaVersion": 4, "stamps": [], "changes": [], "defaults": {"size": "huge", "position": "top"}}"#.utf8)
+            .write(to: h.store.manifestURL)
+        let row = try item("Label defaults", in: h.labeler.check(Self.ready))
+        #expect(row.state == .attention)
+        #expect(row.detail.hasPrefix("automatic style (built in), automatic text color (built in), top (chosen in the app), medium (built in)"))
+        #expect(row.detail.hasSuffix("The size could not be read; the built-in one is used."))
+        #expect(row.fix == "Choose it again in the app's Settings › Defaults.")
+    }
+
+    @Test func defaultsThatAreNotAnObjectAreReported() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        try FileManager.default.createDirectory(at: h.store.directory, withIntermediateDirectories: true)
+        try Data(#"{"schemaVersion": 4, "stamps": [], "changes": [], "defaults": 7}"#.utf8).write(to: h.store.manifestURL)
+        let row = try item("Label defaults", in: h.labeler.check(Self.ready))
+        #expect(row.state == .attention)
+        #expect(row.detail.hasSuffix("The stored defaults could not be read; the built-in ones are used."))
     }
 
     // MARK: Aliases row (spec 006)

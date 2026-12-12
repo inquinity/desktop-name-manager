@@ -73,6 +73,8 @@ public struct CheckItem: Equatable, Sendable, Encodable {
 
 public struct CheckReport: Equatable, Sendable, Encodable {
     public var items: [CheckItem]
+    /// The label defaults in effect (spec 017), or nil when the store could not be read.
+    public var defaults: DefaultsInEffect?
 }
 
 extension DesktopLabeler {
@@ -87,6 +89,8 @@ extension DesktopLabeler {
         ]
         items.append(displaysItem())
         items.append(aliasesItem())
+        let (defaultsRow, defaults) = defaultsItem()
+        items.append(defaultsRow)
         items.append(configuration.accessibilityGranted
             ? CheckItem(name: "Accessibility", state: .ok, detail: "Granted to the app running dnm, so --desktop and cleanup --scan can switch Desktops. \(About.accessibilityScope)")
             : CheckItem(name: "Accessibility", state: .attention, detail: "Not granted to the app running dnm. Only --desktop and cleanup --scan need it; labeling the current Desktop works without it. \(About.accessibilityScope)",
@@ -95,7 +99,7 @@ extension DesktopLabeler {
                                detail: "macOS offers no public way to read whether \"Move left a space\" and \"Move right a space\" are on. --desktop says so if they are off.",
                                fix: "To look: \(About.shortcutSettings)."))
         items.append(storeItem())
-        return CheckReport(items: items)
+        return CheckReport(items: items, defaults: defaults)
     }
 
     private func displaysItem() -> CheckItem {
@@ -125,6 +129,29 @@ extension DesktopLabeler {
         } catch {
             return CheckItem(name: "Aliases", state: .attention, detail: "Cannot read the aliases: \(error.localizedDescription)")
         }
+    }
+
+    /// The label defaults in effect and where each comes from (spec 017 FR-014). Reads only, no lock.
+    private func defaultsItem() -> (CheckItem, DefaultsInEffect?) {
+        let name = "Label defaults"
+        let manifest: Manifest
+        do { manifest = try store.readManifest() } catch {
+            return (CheckItem(name: name, state: .attention, detail: "Cannot read the defaults: \(error.localizedDescription)"), nil)
+        }
+        let fix = "Choose it again in the app's Settings › Defaults."
+        let effect = DefaultsInEffect(manifest.defaults ?? LabelDefaults())
+        if manifest.defaultsUnreadable {
+            return (CheckItem(name: name, state: .attention,
+                              detail: "\(effect.line). The stored defaults could not be read; the built-in ones are used.",
+                              fix: "Choose them again in the app's Settings › Defaults."), effect)
+        }
+        if let first = effect.unreadable.first {
+            let more = effect.unreadable.count > 1 ? " (and \(effect.unreadable.count - 1) more)" : ""
+            return (CheckItem(name: name, state: .attention,
+                              detail: "\(effect.line). \(DefaultsInEffect.name(of: first))\(more) could not be read; the built-in one is used.",
+                              fix: fix), effect)
+        }
+        return (CheckItem(name: name, state: .info, detail: effect.line), effect)
     }
 
     private func storeItem() -> CheckItem {

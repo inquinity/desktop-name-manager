@@ -7,9 +7,10 @@ struct SetCommand: ParsableCommand, HasGlobalOptions {
         abstract: "Set the Desktop label (the current Desktop, or pick displays and --desktop).",
         usage: "dnm set [<display>] <label> [options]\n       dnm set [<display>] --label <text> [options]",
         discussion: """
-        A label is one line of 1 to 30 characters. An option you leave out takes the default chosen in the app \
-        (Settings > Defaults), else the built-in one; dnm check shows which. A script that must place a label the same \
-        way on every Mac names every option.
+        A label is one line of 1 to 30 characters. An option you leave out keeps the Desktop's current label's, so new \
+        text keeps its look; on a Desktop with no label it takes the default chosen in the app (Settings > Defaults), \
+        else the built-in one; dnm check shows which. A script that must place a label the same way on every Mac names \
+        every option.
 
         With two words, the first is the display and the second the label: dnm set DP1 "Mail". With one word it is the label \
         for the main display, unless it is the name of a display or an alias (then it is refused: say which you mean). \
@@ -35,16 +36,16 @@ struct SetCommand: ParsableCommand, HasGlobalOptions {
     @OptionGroup var target: DisplayOption
     @OptionGroup var place: DesktopOption
 
-    @Option(name: .long, help: "automatic, plain, halo or frosted. Left out: the default chosen in the app, else automatic (chosen from the wallpaper).", completion: .list(["automatic"] + Look.allCases.map(\.rawValue)))
+    @Option(name: .long, help: "automatic, plain, halo or frosted. Left out: the Desktop's current style, else the default chosen in the app, else automatic.", completion: .list(["automatic"] + Look.allCases.map(\.rawValue)))
     var style: String?
 
-    @Option(name: .long, help: "automatic, light, dark or #RRGGBB. Left out: the default chosen in the app, else automatic.", completion: .list(["automatic", "light", "dark"]))
+    @Option(name: .long, help: "automatic, light, dark or #RRGGBB. Left out: as --style; built in: automatic.", completion: .list(["automatic", "light", "dark"]))
     var color: String?
 
-    @Option(name: .long, help: "top-left, top, top-right, left, center, right, bottom-left, bottom or bottom-right. Left out: the default chosen in the app, else bottom-left.", completion: Completions.values(of: Position.self))
+    @Option(name: .long, help: "top-left, top, top-right, left, center, right, bottom-left, bottom or bottom-right. Left out: as --style; built in: bottom-left.", completion: Completions.values(of: Position.self))
     var position: String?
 
-    @Option(name: .long, help: "small, medium or large. Left out: the default chosen in the app, else medium.", completion: Completions.values(of: Size.self))
+    @Option(name: .long, help: "small, medium or large. Left out: as --style; built in: medium.", completion: Completions.values(of: Size.self))
     var size: String?
 
     @OptionGroup var global: GlobalOptions

@@ -199,3 +199,54 @@ extension OptionRequest {
         return request
     }
 }
+
+/// The defaults a label left out would get, each with where it comes from (spec 017 FR-014): `dnm check`, its JSON and
+/// the app's Configuration pane read this one value, so they cannot disagree.
+public struct DefaultsInEffect: Equatable, Sendable, Encodable {
+    public struct Entry: Equatable, Sendable, Encodable {
+        /// As `dnm set` spells it: `automatic`, `frosted`, `#FF8000`, `center`, `large`.
+        public var value: String
+        public var source: LabelDefaults.Source
+
+        public init(value: String, source: LabelDefaults.Source) {
+            self.value = value
+            self.source = source
+        }
+    }
+
+    public var style: Entry
+    public var textColor: Entry
+    public var position: Entry
+    public var size: Entry
+    /// Options whose stored entry could not be read (the built-in value is shown), in the order above.
+    public var unreadable: [LabelOption]
+
+    public init(_ defaults: LabelDefaults) {
+        func entry(_ value: String, _ option: LabelOption) -> Entry { Entry(value: value, source: defaults.source(of: option)) }
+        style = entry((defaults.style ?? .automatic).spelling, .look)
+        textColor = entry((defaults.textColor ?? .automatic).spelling, .textColor)
+        position = entry((defaults.position ?? .default).spelling, .position)
+        size = entry((defaults.size ?? .default).spelling, .size)
+        unreadable = [LabelOption.look, .textColor, .position, .size].filter(defaults.unreadable.contains)
+    }
+
+    private enum CodingKeys: String, CodingKey { case style, textColor, position, size }
+
+    /// The line `dnm check` prints: "frosted (chosen in the app), automatic text color (built in), …".
+    public var line: String {
+        func source(_ entry: Entry) -> String { entry.source == .app ? "chosen in the app" : "built in" }
+        let style = self.style.value == "automatic" ? "automatic style" : self.style.value
+        return ["\(style) (\(source(self.style)))", "\(textColor.value) text color (\(source(textColor)))",
+                "\(position.value) (\(source(position)))", "\(size.value) (\(source(size)))"].joined(separator: ", ")
+    }
+
+    /// How an option is named in a sentence.
+    public static func name(of option: LabelOption) -> String {
+        switch option {
+        case .look: "The style"
+        case .textColor: "The text color"
+        case .position: "The position"
+        case .size: "The size"
+        }
+    }
+}

@@ -206,6 +206,20 @@ struct ConfigurationPane: View {
                     }
                     LinkRow(title: "Displays", value: "\(configuration.displayCount)") { model.show(.displays) }
                 }
+                if let defaults = configuration.defaults {
+                    Section {
+                        DefaultRow(title: "Style", entry: defaults.style)
+                        DefaultRow(title: "Color", entry: defaults.textColor)
+                        DefaultRow(title: "Position", entry: defaults.position)
+                        DefaultRow(title: "Size", entry: defaults.size)
+                    } header: {
+                        HStack {
+                            Text("Label defaults")
+                            Spacer()
+                            Button("Change…") { model.show(.defaults) }.buttonStyle(.link)
+                        }
+                    }
+                }
                 Section("Storage") {
                     LinkRow(title: "Labels in use", value: "\(model.storage.labelsInUse), \(StorageSummary.format(model.storage.spaceUsed))") {
                         model.show(.labels)
@@ -231,6 +245,23 @@ struct ConfigurationPane: View {
 }
 
 /// A row that opens another pane: its title, its value and an arrow.
+/// One label default, read-only, as `dnm check` shows it: the value and whether it was chosen (spec 017).
+struct DefaultRow: View {
+    let title: String
+    let entry: DefaultsInEffect.Entry
+
+    var body: some View {
+        LabeledContent(title, value: "\(DefaultRow.shown(entry.value)) (\(entry.source == .app ? "chosen" : "built in"))")
+    }
+
+    /// "bottom-left" as "Bottom left", "#FF8000" as it is.
+    static func shown(_ value: String) -> String {
+        if value.hasPrefix("#") { return value }
+        let words = value.replacingOccurrences(of: "-", with: " ")
+        return words.prefix(1).uppercased() + words.dropFirst()
+    }
+}
+
 struct LinkRow: View {
     let title: String
     let value: String

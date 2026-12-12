@@ -86,3 +86,19 @@ import Testing
         #expect(model.labelDefaults.size == .small)
     }
 }
+
+/// Spec 017 FR-014: Configuration shows the defaults as `dnm check` does.
+@MainActor
+@Suite struct ConfigurationDefaultsTests {
+    @Test func theSummaryCarriesTheDefaultsOfTheCheckReport() throws {
+        let rig = try AppRig()
+        try rig.store.setLabelDefaults(LabelDefaults(textColor: .fixed(.custom(red: 1, green: 0.5, blue: 0)), size: .small))
+        let summary = ConfigurationSummary.read(rig.labeler, configuration: AboutConfigurationTests.machine)
+        let defaults = try #require(summary.defaults)
+        #expect(defaults == rig.labeler.check(AboutConfigurationTests.machine).defaults)
+        #expect(defaults.textColor == DefaultsInEffect.Entry(value: "#FF8000", source: .app))
+        #expect(defaults.position == DefaultsInEffect.Entry(value: "bottom-left", source: .builtIn))
+        #expect(DefaultRow.shown(defaults.position.value) == "Bottom left")
+        #expect(DefaultRow.shown(defaults.textColor.value) == "#FF8000")
+    }
+}

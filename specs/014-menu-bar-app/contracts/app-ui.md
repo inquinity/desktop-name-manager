@@ -142,7 +142,8 @@ The main window's Settings… opens it at General, Configuration… at Configura
   and "Delete Selected…", off until something is selected; a confirmation sheet naming the count and size. With
   nothing old: "No old images." and no bar.
 - **Configuration**: This Mac: macOS (version and chip), Separate Spaces (on or off, with a symbol), Displays (the
-  count; opens Displays). Storage: Labels in use (count and size; opens Labels), Old labeled images (size, with Clean
+  count; opens Displays). Label defaults (since 0.6.0, spec 017): Style, Color, Position and Size, each with its value
+  and "chosen" or "built in", read-only, as `dnm check` reports them, with "Change…" opening Defaults. Storage: Labels in use (count and size; opens Labels), Old labeled images (size, with Clean
   Up…), Data folder (the path, shortened with `~`, with Show in Finder). Only what the app can read: no Accessibility
   row (the app does not use it) and no Space-shortcut row (macOS offers no public way to read it).
 - **Displays**: one section per display, headed by its name ("Main display" under the main one) with an "Add

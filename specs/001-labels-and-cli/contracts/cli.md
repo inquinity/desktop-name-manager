@@ -89,8 +89,9 @@ character each (FR-006, FR-007). A rejected label exits `2`.
   inherit"): on a Desktop that already has a label, that label's own option (a style or color chosen
   automatically stays automatic and is chosen again for the new text); else the default chosen in the app's
   Settings › Defaults for the store in use; else the built-in default above. No option sets the defaults.
-- Help text: each option names its values and says "Left out: the default chosen in the app, else <built-in>";
-  the discussion adds "A script that must place a label the same way on every Mac names every option."
+- Help text: `--style` says "Left out: the Desktop's current style, else the default chosen in the app, else
+  automatic."; the others "Left out: as --style; built in: <value>."; the discussion adds "A script that must place a
+  label the same way on every Mac names every option."
 - An unknown `--style` or `--color` lists `automatic` first: `Use one of: automatic, plain, halo, frosted.`,
   `Use automatic, light, dark, or #RRGGBB.`
 - Output (human): one line naming the display, the label, and the style and color chosen,
@@ -214,12 +215,14 @@ Full license texts are in Licenses/.
 ## `dnm check`
 
 Prints one line per item, in this order: macOS (version and chip), Separate Spaces, Displays (main
-marked), Accessibility (for the app running `dnm`), Space shortcuts (always "cannot be read", with where to
+marked), Aliases (spec 006), Label defaults (since 0.6.0, spec 017: each default in effect and whether it was chosen
+in the app or is built in; `fix` when a stored entry cannot be read), Accessibility (for the app running `dnm`), Space shortcuts (always "cannot be read", with where to
 look), Stored labels (active labels, images, space, what `cleanup` could
 free). Each line starts with `ok`, `fix`, `?` or nothing (information); a `fix` or `?` line is followed by
 how to fix or where to look. Changes nothing, takes no lock and never prompts for a permission (FR-031).
 Exit `0`. `--json`: `{ "items": [ { "name", "state": "ok" | "attention" | "unknown" | "info", "detail",
-"fix": string or null } ] }`.
+"fix": string or null } ], "defaults": { "style" | "textColor" | "position" | "size": { "value", "source": "app" |
+"built-in" } } }` (`defaults` since 0.6.0; left out when the store cannot be read).
 
 ## Exit codes (FR-013)
 
