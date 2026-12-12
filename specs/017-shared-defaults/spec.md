@@ -40,7 +40,12 @@ label the same way everywhere names its options.
 
 ## Clarifications
 
-_(none yet)_
+### Session 2026-12-12
+
+- Q: Should the label defaults stay in Settings › General or get a pane of their own? → A: A pane of their own, named
+  "Defaults" (maintainer). In 0.6.0 they govern `dnm` as well as the app, so they no longer belong with the app's own
+  behavior in General; mirroring Style and Preview (the position grid, the style choices, a color well) also needs
+  more room than General has, and leaves room for options added later (FR-001, FR-002).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -58,7 +63,8 @@ it starts on those choices.
 
 **Acceptance Scenarios**:
 
-1. **Given** Settings is open, **When** the person opens the Defaults pane, **Then** it offers every choice Style and
+1. **Given** Settings is open, **When** the person opens the Defaults pane (directly after General), **Then** it says
+   the choices are used for new labels in the app and by `dnm`, and it offers every choice Style and
    Preview offers: style (Automatic, Plain, Halo, Frosted), text color (Automatic, Light, Dark, Custom with a color),
    position (the nine positions as a three-by-three grid, as in Style and Preview) and size (Small, Medium, Large),
    each showing the current default.
@@ -162,7 +168,8 @@ from (chosen in the app, or built in).
 
 ### Functional Requirements
 
-- **FR-001**: Settings MUST have a Defaults pane offering every label choice Style and Preview offers: style
+- **FR-001**: Settings MUST have a pane named "Defaults", placed directly after General, that says at its top that its
+  choices are used for new labels in the app and by `dnm`, and offers every label choice Style and Preview offers: style
   (Automatic, Plain, Halo, Frosted), text color (Automatic, Light, Dark, Custom with a chosen color), position (the
   nine positions, shown as the same three-by-three grid as Style and Preview) and size (Small, Medium, Large).
 - **FR-002**: The New Labels section of Settings › General MUST be removed; its choices move to the Defaults pane.
