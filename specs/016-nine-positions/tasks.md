@@ -101,15 +101,15 @@ Position menu lists nine names in grid order.
 
 ### Tests for User Story 2
 
-- [ ] T019 [P] [US2] In `Tests/DesktopNameAppTests/SettingsTests.swift`, extend `valuesRoundTripWithDnmsSpellings` so `defaultPosition` round-trips `left`, `center` and `right` with dnm's spellings, and `displayStrings` (or a new test) so `PositionName.of` gives "Top left", "Top", "Top right", "Left", "Center", "Right", "Bottom left", "Bottom", "Bottom right" in `Position.allCases` order (FR-010).
-- [ ] T020 [P] [US2] In `Tests/DesktopNameAppTests/EditorDraftTests.swift`, add that `setPosition(.center)` on a draft gives options with `position == .center` and that a draft opened with a default of `.right` starts at `.right` (FR-009, acceptance 2 and 4).
+- [X] T019 [P] [US2] In `Tests/DesktopNameAppTests/SettingsTests.swift`, extend `valuesRoundTripWithDnmsSpellings` (done as a separate test, `aMiddleRowDefaultRoundTrips`) so `defaultPosition` round-trips `left`, `center` and `right` with dnm's spellings, and `displayStrings` (or a new test) so `PositionName.of` gives "Top left", "Top", "Top right", "Left", "Center", "Right", "Bottom left", "Bottom", "Bottom right" in `Position.allCases` order (FR-010). *(Done; the test also checks `PositionGrid.rows`, and imports the app module with `@testable` because these names are internal.)*
+- [X] T020 [P] [US2] In `Tests/DesktopNameAppTests/EditorDraftTests.swift`, add that `setPosition(.center)` on a draft gives options with `position == .center` and that a draft opened with a default of `.right` starts at `.right` (FR-009, acceptance 2 and 4).
 
 ### Implementation for User Story 2
 
-- [ ] T021 [US2] In `Sources/DesktopNameApp/Editor/EditorView.swift`, build `PositionGrid.rows` from `Position.allCases` in groups of three (research R4) instead of the two literal rows, so the grid has three rows; give each cell `.accessibilityLabel(PositionName.of(position))` in place of the hyphen-replacing label; keep the selected trait. Update the type's doc comment ("The nine positions as a three-by-three grid").
-- [ ] T022 [US2] Confirm `GeneralPane`'s Position picker in `Sources/DesktopNameApp/Windows/SettingsWindowView.swift` lists nine entries in grid order (it iterates `Position.allCases`); no code change expected.
-- [ ] T023 [US2] Run `just test`: T019 and T020 pass. Run `just run-app` with a throwaway `DNM_STORE_DIR` and look at the editor's grid and Settings' menu without applying anything (no wallpaper change).
-- [ ] T024 [US2] Update `specs/014-menu-bar-app/contracts/app-ui.md` (§Editor, the Position line: "the nine positions, as a three-by-three grid") and `specs/014-menu-bar-app/contracts/app-settings.md` (`defaultPosition` values, grid order) (FR-013).
+- [X] T021 [US2] In `Sources/DesktopNameApp/Editor/EditorView.swift`, build `PositionGrid.rows` from `Position.allCases` in groups of three (research R4) instead of the two literal rows, so the grid has three rows; give each cell `.accessibilityLabel(PositionName.of(position))` in place of the hyphen-replacing label; keep the selected trait. Update the type's doc comment ("The nine positions as a three-by-three grid").
+- [X] T022 [US2] Confirm `GeneralPane`'s Position picker in `Sources/DesktopNameApp/Windows/SettingsWindowView.swift` lists nine entries in grid order (it iterates `Position.allCases`); no code change expected.
+- [ ] T023 [US2] Run `just test`: T019 and T020 pass. Run `just run-app` with a throwaway `DNM_STORE_DIR` and look at the editor's grid and Settings' menu without applying anything (no wallpaper change). *(Tests pass. The look of the grid needs the app on screen, which is live control: it moves to T030, quickstart scenario 7.)*
+- [X] T024 [US2] Update `specs/014-menu-bar-app/contracts/app-ui.md` (§Editor, the Position line: "the nine positions, as a three-by-three grid") and `specs/014-menu-bar-app/contracts/app-settings.md` (`defaultPosition` values, grid order) (FR-013).
 
 **Checkpoint**: all three stories work.
 

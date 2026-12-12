@@ -142,11 +142,14 @@ public struct EditorView: View {
     }
 }
 
-/// The six positions as a small grid (contracts/app-ui.md §Editor).
+/// The nine positions as a three-by-three grid, laid out as they sit on the screen (contracts/app-ui.md §Editor, spec
+/// 016). The rows come from `Position.allCases`, which is in grid order, so the grid cannot disagree with it.
 struct PositionGrid: View {
     let selected: Position
     let select: (Position) -> Void
-    private static let rows: [[Position]] = [[.topLeft, .top, .topRight], [.bottomLeft, .bottom, .bottomRight]]
+    static let rows: [[Position]] = stride(from: 0, to: Position.allCases.count, by: 3).map {
+        Array(Position.allCases[$0..<min($0 + 3, Position.allCases.count)])
+    }
 
     var body: some View {
         Grid(horizontalSpacing: 4, verticalSpacing: 4) {
@@ -159,7 +162,7 @@ struct PositionGrid: View {
                                 .frame(width: 26, height: 16)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(position.rawValue.replacingOccurrences(of: "-", with: " "))
+                        .accessibilityLabel(PositionName.of(position))
                         .accessibilityAddTraits(position == selected ? .isSelected : [])
                     }
                 }

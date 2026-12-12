@@ -12,7 +12,7 @@ them (FR-018). Fields and rules are in data-model.md (AppSettings).
 | `editorHotkeyModifiers` | Int (Carbon modifier mask), or absent | absent (no editor hotkey) |
 | `defaultLook` | String: `automatic`, `plain`, `halo`, `frosted` | `automatic` |
 | `defaultColor` | String: `automatic`, `light`, `dark`, `#RRGGBB` | `automatic` |
-| `defaultPosition` | String: `bottom-left`, `bottom-right`, `top-left`, `top-right`, `bottom`, `top` | `bottom-left` |
+| `defaultPosition` | String: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` (the middle row since 0.6.0, spec 016) | `bottom-left` |
 | `defaultSize` | String: `small`, `medium`, `large` | `medium` |
 | `cleanUpDays` | Int, 1 to 3650 | `30` |
 | `welcomeShown` | Bool | `false` |
