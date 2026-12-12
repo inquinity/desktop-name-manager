@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import Testing
@@ -64,5 +65,66 @@ import DNMTestSupport
             }
         }
         return false
+    }
+}
+
+/// Spec 016 (research R6, SC-002): the six positions that existed before the middle row are placed exactly as in 0.5.x.
+/// The expected origins are 0.5.x's placement rules written out here, applied to the box size the painter measures, so
+/// the check does not depend on the system font's metrics.
+@Suite struct ExistingPositionsTests {
+    static let geometries: [(name: String, geometry: DisplayGeometry)] = [
+        ("menu bar, no Dock", DisplayGeometry(pointWidth: 1440, pointHeight: 900, scale: 2, insetTop: 24)),
+        ("bottom Dock", DisplayGeometry(pointWidth: 1440, pointHeight: 900, scale: 2, insetTop: 24, insetBottom: 70)),
+        ("left Dock", DisplayGeometry(pointWidth: 1440, pointHeight: 900, scale: 2, insetTop: 24, insetLeft: 70)),
+        ("hidden menu bar", DisplayGeometry(pointWidth: 1440, pointHeight: 900, scale: 2, insetTop: 0, insetBottom: 70)),
+    ]
+    static let existing: [Position] = [.topLeft, .top, .topRight, .bottomLeft, .bottom, .bottomRight]
+
+    /// 0.5.x's rule: the box's origin for `position`, given its size.
+    static func expectedOrigin(_ position: Position, box: CGSize, geometry g: DisplayGeometry) -> CGPoint {
+        let width = CGFloat(g.pointWidth), height = CGFloat(g.pointHeight)
+        let margin = height * 0.035
+        let left = CGFloat(g.insetLeft) + margin
+        let right = width - CGFloat(g.insetRight) - margin - box.width
+        let bottom = CGFloat(g.insetBottom) + margin
+        let top = height - max(CGFloat(g.insetTop), 40) - margin - box.height
+        let middle = (width - box.width) / 2
+        let origin: CGPoint = switch position {
+        case .topLeft: CGPoint(x: left, y: top)
+        case .top: CGPoint(x: middle, y: top)
+        case .topRight: CGPoint(x: right, y: top)
+        case .bottomLeft: CGPoint(x: left, y: bottom)
+        case .bottom: CGPoint(x: middle, y: bottom)
+        case .bottomRight: CGPoint(x: right, y: bottom)
+        default: CGPoint(x: -1, y: -1)   // not an existing position
+        }
+        return CGPoint(x: min(max(0, origin.x), max(0, width - box.width)), y: min(max(0, origin.y), max(0, height - box.height)))
+    }
+
+    static func expectedAlignment(_ position: Position) -> NSTextAlignment {
+        switch position {
+        case .topLeft, .bottomLeft: .left
+        case .top, .bottom: .center
+        case .topRight, .bottomRight: .right
+        default: .natural   // not an existing position
+        }
+    }
+
+    @Test(arguments: existing)
+    func isPlacedAsBefore(_ position: Position) {
+        for (name, geometry) in Self.geometries {
+            for size in Size.allCases {
+                for look in [Look.plain, .frosted] {
+                    let layout = Painter.layout(text: "Status Report", position: position, size: size, geometry: geometry, look: look)
+                    let reference = Painter.layout(text: "Status Report", position: .bottomLeft, size: size, geometry: geometry, look: look)
+                    let context = "\(position) \(name) \(size) \(look)"
+                    #expect(layout.box.size == reference.box.size, "\(context): the box size depends only on text, size and look")
+                    #expect(layout.box.origin == Self.expectedOrigin(position, box: layout.box.size, geometry: geometry), "\(context)")
+                    #expect(layout.alignment == Self.expectedAlignment(position), "\(context)")
+                    #expect(abs(layout.textRect.midX - layout.box.midX) < 0.001 && abs(layout.textRect.midY - layout.box.midY) < 0.001, "\(context)")
+                    #expect(layout.font.pointSize == reference.font.pointSize, "\(context)")
+                }
+            }
+        }
     }
 }
