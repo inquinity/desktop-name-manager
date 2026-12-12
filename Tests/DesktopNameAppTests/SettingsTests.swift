@@ -13,10 +13,7 @@ import Testing
         let settings = rig.settings()
         #expect(settings.menuBarMode == .iconAndText)
         #expect(settings.hotkey == nil && settings.editorHotkey == nil)
-        #expect(settings.defaultLook == nil && settings.defaultColor == nil)
-        #expect(settings.defaultPosition == .bottomLeft && settings.defaultSize == .medium)
         #expect(settings.cleanUpDays == 30 && !settings.welcomeShown)
-        #expect(settings.newLabelOptions == LabelOptions(position: .bottomLeft, size: .medium))
     }
 
     @Test func valuesRoundTripWithDnmsSpellings() throws {
@@ -24,33 +21,16 @@ import Testing
         let settings = rig.settings()
         settings.menuBarMode = .hidden
         settings.hotkey = Shortcut(keyCode: 37, modifiers: Shortcut.Modifier.control | Shortcut.Modifier.option | Shortcut.Modifier.command)
-        settings.defaultLook = .frosted
-        settings.defaultColor = .custom(red: 1, green: 0.5, blue: 0)
-        settings.defaultPosition = .topRight
-        settings.defaultSize = .large
         settings.cleanUpDays = 90
         settings.welcomeShown = true
-        #expect(rig.defaults.string(forKey: "defaultColor") == "#FF8000")
-        #expect(rig.defaults.string(forKey: "defaultPosition") == "top-right")
         #expect(rig.defaults.integer(forKey: "hotkeyKeyCode") == 37)
 
         let again = rig.settings()
         #expect(again.menuBarMode == .hidden && again.hotkey == settings.hotkey)
-        #expect(again.defaultLook == .frosted && again.defaultColor == .custom(red: 1, green: 128.0 / 255, blue: 0))
-        #expect(again.defaultPosition == .topRight && again.defaultSize == .large)
         #expect(again.cleanUpDays == 90 && again.welcomeShown)
 
         again.hotkey = nil
         #expect(rig.defaults.object(forKey: "hotkeyKeyCode") == nil && rig.defaults.object(forKey: "hotkeyModifiers") == nil)
-    }
-
-    /// Spec 016 FR-010: the middle-row positions round-trip as the new-label default with dnm's spellings.
-    @Test(arguments: [Position.left, .center, .right])
-    func aMiddleRowDefaultRoundTrips(_ position: Position) throws {
-        let rig = try AppRig()
-        rig.settings().defaultPosition = position
-        #expect(rig.defaults.string(forKey: "defaultPosition") == position.rawValue)
-        #expect(rig.settings().defaultPosition == position)
     }
 
     /// Spec 016 FR-009, FR-010 (contracts/app-ui.md): the editor's grid and Settings name the nine positions in grid
@@ -79,15 +59,12 @@ import Testing
     @Test func invalidValuesReadAsDefaultsAndAreNotRewritten() throws {
         let rig = try AppRig()
         rig.defaults.set("sideways", forKey: "menuBarMode")
-        rig.defaults.set("neon", forKey: "defaultLook")
-        rig.defaults.set("#12", forKey: "defaultColor")
-        rig.defaults.set("middle", forKey: "defaultPosition")
         rig.defaults.set(0, forKey: "cleanUpDays")
         rig.defaults.set(53, forKey: "hotkeyKeyCode")   // Escape, refused
         rig.defaults.set(Int(Shortcut.Modifier.command), forKey: "hotkeyModifiers")
         let settings = rig.settings()
-        #expect(settings.menuBarMode == .iconAndText && settings.defaultLook == nil && settings.defaultColor == nil)
-        #expect(settings.defaultPosition == .bottomLeft && settings.cleanUpDays == 30 && settings.hotkey == nil)
+        #expect(settings.menuBarMode == .iconAndText)
+        #expect(settings.cleanUpDays == 30 && settings.hotkey == nil)
         #expect(rig.defaults.string(forKey: "menuBarMode") == "sideways")   // left as it was
         #expect(rig.defaults.integer(forKey: "cleanUpDays") == 0)
     }
@@ -104,8 +81,60 @@ import Testing
     @Test func nothingIsWrittenToTheLabelStore() throws {
         let rig = try AppRig()
         let settings = rig.settings()
-        settings.defaultLook = .halo
         settings.welcomeShown = true
+        #expect(!FileManager.default.fileExists(atPath: rig.store.directory.path))
+    }
+}
+
+/// Spec 017 research R6: the 0.5.x app's defaults move into the label store once.
+@MainActor
+@Suite struct LegacyDefaultsCarryOverTests {
+    @Test func theOldChoicesMoveIntoTheStoreOnce() throws {
+        let rig = try AppRig()
+        rig.defaults.set("halo", forKey: "defaultLook")
+        rig.defaults.set("top", forKey: "defaultPosition")
+        AppSettings.carryOverLegacyDefaults(from: rig.defaults, store: rig.store, usingDefaultLocation: true)
+        #expect(try rig.store.labelDefaults() == LabelDefaults(style: .fixed(.halo), position: .top))
+        #expect(rig.defaults.object(forKey: "defaultLook") == nil && rig.defaults.object(forKey: "defaultPosition") == nil)
+
+        try rig.store.setLabelDefaults(LabelDefaults(size: .large))
+        rig.defaults.set("plain", forKey: "defaultLook")   // as if an old copy wrote it again
+        AppSettings.carryOverLegacyDefaults(from: rig.defaults, store: rig.store, usingDefaultLocation: true)
+        #expect(try rig.store.labelDefaults() == LabelDefaults(size: .large))
+    }
+
+    @Test func automaticIsCarriedAsAChoiceAndAnUnreadableValueIsLeftOut() throws {
+        let rig = try AppRig()
+        rig.defaults.set("automatic", forKey: "defaultLook")
+        rig.defaults.set("#12", forKey: "defaultColor")
+        rig.defaults.set("#FF8000", forKey: "defaultColor")
+        rig.defaults.set("middle", forKey: "defaultPosition")
+        AppSettings.carryOverLegacyDefaults(from: rig.defaults, store: rig.store, usingDefaultLocation: true)
+        let stored = try rig.store.labelDefaults()
+        #expect(stored.style == .automatic)
+        #expect(stored.textColor?.spelling == "#FF8000")
+        #expect(stored.position == nil)
+    }
+
+    @Test func aStoreSetElsewhereOrResetIsNotWrittenOver() throws {
+        let rig = try AppRig()
+        try rig.store.resetLabelDefaults()
+        rig.defaults.set("halo", forKey: "defaultLook")
+        AppSettings.carryOverLegacyDefaults(from: rig.defaults, store: rig.store, usingDefaultLocation: true)
+        #expect(try rig.store.labelDefaults().isEmpty)
+    }
+
+    @Test func aThrowawayStoreTakesNothingAndTheKeysStay() throws {
+        let rig = try AppRig()
+        rig.defaults.set("halo", forKey: "defaultLook")
+        AppSettings.carryOverLegacyDefaults(from: rig.defaults, store: rig.store, usingDefaultLocation: false)
+        #expect(try !rig.store.hasEverSetLabelDefaults())
+        #expect(rig.defaults.string(forKey: "defaultLook") == "halo")
+    }
+
+    @Test func withNoOldKeysTheStoreIsNotTouched() throws {
+        let rig = try AppRig()
+        AppSettings.carryOverLegacyDefaults(from: rig.defaults, store: rig.store, usingDefaultLocation: true)
         #expect(!FileManager.default.fileExists(atPath: rig.store.directory.path))
     }
 }

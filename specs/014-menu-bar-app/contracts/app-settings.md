@@ -10,15 +10,16 @@ them (FR-018). Fields and rules are in data-model.md (AppSettings).
 | `hotkeyModifiers` | Int (Carbon modifier mask), or absent | absent (no hotkey) |
 | `editorHotkeyKeyCode` | Int (virtual key code), or absent | absent (no editor hotkey) |
 | `editorHotkeyModifiers` | Int (Carbon modifier mask), or absent | absent (no editor hotkey) |
-| `defaultLook` | String: `automatic`, `plain`, `halo`, `frosted` | `automatic` |
-| `defaultColor` | String: `automatic`, `light`, `dark`, `#RRGGBB` | `automatic` |
-| `defaultPosition` | String: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` (the middle row since 0.6.0, spec 016) | `bottom-left` |
-| `defaultSize` | String: `small`, `medium`, `large` | `medium` |
 | `cleanUpDays` | Int, 1 to 3650 | `30` |
 | `welcomeShown` | Bool | `false` |
 
 Values use the same spellings as `dnm set`'s options, so the README can describe both in one vocabulary. An unknown or
 invalid value is read as the default and is not rewritten until the person changes that setting.
+
+**Removed in 0.6.0 (spec 017):** `defaultLook`, `defaultColor`, `defaultPosition` and `defaultSize`. The defaults for
+new labels are kept in the label store, shared with `dnm` (spec 017 data-model.md). At launch, the app copies these four
+keys into the store once, when it uses the store at its usual location and the store has never held defaults, then
+removes them; a value it cannot read is left out. With `DNM_STORE_DIR` set nothing is copied or removed.
 
 There is a main hotkey exactly when both `hotkey…` keys are present, and an editor hotkey exactly when both
 `editorHotkey…` keys are present (FR-014). Each pair is written only after the shortcut was registered; a shortcut that

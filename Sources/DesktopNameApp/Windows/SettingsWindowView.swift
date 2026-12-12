@@ -13,7 +13,7 @@ public struct SettingsWindowView: View {
     public var body: some View {
         NavigationSplitView {
             List(selection: Binding(get: { model.pane }, set: { if let pane = $0 { model.show(pane) } })) {
-                Section { row(.general); row(.cleanUp) }
+                Section { row(.general); row(.defaults); row(.cleanUp) }
                 Section { row(.configuration); row(.displays); row(.labels) }
                 Section { row(.about) }
             }
@@ -33,6 +33,7 @@ public struct SettingsWindowView: View {
     @ViewBuilder private var detail: some View {
         switch model.pane {
         case .general: GeneralPane(model: model)
+        case .defaults: DefaultsPane(model: model.labelDefaults)
         case .cleanUp: CleanUpPane(model: model)
         case .configuration: ConfigurationPane(model: model)
         case .displays: DisplaysPane(model: model.displays)
@@ -78,75 +79,8 @@ struct GeneralPane: View {
                     PaneMessage(text: model.hotkey.message(for: kind))
                 }
             }
-            Section("New Labels") {
-                Picker("Style", selection: Binding(get: { model.settings.defaultLook }, set: { model.settings.defaultLook = $0 })) {
-                    Text("Automatic").tag(Look?.none)
-                    ForEach(Look.allCases, id: \.self) { Text($0.rawValue.capitalized).tag(Look?.some($0)) }
-                }
-                ColorDefault(settings: model.settings)
-                Picker("Position", selection: Binding(get: { model.settings.defaultPosition }, set: { model.settings.defaultPosition = $0 })) {
-                    ForEach(Position.allCases, id: \.self) { Text(PositionName.of($0)).tag($0) }
-                }
-                Picker("Size", selection: Binding(get: { model.settings.defaultSize }, set: { model.settings.defaultSize = $0 })) {
-                    ForEach(Size.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
-                }
-            }
         }
         .formStyle(.grouped)
-    }
-}
-
-/// The default color: Automatic, Light, Dark or Custom with a color well (stored as `#RRGGBB`).
-struct ColorDefault: View {
-    let settings: AppSettings
-
-    private enum Choice: Hashable { case automatic, light, dark, custom }
-
-    private var choice: Choice {
-        switch settings.defaultColor {
-        case nil: .automatic
-        case .light?: .light
-        case .dark?: .dark
-        case .custom?: .custom
-        }
-    }
-
-    private var customColor: Color {
-        if case let .custom(red, green, blue)? = settings.defaultColor { return Color(red: red, green: green, blue: blue) }
-        return Color(red: 1, green: 0.82, blue: 0.4)
-    }
-
-    var body: some View {
-        LabeledContent("Color") {
-            HStack {
-                Picker("Color", selection: Binding(get: { choice }, set: { set($0) })) {
-                    Text("Automatic").tag(Choice.automatic)
-                    Text("Light").tag(Choice.light)
-                    Text("Dark").tag(Choice.dark)
-                    Text("Custom").tag(Choice.custom)
-                }
-                .labelsHidden()
-                .fixedSize()
-                if choice == .custom {
-                    ColorPicker("Custom color", selection: Binding(get: { customColor }, set: { setCustom($0) }), supportsOpacity: false)
-                        .labelsHidden()
-                }
-            }
-        }
-    }
-
-    private func set(_ choice: Choice) {
-        switch choice {
-        case .automatic: settings.defaultColor = nil
-        case .light: settings.defaultColor = .light
-        case .dark: settings.defaultColor = .dark
-        case .custom: setCustom(customColor)
-        }
-    }
-
-    private func setCustom(_ color: Color) {
-        let rgb = NSColor(color).usingColorSpace(.sRGB) ?? .white
-        settings.defaultColor = .custom(red: Double(rgb.redComponent), green: Double(rgb.greenComponent), blue: Double(rgb.blueComponent))
     }
 }
 

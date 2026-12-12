@@ -148,7 +148,7 @@ final class PrototypeModel {
     func reopen() {
         let current = try? labeler.currentLabel(on: display)
         let started = Date()
-        let draft = EditorDraft(display: display, currentLabel: current, defaults: LabelOptions(), actions: EditorActions(
+        let draft = EditorDraft(display: display, currentLabel: current, defaults: LabelOptions(position: .default, size: .default), actions: EditorActions(
             apply: { text, options in
                 let started = Date()
                 let result = try labeler.setLabel(text, options: options, on: display)

@@ -28,10 +28,10 @@ import Testing
 
     static let options = LabelOptions(look: .frosted, textColor: .light, position: .topRight, size: .large)
 
-    func editor(_ rig: AppRig, settings: AppSettings) async -> EditorDraft {
+    func editor(_ rig: AppRig) async -> EditorDraft {
         let display = rig.display, controller = rig.controller
         let draft = EditorDraft(display: display, currentLabel: try? rig.labeler.currentLabel(on: display),
-                                defaults: settings.newLabelOptions, actions: EditorActions(
+                                defaults: controller.newLabelOptions(), actions: EditorActions(
                                     apply: { text, options in try controller.apply(text, options: options, on: display) },
                                     remove: { try controller.remove(on: display) }), previewWidth: 200, chipWidth: 80)
         await draft.load { try rig.labeler.previewOrigin(on: display) }
@@ -40,7 +40,7 @@ import Testing
 
     @Test func applyFromTheEditorEqualsSetLabel() async throws {
         let app = try AppRig(), cli = try AppRig()
-        let draft = await editor(app, settings: app.settings())
+        let draft = await editor(app)
         draft.setText("Q4 budget")
         draft.setStyle(.frosted); draft.setColor(.light); draft.setPosition(.topRight); draft.setSize(.large)
         await draft.apply()
@@ -49,12 +49,24 @@ import Testing
         #expect(try Self.outcome(app) == Self.outcome(cli))
     }
 
+    /// Spec 017: the editor starts on the shared defaults for a Desktop with no label, and Apply sends every option it
+    /// shows, so an Automatic style stays automatic whatever the defaults say.
+    @Test func theEditorStartsOnTheSharedDefaultsAndAppliesWhatItShows() async throws {
+        let app = try AppRig()
+        try app.store.setLabelDefaults(LabelDefaults(style: .fixed(.halo), textColor: .fixed(.dark), size: .large))
+        let draft = await editor(app)
+        #expect(draft.style == .halo && draft.color == .dark && draft.position == .bottomLeft && draft.size == .large)
+        draft.setText("Mail")
+        draft.setStyle(.automatic)
+        await draft.apply()
+        let label = try #require(try app.labeler.currentLabel(on: app.display))
+        #expect(label.automatic.contains(.look) && label.textColor == .dark && label.size == .large)
+    }
+
     @Test func applyFromTheMainWindowEqualsSetLabelWithTheDefaults() async throws {
         let app = try AppRig(), cli = try AppRig()
-        let settings = app.settings()
-        settings.defaultLook = .halo
-        settings.defaultPosition = .top
-        let main = MainWindowModel(display: app.display, controller: app.controller, settings: settings, actions: Self.noActions)
+        try app.store.setLabelDefaults(LabelDefaults(style: .fixed(.halo), position: .top))
+        let main = MainWindowModel(display: app.display, controller: app.controller, settings: app.settings(), actions: Self.noActions)
         main.quick.setText("Mail")
         await main.quick.apply()
         try cli.labeler.setLabel(LabelText("Mail"), options: LabelOptions(look: .halo, position: .top, size: .medium), on: cli.display)
@@ -98,7 +110,7 @@ import Testing
         #expect(main.quick.message == "A label can have at most 30 characters; this one has 36.")
         main.quick.setText("")
         #expect(!main.quick.canApply && main.quick.message == nil)
-        let draft = await editor(rig, settings: rig.settings())
+        let draft = await editor(rig)
         draft.setText("Quarterly planning and budget review")
         #expect(!draft.canApply && draft.message == "A label can have at most 30 characters; this one has 36.")
     }
@@ -106,7 +118,7 @@ import Testing
     @Test func anUnsupportedWallpaperHasNoApply() async throws {
         let rig = try AppRig()
         rig.system.show(try SyntheticImages.writeMultiFrame(to: rig.root.appendingPathComponent("Dynamic.tiff")), on: rig.display)
-        let draft = await editor(rig, settings: rig.settings())
+        let draft = await editor(rig)
         #expect(draft.state == .unsupported && draft.message == "Dynamic wallpapers are not supported.")
         draft.setText("Mail")
         #expect(!draft.canApply)
@@ -127,34 +139,47 @@ import Testing
         #expect(try rig.system.currentWallpaper(on: rig.display) == shown)
     }
 
+    /// The working state lasts about one frame, so other suites holding the main actor can let it pass unseen; each
+    /// half is tried a few times on a fresh rig until it is caught, and fails only if it never is.
     @Test func closingTheWindowWhileWorkingMakesNoChange() async throws {
-        let rig = try AppRig()
-        let main = MainWindowModel(display: rig.display, controller: rig.controller, settings: rig.settings(), actions: Self.noActions)
-        main.quick.setText("Mail")
-        let applying = Task { await main.quick.apply() }
-        await Self.waitUntil { main.quick.state == .applying }   // the working state is showing
-        main.close()   // a click outside before the change is made
-        await applying.value
-        #expect(rig.system.setCalls.isEmpty && !FileManager.default.fileExists(atPath: rig.store.manifestURL.path))
+        var caughtMain = false
+        for _ in 1...5 where !caughtMain {
+            let rig = try AppRig()
+            let main = MainWindowModel(display: rig.display, controller: rig.controller, settings: rig.settings(), actions: Self.noActions)
+            main.quick.setText("Mail")
+            let applying = Task { await main.quick.apply() }
+            guard await Self.waitUntil({ main.quick.state == .applying }) else { await applying.value; continue }
+            caughtMain = true
+            main.close()   // a click outside before the change is made
+            await applying.value
+            #expect(rig.system.setCalls.isEmpty && !FileManager.default.fileExists(atPath: rig.store.manifestURL.path))
+        }
+        #expect(caughtMain, "the main window's working state was never seen")
 
-        let draft = await editor(rig, settings: rig.settings())
-        draft.setText("Mail")
-        let editorApplying = Task { await draft.apply() }
-        await Self.waitUntil { draft.state == .applying }
-        draft.cancel()
-        await editorApplying.value
-        #expect(rig.system.setCalls.isEmpty && draft.state == .closed && !draft.changed)
+        var caughtEditor = false
+        for _ in 1...5 where !caughtEditor {
+            let rig = try AppRig()
+            let draft = await editor(rig)
+            draft.setText("Mail")
+            let editorApplying = Task { await draft.apply() }
+            guard await Self.waitUntil({ draft.state == .applying }) else { await editorApplying.value; continue }
+            caughtEditor = true
+            draft.cancel()
+            await editorApplying.value
+            #expect(rig.system.setCalls.isEmpty && draft.state == .closed && !draft.changed)
+        }
+        #expect(caughtEditor, "the editor's working state was never seen")
     }
 
-    /// Lets other main-actor work run until `condition` holds (at most 2 s).
-    static func waitUntil(_ condition: @MainActor () -> Bool) async {
+    /// Lets other main-actor work run until `condition` holds (at most 2 s); false if it never did.
+    static func waitUntil(_ condition: @MainActor () -> Bool) async -> Bool {
         // Yields only: a sleep, with the timer's slack, could outlast the ~16 ms working state.
         let deadline = Date().addingTimeInterval(2)
         while Date() < deadline {
-            if condition() { return }
+            if condition() { return true }
             await Task.yield()
         }
-        Issue.record("the condition did not hold within 2 s")
+        return false
     }
 
     static let noActions = MainWindowActions(openEditor: {}, openSettings: { _ in }, quit: {}, close: {})

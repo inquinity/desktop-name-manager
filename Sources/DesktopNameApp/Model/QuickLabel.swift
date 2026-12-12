@@ -3,7 +3,8 @@ import Foundation
 import Observation
 
 /// The main window's label field (spec 014, data-model.md QuickLabel, FR-013a): label this Desktop in one step.
-/// A new label gets the defaults for new labels; a relabel keeps the label's options and changes only the text.
+/// A new label leaves every option out, so the core gives it the shared defaults (spec 017); a relabel keeps the label's
+/// options and changes only the text.
 @MainActor
 @Observable
 public final class QuickLabel {
@@ -14,22 +15,21 @@ public final class QuickLabel {
     public let display: Display
     /// The Desktop's label when the main window opened, if it has one.
     public let currentLabel: Label?
-    /// What Apply uses besides the text; never shown or changed here.
-    public let options: LabelOptions
+    /// What Apply asks for besides the text; never shown or changed here.
+    public let request: OptionRequest
     public private(set) var text: String
     public private(set) var state: State = .invalid
     /// One sentence under the field, or none: the editor's sentences (FR-008).
     public private(set) var message: String?
 
-    @ObservationIgnored private let applyAction: @MainActor (LabelText, LabelOptions) throws -> Void
+    @ObservationIgnored private let applyAction: @MainActor (LabelText, OptionRequest) throws -> Void
 
     /// `apply` is the same Apply the editor uses (the app passes `LabelingController.apply`), so the result, the undo
     /// record and the errors are the same (FR-007).
-    public init(display: Display, currentLabel: Label?, defaults: LabelOptions,
-                apply: @escaping @MainActor (LabelText, LabelOptions) throws -> Void) {
+    public init(display: Display, currentLabel: Label?, apply: @escaping @MainActor (LabelText, OptionRequest) throws -> Void) {
         self.display = display
         self.currentLabel = currentLabel
-        options = currentLabel.map(LabelOptions.init(keeping:)) ?? defaults
+        request = currentLabel.map { OptionRequest(complete: LabelOptions(keeping: $0)) } ?? OptionRequest()
         text = currentLabel?.text.value ?? ""
         applyAction = apply
         validate()
@@ -57,7 +57,7 @@ public final class QuickLabel {
         await Working.drawn()
         guard state == .applying else { return }   // the main window closed meanwhile
         do {
-            try applyAction(labelText, options)
+            try applyAction(labelText, request)
             state = .closed
         } catch {
             state = .ready

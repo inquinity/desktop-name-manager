@@ -23,8 +23,22 @@ public final class LabelingController {
 
     /// Labels the Desktop on screen of `display`, exactly as `dnm set` with the same text and options (FR-007).
     @discardableResult
+    public func apply(_ text: LabelText, request: OptionRequest, on display: Display) throws -> SetLabelResult {
+        try labeler.setLabel(text, request: request, on: display)
+    }
+
+    /// Applies what the editor shows: every option chosen, a `nil` style or color meaning Automatic (spec 017).
+    @discardableResult
     public func apply(_ text: LabelText, options: LabelOptions, on display: Display) throws -> SetLabelResult {
-        try labeler.setLabel(text, options: options, on: display)
+        try apply(text, request: OptionRequest(complete: options), on: display)
+    }
+
+    /// The options Style and Preview starts on for a Desktop with no label: the shared defaults, built in where none
+    /// is chosen (spec 017). Read when the editor opens.
+    public func newLabelOptions() -> LabelOptions {
+        let defaults = (try? labeler.store.labelDefaults()) ?? LabelDefaults()
+        return LabelOptions(look: defaults.style?.value, textColor: defaults.textColor?.value,
+                            position: defaults.position ?? .default, size: defaults.size ?? .default)
     }
 
     /// Removes the label of the Desktop on screen of `display`, as `dnm remove`.
