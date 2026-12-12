@@ -80,7 +80,7 @@ character each (FR-006, FR-007). A rejected label exits `2`.
 
 | Option | Values | Default |
 |---|---|---|
-| `--position` | `bottom-left`, `bottom-right`, `top-left`, `top-right`, `bottom`, `top` | `bottom-left` |
+| `--position` | `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` (the middle row since 0.6.0, spec 016) | `bottom-left` |
 | `--size` | `small`, `medium`, `large` | `medium` |
 | `--style` | `plain`, `halo`, `frosted` | chosen automatically |
 | `--color` | `light`, `dark`, or `#RRGGBB` | chosen automatically |

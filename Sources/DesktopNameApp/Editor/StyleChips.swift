@@ -58,6 +58,9 @@ struct StyleChips: View {
         case .topLeft: .topLeading
         case .top: .top
         case .topRight: .topTrailing
+        case .left: .leading
+        case .center: .center
+        case .right: .trailing
         case .bottomLeft: .bottomLeading
         case .bottom: .bottom
         case .bottomRight: .bottomTrailing

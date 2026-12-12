@@ -41,6 +41,15 @@ import DNMTestSupport
         #expect((root["createdAt"] as? String)?.hasSuffix("Z") == true)
     }
 
+    /// Spec 016 FR-008: `show --json` names a middle-row position as typed (`list --json` reports only the text).
+    @Test func aMiddleRowPositionIsReportedByName() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        try h.showOriginal()
+        try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(position: .center), on: h.display)
+        let show = try object(try Reports.json(Reports.show(try h.labeler.showLabel(on: h.display))))
+        #expect((show["label"] as? [String: Any])?["position"] as? String == "center")
+    }
+
     @Test func showOnAnUnlabeledDesktopHasNullLabelAndDate() throws {
         let h = try LabelerHarness(); defer { h.cleanUp() }
         try h.showOriginal()

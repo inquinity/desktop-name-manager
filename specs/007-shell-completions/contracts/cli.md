@@ -9,7 +9,7 @@
 | `dnm <Tab>` | commands, `--help`, `--version` | generated |
 | `dnm <command> -<Tab>` | the command's options | generated |
 | `--style` | `plain` `halo` `frosted` | `Look.allCases` |
-| `--position` | `bottom-left` `bottom-right` `top-left` `top-right` `bottom` `top` | `Position.allCases` |
+| `--position` | `top-left` `top` `top-right` `left` `center` `right` `bottom-left` `bottom` `bottom-right` (grid order, spec 016) | `Position.allCases` |
 | `--size` | `small` `medium` `large` | `Size.allCases` |
 | `--color` | `light` `dark` | fixed (a `#RRGGBB` value is typed) |
 | first word of `set` and `show`; every display word of `remove` and `undo` (spec 010); and every `--display` | `main`, connected display names, usable aliases | live, `DisplayResolver.completionCandidates(includeAliases: true)` (spec 008) |

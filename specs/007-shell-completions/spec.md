@@ -50,7 +50,7 @@ As a user, I want Tab to finish `dnm` commands, options and the fixed values of 
 
 **Acceptance Scenarios**:
 1. **Given** the completions are loaded, **When** the user presses Tab after `dnm `, **Then** every command is offered.
-2. **Given** `dnm set x --position `, **When** Tab is pressed, **Then** the six positions are offered, exactly the values `--position` accepts.
+2. **Given** `dnm set x --position `, **When** Tab is pressed, **Then** the positions are offered (nine since spec 016, 0.6.0), exactly the values `--position` accepts.
 3. **Given** the command is typed as `desktop-name`, **When** Tab is pressed, **Then** it completes the same way.
 
 ---

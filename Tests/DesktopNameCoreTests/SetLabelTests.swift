@@ -80,6 +80,23 @@ import DNMTestSupport
         #expect(result.label.automatic.isSuperset(of: [.look, .textColor]))
     }
 
+    /// Spec 016 FR-008, FR-011, SC-005: a label at a new position is stored, confirmed and removed like any other.
+    @Test(arguments: [Position.left, .center, .right])
+    func aMiddleRowLabelIsStoredConfirmedAndRemoved(_ position: Position) throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        let placement = WallpaperPlacement(scaling: 2, clipping: false, fillColor: Data([9, 8, 7]))
+        let original = try h.showOriginal(placement: placement)
+        let result = try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(position: position), on: h.display)
+        #expect(result.label.position == position)
+        #expect(result.confirmation.contains(", \(position.rawValue), "))
+        #expect(try h.manifest().stamps.first?.label.position == position)
+
+        guard case .removed = try h.labeler.removeLabel(on: h.display).outcome else { Issue.record("expected removal"); return }
+        let restored = try h.system.currentWallpaper(on: h.display)
+        #expect(restored.url?.resolvingSymlinksInPath() == original.resolvingSymlinksInPath())
+        #expect(restored.placement == placement)
+    }
+
     @Test func everyNewImageHasANewRandomFileName() throws {
         let h = try LabelerHarness(); defer { h.cleanUp() }
         try h.showOriginal()

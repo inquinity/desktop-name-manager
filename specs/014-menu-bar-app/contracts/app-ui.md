@@ -66,7 +66,9 @@ Desktop on screen of one display.
 - Style: Automatic (with the choice it makes, for example "Automatic: frosted"), Plain, Halo, Frosted; each shown as a
   small render over this wallpaper.
 - Color: Automatic, Light, Dark, Custom (a color well; stored as `#RRGGBB`).
-- Position: the six positions, as a small grid (top-left, top, top-right, bottom-left, bottom, bottom-right).
+- Position: the nine positions, as a three-by-three grid laid out as they sit on the screen (top-left, top, top-right;
+  left, center, right; bottom-left, bottom, bottom-right; the middle row since 0.6.0, spec 016). Each cell is read by
+  its name ("Top left", ..., "Center", ..., "Bottom right").
 - Size: Small, Medium, Large.
 - Buttons: [labeled] "Remove Label", "Cancel", "Apply" (default, Return).
 - Escape, Cancel and a click outside close it with no change (no confirmation).

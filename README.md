@@ -72,7 +72,7 @@ Desktop for you (see below).
 
 | Command | What it does |
 |---|---|
-| `dnm set [<display>] <label>` | Label the current Desktop (of the main display, or of the display you name first; add more with `--display`). Options: `--style plain\|halo\|frosted`, `--color light\|dark\|#RRGGBB`, `--position bottom-left\|bottom-right\|top-left\|top-right\|bottom\|top`, `--size small\|medium\|large`. Anything left out is chosen from the wallpaper or uses its default. |
+| `dnm set [<display>] <label>` | Label the current Desktop (of the main display, or of the display you name first; add more with `--display`). Options: `--style plain\|halo\|frosted`, `--color light\|dark\|#RRGGBB`, `--position top-left\|top\|top-right\|left\|center\|right\|bottom-left\|bottom\|bottom-right`, `--size small\|medium\|large`. Anything left out is chosen from the wallpaper or uses its default. |
 | `dnm remove [<display> ...]` | Remove the label and restore the original wallpaper exactly. |
 | `dnm undo [<display> ...]` | Undo the last change on each display named, for 60 seconds (one level). |
 | `dnm show [<display>]` | Show the label on the current Desktop. |

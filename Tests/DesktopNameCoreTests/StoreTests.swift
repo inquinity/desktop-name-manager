@@ -49,6 +49,27 @@ import DNMTestSupport
         #expect(try store.readManifest().changes.count == runs)
     }
 
+    /// Spec 016 User Story 3, FR-012: labels at the six existing positions are stored with the same spellings as in
+    /// 0.5.x and read back unchanged, and a store holding a middle-row label keeps the same schema version (Q3).
+    @Test func positionsAreStoredWithTheirSpellingsAndTheSchemaIsUnchanged() throws {
+        let (store, dir) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: dir.deletingLastPathComponent()) }
+        let positions = Position.allCases
+        let stamps = positions.map { position in
+            var stamp = Fixtures.stamp()
+            stamp.label.position = position
+            return stamp
+        }
+        try store.transaction { $0.stamps = stamps }
+        let text = try String(contentsOf: store.manifestURL, encoding: .utf8)
+        for spelling in ["top-left", "top", "top-right", "left", "center", "right", "bottom-left", "bottom", "bottom-right"] {
+            #expect(text.contains("\"position\" : \"\(spelling)\"") || text.contains("\"position\":\"\(spelling)\""), "\(spelling)")
+        }
+        let manifest = try store.readManifest()
+        #expect(manifest.stamps.map(\.label.position) == positions)
+        #expect(manifest.schemaVersion == 3)
+    }
+
     @Test func newerSchemaVersionIsReadOnly() throws {
         let (store, dir) = try makeStore()
         defer { try? FileManager.default.removeItem(at: dir.deletingLastPathComponent()) }

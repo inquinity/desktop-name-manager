@@ -1,4 +1,4 @@
-import DesktopNameApp
+@testable import DesktopNameApp
 import DesktopNameCore
 import DNMTestSupport
 import Foundation
@@ -42,6 +42,23 @@ import Testing
 
         again.hotkey = nil
         #expect(rig.defaults.object(forKey: "hotkeyKeyCode") == nil && rig.defaults.object(forKey: "hotkeyModifiers") == nil)
+    }
+
+    /// Spec 016 FR-010: the middle-row positions round-trip as the new-label default with dnm's spellings.
+    @Test(arguments: [Position.left, .center, .right])
+    func aMiddleRowDefaultRoundTrips(_ position: Position) throws {
+        let rig = try AppRig()
+        rig.settings().defaultPosition = position
+        #expect(rig.defaults.string(forKey: "defaultPosition") == position.rawValue)
+        #expect(rig.settings().defaultPosition == position)
+    }
+
+    /// Spec 016 FR-009, FR-010 (contracts/app-ui.md): the editor's grid and Settings name the nine positions in grid
+    /// order.
+    @Test func theNinePositionsAreNamedInGridOrder() {
+        #expect(Position.allCases.map(PositionName.of) == ["Top left", "Top", "Top right", "Left", "Center", "Right",
+                                                           "Bottom left", "Bottom", "Bottom right"])
+        #expect(PositionGrid.rows == [[.topLeft, .top, .topRight], [.left, .center, .right], [.bottomLeft, .bottom, .bottomRight]])
     }
 
     @Test func theEditorHotkeyIsStoredApartAndNeverEqualsTheMainOne() throws {

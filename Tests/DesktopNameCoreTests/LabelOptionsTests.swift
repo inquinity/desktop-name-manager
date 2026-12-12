@@ -47,6 +47,34 @@ import Testing
         if case .custom = result.label.textColor {} else { Issue.record("expected the custom color") }
     }
 
+    /// Spec 016 FR-001, FR-005: the middle row parses, case-insensitively, and no other spelling does.
+    @Test func theMiddleRowParses() throws {
+        #expect(try LabelOptions.parse(style: nil, color: nil, position: "left", size: nil).position == .left)
+        #expect(try LabelOptions.parse(style: nil, color: nil, position: "center", size: nil).position == .center)
+        #expect(try LabelOptions.parse(style: nil, color: nil, position: "right", size: nil).position == .right)
+        #expect(try LabelOptions.parse(style: nil, color: nil, position: "CENTER", size: nil).position == .center)
+        #expect(throws: DnmError.self) { try LabelOptions.parse(style: nil, color: nil, position: "middle", size: nil) }
+    }
+
+    /// Spec 016 FR-006: the error lists the nine positions in grid order.
+    @Test func anUnknownPositionListsTheNineInGridOrder() {
+        #expect(throws: DnmError.invalidInput("Unknown position \"x\". Use one of: top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right.")) {
+            try LabelOptions.parse(style: nil, color: nil, position: "x", size: nil)
+        }
+    }
+
+    /// Spec 016 FR-002 (User Story 3): the six existing spellings and the default are unchanged.
+    @Test func theSixExistingSpellingsAreUnchanged() throws {
+        let expected: [String: Position] = ["top-left": .topLeft, "top": .top, "top-right": .topRight,
+                                            "bottom-left": .bottomLeft, "bottom": .bottom, "bottom-right": .bottomRight]
+        for (spelling, position) in expected {
+            #expect(try LabelOptions.parse(style: nil, color: nil, position: spelling, size: nil).position == position)
+            #expect(position.rawValue == spelling)
+        }
+        #expect(try LabelOptions.parse(style: nil, color: nil, position: nil, size: nil).position == nil)   // omitted: the default
+        #expect(Position.default == .bottomLeft)
+    }
+
     @Test func aFailedParseChangesNothing() throws {
         let h = try LabelerHarness(); defer { h.cleanUp() }
         try h.showOriginal()

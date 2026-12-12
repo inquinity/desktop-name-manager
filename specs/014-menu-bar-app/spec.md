@@ -44,7 +44,8 @@ product, installed with the app, and both read and write one store: a label set 
 - **Open questions settled** (maintainer, 2026-11-12):
   - the prototypes come in two stages, web mockups and then a runnable prototype of the editor (FR-001);
   - the menu-bar item follows the active display (FR-012);
-  - the app's label defaults apply to the app only (FR-018);
+  - the app's label defaults apply to the app only (FR-018; superseded 2026-12-12, see Clarifications, Session
+    2026-12-12);
   - a list of the capabilities only one of the app and `dnm` offers is kept up to date; equivalence is the aim, not a
     rule, so it never holds back a new idea (FR-021a).
 - **The new-Desktop default is not a hazard** (KI-1, as decided for `dnm`): the app documents it and never warns.
@@ -113,6 +114,21 @@ product, installed with the app, and both read and write one store: a label set 
 - Finding (live check, 2026-11-20, macOS 27): `RegisterEventHotKey` accepted a shortcut another process already held
   with the exclusive option, and a shortcut macOS reserves (⇧⌘3) never reaches the recorder. FR-015's sentence can
   therefore show only when macOS refuses a registration; the app cannot detect another app's shortcut (FR-015).
+
+### Session 2026-12-12
+
+- Q: Should `dnm` follow the label defaults chosen in the app? → A: Yes (maintainer, reversing the 2026-11-12
+  answer). Defaults belong to the person, not to one interface, and the app and `dnm` behave the same when both are
+  used. The rule: an option typed on the command line always wins; an option left out takes the defaults chosen in
+  the app; with none chosen, the built-in ones apply (bottom-left, medium, automatic style and color). No command-line
+  syntax sets the defaults. The cost, accepted: a script that leaves options out follows the person's settings, so a
+  script that must place a label the same way everywhere names its options. FR-018 is superseded; the change is built
+  in 0.6.0 by the Defaults pane feature (roadmap F13, spec 017, not yet written), which also settles:
+  - the defaults are kept in the label store the app and `dnm` share, not in the app's own preferences, so a
+    throwaway store (`DNM_STORE_DIR`) has its own defaults and the rule survives a sandboxed App Store build;
+  - defaults are for new labels: changing the text of a labeled Desktop keeps the label's options in the app and in
+    `dnm` alike, except options typed (this reverses spec 001's answer that omitted options reset);
+  - proposed, to confirm in spec 017: `dnm check` and the Configuration pane show the defaults in effect (read-only).
 
 ## User Scenarios & Testing
 
@@ -334,7 +350,7 @@ they share.
 - **FR-005**: The preview MUST show this Desktop's wallpaper with the label as it would be applied, and MUST follow
   every change to the text or options without changing the wallpaper.
 - **FR-006**: The editor MUST offer the same choices as `dnm set`: style automatic (chosen from the wallpaper), plain,
-  halo or frosted; color automatic, light, dark or a chosen color; the six positions; small, medium or large. Each style
+  halo or frosted; color automatic, light, dark or a chosen color; the nine positions (six before spec 016, 0.6.0); small, medium or large. Each style
   choice MUST show what that style looks like over this wallpaper.
 - **FR-007**: Applying, removing and undoing MUST behave exactly as `dnm set`, `dnm remove` and `dnm undo` do for the
   same Desktop and options: the same checks, refusals, stored records, undo window and results, and the same image for
@@ -416,8 +432,9 @@ they share.
   and how to start ("To label a Desktop, click <the item> in the menu bar.", with the item drawn as it looks), with one
   button that dismisses it. It holds no settings and no actions. It MUST
   NOT show again once dismissed or closed, and a launch at login never shows it.
-- **FR-018**: The app's label defaults MUST apply to labels made in the app only; `dnm`'s defaults, options and output
-  MUST NOT change, so scripts keep behaving exactly as documented.
+- **FR-018**: *(Superseded 2026-12-12; see Clarifications, Session 2026-12-12, and spec 017 once written. Until 0.6.0
+  ships, the text below describes the released behavior.)* The app's label defaults MUST apply to labels made in the
+  app only; `dnm`'s defaults, options and output MUST NOT change, so scripts keep behaving exactly as documented.
 - **FR-019**: The About pane MUST show the essentials only: a header card with the app's icon and name, its version
   and build, and what it does in one line; that it needs no permissions and never connects; a link to the source; and
   the acknowledgements (a page within the pane: one row per third-party component in the app, with its authors and

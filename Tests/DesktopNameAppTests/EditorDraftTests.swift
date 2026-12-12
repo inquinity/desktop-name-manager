@@ -69,6 +69,18 @@ import Testing
         #expect(draft.canApply && draft.canRemove)
     }
 
+    /// Spec 016 FR-009, User Story 2: a middle-row default opens the editor there, and choosing the centre applies it.
+    @Test func theMiddleRowIsChosenAndApplied() async throws {
+        let rig = try Rig()
+        let draft = try await rig.draft(defaults: LabelOptions(position: .right))
+        #expect(draft.position == .right)
+        draft.setText("Mail")
+        draft.setPosition(.center)
+        await draft.apply()
+        #expect(rig.applied.first?.1.position == .center)
+        #expect(try rig.labeler.currentLabel(on: rig.display)?.position == .center)
+    }
+
     @Test func lineBreaksAndControlCharactersAreLeftOut() async throws {
         let draft = try await Rig().draft()
         draft.setText("Budget\tNo\ntes\u{202E}")

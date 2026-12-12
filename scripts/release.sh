@@ -213,7 +213,10 @@ live_checks_recorded() {
 
 maintainer_gates_checked() {
     # Every checkbox under "## Maintainer gates" in the gate record is ticked.
-    ! awk '/^## Maintainer gates/{inside=1; next} /^## /{inside=0} inside' "$gate_record" | grep -q '^- \[ \]'
+    # Read the section first: grep -q at the end of a pipe can make the pipe fail under pipefail (SC2337).
+    local section
+    section="$(awk '/^## Maintainer gates/{inside=1; next} /^## /{inside=0} inside' "$gate_record")" || return 1
+    ! grep -q '^- \[ \]' <<<"$section"
 }
 
 # The signing identity and the notary profile come from scripts/local-secret: the environment (SIGNING_IDENTITY,
@@ -234,7 +237,9 @@ resolve_notary_profile() {
 signing_identity_usable() {
     resolve_signing_identity
     [[ -n "${SIGNING_IDENTITY:-}" ]] || return 1
-    security find-identity -v -p codesigning 2>/dev/null | grep -qF "$SIGNING_IDENTITY"
+    local identities
+    identities="$(security find-identity -v -p codesigning 2>/dev/null)" || return 1
+    grep -qF -- "$SIGNING_IDENTITY" <<<"$identities"
 }
 
 notary_profile_usable() {
@@ -338,10 +343,11 @@ stage_build() {
     generate_completion_files "$binary" "$payload"
 
     # Security plan S7: no build folder, home folder or user name inside either executable.
-    local leaked="" executable
+    local leaked="" executable text needle
     for executable in "$binary" "$app_binary"; do
+        text="$(strings -a "$executable")" || die "could not read the strings of $(basename "$executable")"
         for needle in "$repository_root" "$HOME" "$(id -un)"; do
-            if strings -a "$executable" | grep -qF "$needle"; then leaked="yes"; fi
+            if grep -qF -- "$needle" <<<"$text"; then leaked="yes"; fi
         done
     done
     [[ -z "$leaked" ]] || die "an executable contains the build folder, the home folder or the user name"
@@ -351,7 +357,7 @@ stage_build() {
     local libraries
     for executable in "$binary" "$app_binary"; do
         libraries="$(otool -L "$executable" | tail -n +2 | awk '{print $1}')"
-        if grep -vE '^(/usr/lib/|/System/Library/Frameworks/)' <<<"$libraries" | grep -q .; then
+        if [[ -n "$(grep -vE '^(/usr/lib/|/System/Library/Frameworks/)' <<<"$libraries" || true)" ]]; then
             die "$(basename "$executable") links a library outside /usr/lib and /System/Library/Frameworks"
         fi
         if grep -qE 'Network\.framework|CFNetwork|SkyLight|WebKit|SystemConfiguration|NetworkExtension|MultipeerConnectivity|libcurl|PrivateFrameworks' <<<"$libraries"; then
@@ -394,11 +400,12 @@ stage_build() {
 make_zip() {
     rm -f "$zip_path" "${zip_path}.sha256"
     ditto -c -k --norsrc --noextattr --noqtn "$payload" "$zip_path"
-    local contents expected
-    contents="$(zipinfo -1 "$zip_path" | grep -v '/$' | sort | tr '\n' ';')"
+    local listing contents expected
+    listing="$(zipinfo -1 "$zip_path")" || die "could not list the zip"
+    contents="$(grep -v '/$' <<<"$listing" | sort | tr '\n' ';')"
     expected="$(cd "$payload" && find . -type f | sed 's|^\./||' | sort | tr '\n' ';')"
     [[ "$contents" == "$expected" ]] || die "the zip does not hold exactly the payload folder's files"
-    ! zipinfo -1 "$zip_path" | grep -qE '(^|/)(\._|\.DS_Store)' || die "the zip holds resource-fork or Finder files"
+    ! grep -qE '(^|/)(\._|\.DS_Store)' <<<"$listing" || die "the zip holds resource-fork or Finder files"
     (cd "$artifact_directory" && shasum -a 256 "$zip_name" >"${zip_name}.sha256")
 }
 
