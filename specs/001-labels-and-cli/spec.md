@@ -26,7 +26,9 @@
 - Q: When a label is set on a Desktop that already has one and some options are omitted, do
   the omitted options keep the old look or reset? → A: They reset to the automatic defaults
   (style and color re-analyzed, default position and size). The result of a set depends only
-  on the command given and the wallpaper, never on the previous label.
+  on the command given and the wallpaper, never on the previous label. *(To be superseded in 0.6.0: decided
+  2026-12-12 (spec 014, Clarifications, Session 2026-12-12) that a relabel keeps the label's options except those
+  typed, and that omitted options take the defaults chosen in the app; built by spec 017.)*
 - Q: Should label length be limited, and what happens past the limit? → A: Yes. A label is
   a single line of at most 30 characters (each emoji counts as one character). Line breaks
   and anything longer are rejected with a message naming the rule that was broken, and

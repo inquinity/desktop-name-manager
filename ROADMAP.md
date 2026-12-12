@@ -79,6 +79,10 @@ is built. "Not set" means it has no release yet; its place in the order is the c
 | Quiet flag: `-q` / `--quiet` (and `DNM_QUIET=1`) suppresses warnings, such as an alias overridden by a display's name, on every command; results and errors still print ([backlog](docs/backlog.md)) | F7 | 0.3.0 |
 | `remove` repairs a Desktop that still shows a label macOS no longer reports (known issue KI-3) ([specs/013-remove-repair](specs/013-remove-repair/)); closed 2026-11-11: KI-3 did not reproduce | F6 | Closed, not built |
 | **The menu-bar app and label editor** ([M2](#m2-the-menu-bar-app-and-label-editor), [specs/014-menu-bar-app](specs/014-menu-bar-app/)); `dnm` ships inside the app | **M2** | 0.4.0 |
+| Nine label positions: a middle row (`left`, `center`, `right`) completes the grid, in `dnm` and the app ([specs/016-nine-positions](specs/016-nine-positions/)) | F12 | 0.6.0 |
+| A Defaults pane in Settings with the same choices as Style and Preview; `dnm` follows those defaults for options left out, and a relabel keeps the label's options in both (decided 2026-12-12, reversing spec 014 FR-018; spec 017, not written) | F13 | 0.6.0 |
+| Style and Preview in a window that floats free of the menu bar (not specified) | F14 | 0.6.0 |
+| A more visible way into Style and Preview from the main window (not specified) | F15 | 0.6.0 |
 | **Quick View: see every label, switch to one** ([M3](#m3-quick-view)) | **M3** | Not set |
 | **Desktop groups, display roles and sites** ([M4](#m4-desktop-groups-display-roles-and-sites)) | **M4** | Not set |
 | Apply a label file: `dnm apply <file>` runs `set` lines (display, label and later Desktop) in order, so a whole arrangement is one command; a base the app (M2) could build on ([backlog](docs/backlog.md)) | F10 | Late 0.x (just before or after M5) |
