@@ -32,9 +32,9 @@ package enum Painter {
 
     static func alignment(for position: Position) -> NSTextAlignment {
         switch position {
-        case .bottomRight, .topRight: .right
-        case .bottom, .top: .center
-        default: .left
+        case .topLeft, .left, .bottomLeft: .left
+        case .top, .center, .bottom: .center
+        case .topRight, .right, .bottomRight: .right
         }
     }
 
@@ -69,6 +69,9 @@ package enum Painter {
         let bottom = CGFloat(geometry.insetBottom) + margin
         let top = height - max(CGFloat(geometry.insetTop), 40) - margin - box.height
         let middle = (width - box.width) / 2
+        // The middle row sits halfway between the bottom and top rows: the middle of the area between the menu bar
+        // and the Dock (spec 016 FR-004, research R1).
+        let centre = (bottom + top) / 2
         let origin: CGPoint
         switch position {
         case .bottomLeft: origin = CGPoint(x: left, y: bottom)
@@ -77,6 +80,9 @@ package enum Painter {
         case .topLeft: origin = CGPoint(x: left, y: top)
         case .topRight: origin = CGPoint(x: right, y: top)
         case .top: origin = CGPoint(x: middle, y: top)
+        case .left: origin = CGPoint(x: left, y: centre)
+        case .center: origin = CGPoint(x: middle, y: centre)
+        case .right: origin = CGPoint(x: right, y: centre)
         }
         // Clamp so the box is fully on screen even on tiny displays.
         let clamped = CGPoint(x: min(max(0, origin.x), max(0, width - box.width)),

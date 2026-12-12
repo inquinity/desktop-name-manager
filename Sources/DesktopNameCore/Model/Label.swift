@@ -5,13 +5,20 @@ public enum Look: String, Codable, CaseIterable, Sendable {
     case plain, halo, frosted
 }
 
-/// Where the label sits on the screen.
+/// Where the label sits on the screen: one cell of a three-by-three grid (spec 016). A one-word position is centred
+/// along the axis it does not name: `top` and `bottom` horizontally, `left` and `right` vertically, `center` both.
+/// The cases are in grid order (top row, middle row, bottom row, each left to right); the error message, shell
+/// completions and the app's lists of positions rely on it. The raw values are stored, so they never change.
 public enum Position: String, Codable, CaseIterable, Sendable {
-    case bottomLeft = "bottom-left"
-    case bottomRight = "bottom-right"
     case topLeft = "top-left"
+    case top
     case topRight = "top-right"
-    case bottom, top
+    case left
+    case center
+    case right
+    case bottomLeft = "bottom-left"
+    case bottom
+    case bottomRight = "bottom-right"
 
     public static let `default`: Position = .bottomLeft
 }
