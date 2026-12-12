@@ -8,8 +8,9 @@ dropped (the same process as the sibling project).
 -->
 
 - **Labels can sit halfway up the screen.** Three new positions complete a three-by-three grid: `left`, `center` and
-  `right` (`dnm set --position center`). The middle row sits halfway between the menu bar and the Dock. The six
-  positions you already use are unchanged, and `bottom-left` is still the default.
+  `right`, in Style and Preview's position grid, in Settings for new labels, and with `dnm set --position center`.
+  The middle row sits halfway between the menu bar and the Dock. The six positions you already use are unchanged,
+  and `bottom-left` is still the default.
 
 ## Known gaps
 

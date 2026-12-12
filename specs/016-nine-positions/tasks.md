@@ -117,8 +117,8 @@ Position menu lists nine names in grid order.
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T025 Add to `docs/release-notes/UNRELEASED.md`: a bullet for the three new positions (`left`, `center`, `right`, in `dnm` and the app), and under a `## Known gaps` heading the downgrade note in plain words (research R5): an older version cannot read your labels once any label uses a new position; to go back, remove those labels (or move them to one of the six older positions), run `dnm cleanup --days 0`, then downgrade.
-- [ ] T026 [P] Check `README.md` line 175 and the rest of the README, `docs/app-and-cli.md` and `dnm set --help` for any other list of positions or "six positions" wording, and correct it (FR-013).
+- [X] T025 Add to `docs/release-notes/UNRELEASED.md`: a bullet for the three new positions (`left`, `center`, `right`, in `dnm` and the app), and under a `## Known gaps` heading the downgrade note in plain words (research R5): an older version cannot read your labels once any label uses a new position; to go back, remove those labels (or move them to one of the six older positions), run `dnm cleanup --days 0`, then downgrade.
+- [X] T026 [P] Check `README.md` line 175 and the rest of the README, `docs/app-and-cli.md` and `dnm set --help` for any other list of positions or "six positions" wording, and correct it (FR-013).
 - [ ] T027 Run `just build`, `just test`, `just lint` and `just dead-code`; all clean. Quote `dnm --version`.
 - [ ] T028 Run the local render checks (quickstart §2): `just test --filter LegibilitySweep` and `just test --filter PreviewSnapshot` pass for nine positions (SC-003, SC-004).
 - [ ] T029 Independent code review of the branch (constitution VII), findings first; resolve or record each.

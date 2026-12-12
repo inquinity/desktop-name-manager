@@ -350,7 +350,7 @@ they share.
 - **FR-005**: The preview MUST show this Desktop's wallpaper with the label as it would be applied, and MUST follow
   every change to the text or options without changing the wallpaper.
 - **FR-006**: The editor MUST offer the same choices as `dnm set`: style automatic (chosen from the wallpaper), plain,
-  halo or frosted; color automatic, light, dark or a chosen color; the six positions; small, medium or large. Each style
+  halo or frosted; color automatic, light, dark or a chosen color; the nine positions (six before spec 016, 0.6.0); small, medium or large. Each style
   choice MUST show what that style looks like over this wallpaper.
 - **FR-007**: Applying, removing and undoing MUST behave exactly as `dnm set`, `dnm remove` and `dnm undo` do for the
   same Desktop and options: the same checks, refusals, stored records, undo window and results, and the same image for
