@@ -10,12 +10,12 @@ adds. None of it is stored in the label store.
 | menuBarMode | `iconAndText` \| `icon` \| `hidden` | `iconAndText` | FR-010 |
 | hotkey | Shortcut (key code, modifiers), optional | none | FR-014; opens the main window; set only after a successful registration (FR-015); at least two of ⌃⌥⌘, or ⌘ with ⇧; Escape, Return, Tab, Space alone refused |
 | editorHotkey | Shortcut (key code, modifiers), optional | none | FR-014; opens the editor ("Style and Preview"); the same rules as hotkey, and never equal to it |
-| defaultLook | automatic \| plain \| halo \| frosted | automatic | FR-006, FR-018; app only |
-| defaultColor | automatic \| light \| dark \| #RRGGBB | automatic | as `dnm set --color` |
-| defaultPosition | the nine positions (six before spec 016, 0.6.0) | bottom-left | as `dnm set --position` |
-| defaultSize | small \| medium \| large | medium | as `dnm set --size` |
 | cleanUpDays | Int, 1 to 3650 | 30 (`DesktopLabeler.defaultCleanupDays`) | the age Clean Up lists by |
 | welcomeShown | Bool | false | set true when the welcome window is dismissed or closed (FR-017a) |
+
+The four defaults for new labels (defaultLook, defaultColor, defaultPosition, defaultSize) left AppSettings in 0.6.0:
+they are kept in the label store, shared with `dnm` (spec 017 data-model.md, LabelDefaults), and the old keys are
+carried over once (contracts/app-settings.md).
 
 Open at login is not a field: `SMAppService.mainApp.status` is read whenever it is shown (R4).
 
