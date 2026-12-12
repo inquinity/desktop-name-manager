@@ -146,3 +146,58 @@ import DNMTestSupport
         #expect(medium.confirmation.hasSuffix("bottom-left, medium)."))
     }
 }
+
+/// Spec 017: `setLabel` takes what is left out from the store's defaults (data-model.md Resolution).
+@Suite("Options from the defaults") struct SetLabelDefaultsTests {
+    @Test func withoutDefaultsANewLabelIsBuiltInAsBefore() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        try h.showOriginal()
+        let label = try h.labeler.setLabel(LabelText("Mail"), request: OptionRequest(), on: h.display).label
+        #expect(label.position == .bottomLeft && label.size == .medium)
+        #expect(label.automatic == [.look, .textColor])
+    }
+
+    @Test func storedDefaultsFillWhatIsLeftOut() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        try h.showOriginal()
+        try h.store.setLabelDefaults(LabelDefaults(style: .fixed(.frosted), textColor: .fixed(.light), position: .center, size: .large))
+        let label = try h.labeler.setLabel(LabelText("Mail"), on: h.display).label
+        #expect(label.look == .frosted && label.textColor == .light && label.position == .center && label.size == .large)
+        #expect(label.automatic.isEmpty)
+    }
+
+    @Test func aGivenOptionWinsOverTheDefault() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        try h.showOriginal()
+        try h.store.setLabelDefaults(LabelDefaults(style: .fixed(.frosted), position: .center, size: .large))
+        let small = try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(size: .small), on: h.display).label
+        #expect(small.size == .small && small.look == .frosted && small.position == .center)
+        let automatic = try h.labeler.setLabel(LabelText("Inbox"), request: OptionRequest(style: .automatic), on: h.display).label
+        #expect(automatic.automatic.contains(.look))
+    }
+
+    @Test func aDefaultReachesTheSameImageAsTheSameOptionsGiven() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        try h.showOriginal()
+        try h.store.setLabelDefaults(LabelDefaults(style: .fixed(.halo), textColor: .fixed(.dark), position: .top, size: .large))
+        try h.labeler.setLabel(LabelText("Mail"), on: h.display)
+        let fromDefaults = try #require(try h.manifest().stamps.last)
+        try h.labeler.removeLabel(on: h.display)
+        try h.store.resetLabelDefaults()
+        try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(look: .halo, textColor: .dark, position: .top, size: .large), on: h.display)
+        let given = try #require(try h.manifest().stamps.last)
+        #expect(given.id == fromDefaults.id)   // reused: the same reuse key
+    }
+
+    @Test func resetStoresAnEmptyRecordAndChangesNoLabel() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        try h.showOriginal()
+        #expect(try !h.store.hasEverSetLabelDefaults())
+        try h.store.setLabelDefaults(LabelDefaults(size: .large))
+        try h.labeler.setLabel(LabelText("Mail"), on: h.display)
+        try h.store.resetLabelDefaults()
+        #expect(try h.store.hasEverSetLabelDefaults())
+        #expect(try h.store.labelDefaults().isEmpty)
+        #expect(try h.manifest().stamps.last?.label.size == .large)
+    }
+}

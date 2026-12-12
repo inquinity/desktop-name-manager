@@ -75,7 +75,7 @@ Format 3 plus one optional field:
 | absent | never set: the one-time carry-over from the app's 0.5.x preferences may run (R6) |
 | `{}` | set, then reset: every option built in; no carry-over |
 | object with entries | those options chosen |
-| not an object, or unparseable as a whole | read as absent with every option built in; reported by `dnm check`; replaced at the next save |
+| not an object, or unparseable as a whole | read as set but empty (every option built in, no carry-over); reported by `dnm check`; written as `{}` at the next save |
 
 **Transitions**:
 - Format 3 store → read with `defaults` absent → saved as format 4 at the first write (no separate migration step).

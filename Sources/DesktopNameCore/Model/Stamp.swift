@@ -124,10 +124,10 @@ public struct Maintenance: Codable, Equatable, Sendable {
 /// Everything the tool stores in `manifest.json`.
 ///
 /// Version 2 added `aliases` (spec 006); version 3 added `maintenance` and each label's `reuseKey` and `lastSeen`
-/// (spec 009). This build reads versions 1 to 3 and writes 3; older builds refuse a newer version, an accepted risk
-/// at 0.x.
+/// (spec 009); version 4 added `defaults` (spec 017). This build reads versions 1 to 4 and writes 4; older builds
+/// refuse a newer version with "newer than this tool understands", an accepted risk at 0.x.
 public struct Manifest: Codable, Equatable, Sendable {
-    public static let currentSchemaVersion = 3
+    public static let currentSchemaVersion = 4
 
     public var schemaVersion: Int
     public var stamps: [Stamp]
@@ -137,14 +137,22 @@ public struct Manifest: Codable, Equatable, Sendable {
     public var aliases: [DisplayAlias]
     /// nil until the first nudge; cleared by a cleanup.
     public var maintenance: Maintenance?
+    /// The person's label defaults (spec 017). `nil`: never set, so the app may carry its 0.5.x choices over once;
+    /// empty: set and then reset.
+    public var defaults: LabelDefaults?
+    /// The stored defaults were not a readable object (FR-012): read as empty, reported by `dnm check`. Never written.
+    public var defaultsUnreadable = false
+
+    private enum CodingKeys: String, CodingKey { case schemaVersion, stamps, changes, aliases, maintenance, defaults }
 
     public init(schemaVersion: Int = Manifest.currentSchemaVersion, stamps: [Stamp] = [], changes: [ChangeRecord] = [],
-                aliases: [DisplayAlias] = [], maintenance: Maintenance? = nil) {
+                aliases: [DisplayAlias] = [], maintenance: Maintenance? = nil, defaults: LabelDefaults? = nil) {
         self.schemaVersion = schemaVersion
         self.stamps = stamps
         self.changes = changes
         self.aliases = aliases
         self.maintenance = maintenance
+        self.defaults = defaults
     }
 
     public init(from decoder: Decoder) throws {
@@ -154,5 +162,15 @@ public struct Manifest: Codable, Equatable, Sendable {
         changes = try container.decode([ChangeRecord].self, forKey: .changes)
         aliases = try container.decodeIfPresent([DisplayAlias].self, forKey: .aliases) ?? []
         maintenance = try container.decodeIfPresent(Maintenance.self, forKey: .maintenance)
+        // The defaults never make the rest of the record unreadable (FR-012): a value that is not an object reads as
+        // set-but-empty, so the built-in defaults apply and the app does not carry old choices over it.
+        if container.contains(.defaults) {
+            if let stored = try? container.decode(LabelDefaults.self, forKey: .defaults) {
+                defaults = stored
+            } else {
+                defaults = LabelDefaults()
+                defaultsUnreadable = true
+            }
+        }
     }
 }
