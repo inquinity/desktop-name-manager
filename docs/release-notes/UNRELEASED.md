@@ -15,6 +15,7 @@ dropped (the same process as the sibling project).
 ## Known gaps
 
 - **Going back to an older version.** Once any label uses `left`, `center` or `right`, version 0.5 and earlier cannot
-  read your labels: every command reports the stored data as damaged and changes nothing. To go back, first remove
-  those labels (or move them to one of the six older positions), run `dnm cleanup --days 0`, then install the older
+  read your labels: every command reports the stored data as damaged and changes nothing. To go back, start fresh:
+  with this version, remove every label (`dnm remove` on each labeled Desktop), which puts your own wallpapers back;
+  then delete the data folder that `dnm about` names (your display aliases go with it); then install the older
   version.

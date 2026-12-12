@@ -68,8 +68,8 @@ Desktop must show a still wallpaper.
    `dnm set Mail --position <Tab>` offers nine values.
 6. **Downgrade gap (research R5).** With a label at `center` in the throwaway store, run the installed 0.5.x `dnm list`
    against the same `DNM_STORE_DIR`: it refuses with the "damaged" message and changes nothing. With this branch's
-   `dnm`, run `dnm remove`, then `dnm cleanup --days 0 --yes`; the installed 0.5.x `dnm list` then reads the store.
-   The release note's way back is right if this holds.
+   `dnm`, run `dnm remove` (the wallpaper is restored), then delete the `DNM_STORE_DIR` folder's contents; the installed
+   0.5.x `dnm list` then works on the empty store. This is the release note's way back.
 7. **App.** Open the development app with the throwaway store (`just run-app`, with `DNM_STORE_DIR` set).
    In Style and Preview, the position grid has three rows; choosing each middle-row cell moves the preview and the
    style chips' renders; Apply matches the preview. With VoiceOver on, the cells read "Left", "Center", "Right" and

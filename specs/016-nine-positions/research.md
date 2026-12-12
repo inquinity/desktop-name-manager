@@ -53,10 +53,14 @@ No open questions remain.
 - **Finding**: `Store.loadManifest` decodes the whole manifest; an unknown `Position` raw value fails that decode, and
   0.5.x reports "The stored data is damaged and was left alone" for every command that reads the store, until no
   stored record names a new position. Every stamp record in the manifest (active, superseded or removed, kept until
-  cleanup deletes it) carries its label with the position, so the way back is: with 0.6.0, remove (or move to an old
-  position) every label at a new position, then clean up those labeled images (`dnm cleanup` with a day count that
-  covers them, or Settings › Clean Up) so no record names a new position, then downgrade. Quickstart scenario 6 checks
-  this procedure; the release-note wording says it in plain words.
+  cleanup deletes it) carries its label with the position; undo records do not (they refer to stamps by id).
+- **Way back (corrected 2026-12-12 after the independent review)**: the first draft said to remove the new-position
+  labels and run `dnm cleanup --days 0`. That is unsafe: with zero days, cleanup also deletes every *active* labeled
+  image that is not on screen at that moment (reason "not seen"), at any position, so other Desktops would lose their
+  wallpaper image. No cleanup setting removes only the retired new-position records. The safe way back is a fresh
+  start: with 0.6.0, remove every label (`dnm remove` on each labeled Desktop; this restores the person's wallpapers),
+  then delete the data folder `dnm about` names (display aliases are lost and set again), then downgrade. Quickstart
+  scenario 6 checks it.
 - **Alternatives considered**: raising `schemaVersion` (rejected by Q3: it would refuse every 0.6.0 store, not only
   ones using the new positions); a lenient decoder in 0.5.x (impossible: it is already released).
 

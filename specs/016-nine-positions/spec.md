@@ -172,7 +172,8 @@ run `dnm list` and `dnm show`, relabel and remove; run an existing script that p
   for the existing ones.
 - **FR-012**: The store's version MUST NOT be raised for this feature. That an older `dnm` or app cannot read a store
   holding a label at a new position MUST be listed under "Known gaps" in the 0.6.0 release notes, with the way back:
-  remove the labels at new positions (or move them to one of the six older positions) before downgrading.
+  remove every label with 0.6.0 (restoring the person's wallpapers), then delete the data folder before downgrading
+  (research R5; corrected 2026-12-12 after the independent review).
 - **FR-013**: The README, the command-line contracts (specs 001 and 007), the app contracts (spec 014) and the release
   notes MUST describe the nine positions in the same change.
 
