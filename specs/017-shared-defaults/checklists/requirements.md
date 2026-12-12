@@ -33,5 +33,4 @@
 
 - Command names, options and `DNM_STORE_DIR` appear because the command line is a user-facing interface of this
   product (as in specs 001 and 016), not as implementation detail.
-- Three markers remain, the maintainer's own open points: FR-013 (downgrade), FR-014 (showing the defaults in
-  effect), FR-015 (a reset control). Settle them in `/speckit-clarify` or in answer to the questions in chat.
+- FR-014 and FR-015 answered 2026-12-12. One marker remains: FR-013 (downgrade), pending the maintainer's answer.
