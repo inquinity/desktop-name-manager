@@ -6,7 +6,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Clarified 2026-12-12
 
 **Target release**: 0.6.0 (roadmap F13; the second of the 0.6.0 features, after nine positions, spec 016)
 
@@ -50,6 +50,14 @@ label the same way everywhere names its options.
   the four defaults and where each comes from (chosen in the app, or built in), read-only (FR-014; story 4).
 - Q: Does the Defaults pane offer a way back to the built-in defaults? → A: Yes, a "Reset to built-in defaults"
   control that sets all four choices back at once (FR-015).
+- Q: How should an older release (0.5.x) meet a store that holds defaults? → A: Downgrading does not matter to the
+  maintainer; make the best architectural choice. Chosen: the defaults live in the store's existing record with the
+  labels, written in the same locked, all-or-nothing save, and the store's version is raised. One record means one
+  lock, one save and one change signal for everything the app and `dnm` share; a separate file would need its own
+  locking, versioning and change watching for four values. Raising the version makes 0.5.x refuse a 0.6.0 store with
+  its existing "made by a newer version" message, instead of reporting it as damaged (spec 016) or, if the version
+  stayed, silently dropping the defaults on its next save (FR-013). This supersedes spec 016's choice not to raise
+  the version; the release note's way back (a fresh start) is unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -201,9 +209,12 @@ from (chosen in the app, or built in).
   the label's own option on a relabel, else the defaults chosen in the app, else the built-in default.
 - **FR-012**: If the stored defaults cannot be read, `dnm` and the app MUST use the built-in defaults, MUST NOT refuse
   to label, and MUST leave the stored labels untouched.
-- **FR-013**: An older release (0.5.x) reading a store that holds defaults: [NEEDS CLARIFICATION: should 0.5.x simply
-  ignore the defaults and keep working (the aim; the plan confirms it is possible without raising the store's
-  version), or is a known gap like spec 016's acceptable?]
+- **FR-013**: The defaults MUST be kept in the store's existing record, saved together with the labels under the same
+  lock, and the store's version MUST be raised by one. A store of the previous version MUST be brought up to date on
+  first use with no defaults chosen, its labels unchanged. An older release that meets the new version MUST refuse it
+  with its existing "newer version" message and change nothing; the 0.6.0 release notes' Known gaps entry MUST say so,
+  keeping the fresh-start way back (spec 016 FR-012, whose "version not raised" is superseded here). Under FR-012, a
+  defaults entry that cannot be read MUST NOT make the rest of the record unreadable.
 - **FR-014**: `dnm check`, `dnm check --json` and the app's Configuration pane MUST list the defaults in effect (style,
   text color, position, size) and, for each, whether it was chosen in the app or is the built-in one. They MUST NOT
   offer a way to change them (FR-005).

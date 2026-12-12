@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -33,4 +33,4 @@
 
 - Command names, options and `DNM_STORE_DIR` appear because the command line is a user-facing interface of this
   product (as in specs 001 and 016), not as implementation detail.
-- FR-014 and FR-015 answered 2026-12-12. One marker remains: FR-013 (downgrade), pending the maintainer's answer.
+- FR-013, FR-014 and FR-015 answered 2026-12-12; no markers remain.
