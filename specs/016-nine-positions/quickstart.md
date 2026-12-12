@@ -89,4 +89,26 @@ Date, macOS version, `dnm --version`, and the outcome of each scenario, in this 
 
 ## Results
 
-_(not run yet)_
+### 2026-12-12, macOS 27.2.1, `dnm` 0.5.1 build 71 · 7211cde (this branch), installed `dnm` 0.5.0 build 68
+
+One display (built-in). Throwaway stores; `Index.plist` backed up first; the original wallpaper restored with
+`dnm remove` after every step and confirmed at the end (`Index.plist` itself was not restored: not needed).
+
+| Scenario | Result |
+|---|---|
+| 1. Automated checks | Pass: build, 569 tests, dead-code. `just lint` fails on five SC2337 warnings in `scripts/release.sh`, which predate this branch. |
+| 2. Local render checks | Pass, with the accepted limitation (sample 2 at `right`, 93.6%; spec 016, Known limitations). |
+| 3. Middle row from the command line | Pass. In the labeled images `dnm` set, `left`, `center` and `right` sit halfway between the menu bar and the Dock (just above the screen's middle, with the bottom Dock), against the left side, in the middle and against the right side; Automatic chose Plain, Plain and Frosted. |
+| 4. Report and remove | Pass. `dnm show` and `show --json` give `left`, `center`, `right`; each `dnm remove` restored the original wallpaper (same file). |
+| 5. Errors and completions | Pass. `--position middle` exits 2 with the nine values in grid order and changes nothing; `CENTER` works. The generated zsh and bash scripts offer the nine values in grid order; Tab was not pressed in a live shell. |
+| 6. Downgrade gap | Confirmed research R5. 0.5.0 reports "The stored data is damaged and was left alone" for a store with a `center` label and leaves it byte-identical. After `dnm remove` alone it still refuses; after the store is emptied it works. The release note's fresh start is right. |
+| 7. App | Pass for the controls: Settings › New Labels › Position lists the nine names in grid order and saves Center; Style and Preview shows a three-by-three grid, opens on the default (Center), and the preview moves to `right`, `left` and `center` as chosen (Automatic says Frosted at `right`, Plain at `left` and `center`, as the command line chose). Apply stored the label at `center` (`dnm show`). VoiceOver was not run; the cell names are covered by the app tests. See the finding below. |
+| 8. Existing positions | Pass. Labels at `top` and `bottom-right` made by this build and by 0.5.0 are pixel-identical. |
+
+**Finding (not caused by this branch):** with a throwaway store, the Desktop showed black after a label was set,
+both from this build and from the released 0.5.0, at old and new positions alike, with the store in the session
+scratch folder or in `$TMPDIR`. macOS reported the labeled file as the wallpaper and the file was intact (the images
+above were read from it). Removing the label brought the wallpaper back each time. Not yet checked: the same with
+the real store (the everyday setup); it was not run because it adds a label to the real store. Until it is checked,
+the live checks of this and earlier specs cannot tell whether a labeled wallpaper is drawn on screen when the store
+is a throwaway one.
