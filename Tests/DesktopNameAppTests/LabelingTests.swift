@@ -63,6 +63,22 @@ import Testing
         #expect(label.automatic.contains(.look) && label.textColor == .dark && label.size == .large)
     }
 
+    /// Spec 017: on a labeled Desktop, choosing Automatic in the editor gives an automatic style even when the stored
+    /// defaults and the old label say otherwise (the case `OptionRequest(complete:)` exists for).
+    @Test func automaticChosenInTheEditorOnARelabelStaysAutomatic() async throws {
+        let app = try AppRig()
+        try app.labeler.setLabel(LabelText("Mail"), options: LabelOptions(look: .frosted, textColor: .dark), on: app.display)
+        try app.store.setLabelDefaults(LabelDefaults(style: .fixed(.halo), textColor: .fixed(.light)))
+        let draft = await editor(app)
+        #expect(draft.style == .frosted && draft.color == .dark)
+        draft.setText("Mail and calendar")
+        draft.setStyle(.automatic)
+        draft.setColor(nil)
+        await draft.apply()
+        let label = try #require(try app.labeler.currentLabel(on: app.display))
+        #expect(label.automatic.isSuperset(of: [.look, .textColor]))
+    }
+
     @Test func applyFromTheMainWindowEqualsSetLabelWithTheDefaults() async throws {
         let app = try AppRig(), cli = try AppRig()
         try app.store.setLabelDefaults(LabelDefaults(style: .fixed(.halo), position: .top))

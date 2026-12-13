@@ -164,7 +164,7 @@ public struct Manifest: Codable, Equatable, Sendable {
         maintenance = try container.decodeIfPresent(Maintenance.self, forKey: .maintenance)
         // The defaults never make the rest of the record unreadable (FR-012): a value that is not an object reads as
         // set-but-empty, so the built-in defaults apply and the app does not carry old choices over it.
-        if container.contains(.defaults) {
+        if container.contains(.defaults), (try? container.decodeNil(forKey: .defaults)) != true {   // null: never set
             if let stored = try? container.decode(LabelDefaults.self, forKey: .defaults) {
                 defaults = stored
             } else {

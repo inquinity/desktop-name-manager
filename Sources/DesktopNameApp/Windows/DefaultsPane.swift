@@ -6,7 +6,10 @@ import SwiftUI
 /// saved at once; the controls are the editor's.
 struct DefaultsPane: View {
     let model: LabelDefaultsModel
+    /// The color well's color while it is dragged; saved once it has been still for a moment, so a drag in the color
+    /// panel does not rewrite the store many times a second.
     @State private var customColor = Color(red: 1, green: 0.82, blue: 0.4)
+    @State private var pendingSave: Task<Void, Never>?
 
     var body: some View {
         Form {
@@ -42,6 +45,17 @@ struct DefaultsPane: View {
             }
         }
         .formStyle(.grouped)
+        .onAppear(perform: showStoredColor)
+        // Another copy of the app or a reset elsewhere may have changed the store while Settings was in the background.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            model.reload()
+            showStoredColor()
+        }
+    }
+
+    /// The color well starts on the stored custom color, so leaving Custom and coming back shows it again.
+    private func showStoredColor() {
+        if case let .fixed(.custom(red, green, blue)) = model.textColor { customColor = Color(red: red, green: green, blue: blue) }
     }
 
     private enum ColorChoice: Hashable { case automatic, light, dark, custom }
@@ -55,14 +69,9 @@ struct DefaultsPane: View {
         }
     }
 
-    private var shownColor: Color {
-        if case let .fixed(.custom(red, green, blue)) = model.textColor { return Color(red: red, green: green, blue: blue) }
-        return customColor
-    }
-
     private var colorControl: some View {
         HStack {
-            Picker("Color", selection: Binding(get: { colorChoice }, set: { choose($0) })) {
+            Picker("Color", selection: Binding(get: { colorChoice }, set: { pendingSave?.cancel(); choose($0) })) {
                 Text("Automatic").tag(ColorChoice.automatic)
                 Text("Light").tag(ColorChoice.light)
                 Text("Dark").tag(ColorChoice.dark)
@@ -71,10 +80,19 @@ struct DefaultsPane: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             if colorChoice == .custom {
-                ColorPicker("Custom color", selection: Binding(get: { shownColor }, set: { customColor = $0; choose(.custom) }),
+                ColorPicker("Custom color", selection: Binding(get: { customColor }, set: { customColor = $0; saveSoon() }),
                             supportsOpacity: false)
                     .labelsHidden()
             }
+        }
+    }
+
+    private func saveSoon() {
+        pendingSave?.cancel()
+        pendingSave = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            choose(.custom)
         }
     }
 
@@ -85,7 +103,9 @@ struct DefaultsPane: View {
         case .dark: model.setTextColor(.fixed(.dark))
         case .custom:
             let rgb = NSColor(customColor).usingColorSpace(.sRGB) ?? .white
-            model.setTextColor(.fixed(.custom(red: Double(rgb.redComponent), green: Double(rgb.greenComponent), blue: Double(rgb.blueComponent))))
+            let color = Choice<TextColor>.fixed(.custom(red: Double(rgb.redComponent), green: Double(rgb.greenComponent), blue: Double(rgb.blueComponent)))
+            guard color.spelling != model.textColor.spelling else { return }   // the same #RRGGBB: nothing to save
+            model.setTextColor(color)
         }
     }
 }

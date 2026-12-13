@@ -4,8 +4,10 @@ import Foundation
 /// What an existing labeled image was made from (spec 009 data model §2). Two requests with the same key are expected
 /// to render the same image, so `set` can use the existing one. The request's options are used as given, with `nil`
 /// meaning automatic, because the automatic choices follow the original and so need no rendering to compare. A position
-/// or size equal to the built-in one is keyed as if left out ("auto", as 0.5.x keyed it): both render the same image,
-/// and since spec 017 a relabel or a stored default gives the value explicitly.
+/// or size equal to the built-in one is keyed as if left out ("auto", as 0.5.x `dnm` keyed it): both render the same
+/// image, and since spec 017 a relabel or a stored default gives the value explicitly. The 0.5.x app always sent both,
+/// so its images keyed `bottom-left` or `medium` are not reused by an equal request now: one more image, never a wrong
+/// one.
 enum ReuseKey {
     static func make(original: Original, originalURL: URL?, text: LabelText, options: LabelOptions, display: Display) -> String {
         let attributes = originalURL.flatMap { try? FileManager.default.attributesOfItem(atPath: $0.path) }

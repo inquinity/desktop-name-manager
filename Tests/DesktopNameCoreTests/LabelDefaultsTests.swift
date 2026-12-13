@@ -131,6 +131,14 @@ import DNMTestSupport
         #expect(manifest.defaultsUnreadable)
     }
 
+    @Test func aNullDefaultsValueReadsAsNeverSet() throws {
+        let (store, dir) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: dir.deletingLastPathComponent()) }
+        try Data(#"{"schemaVersion": 4, "stamps": [], "changes": [], "defaults": null}"#.utf8).write(to: store.manifestURL)
+        let manifest = try store.readManifest()
+        #expect(manifest.defaults == nil && !manifest.defaultsUnreadable)
+    }
+
     @Test func emptyDefaultsAreKeptApartFromNone() throws {
         let (store, dir) = try makeStore()
         defer { try? FileManager.default.removeItem(at: dir.deletingLastPathComponent()) }

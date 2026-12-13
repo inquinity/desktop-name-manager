@@ -6,12 +6,6 @@ extension Store {
         try readManifest().defaults ?? LabelDefaults()
     }
 
-    /// Whether the stored defaults could not be read (FR-012), for `dnm check`.
-    public func labelDefaultsUnreadable() throws -> Bool {
-        let manifest = try readManifest()
-        return manifest.defaultsUnreadable || !(manifest.defaults?.unreadable.isEmpty ?? true)
-    }
-
     /// Stores new defaults in one transaction. Labels are not changed (FR-010).
     public func setLabelDefaults(_ defaults: LabelDefaults) throws {
         try transaction { $0.defaults = defaults }

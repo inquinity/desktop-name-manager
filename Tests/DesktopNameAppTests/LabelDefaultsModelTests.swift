@@ -13,7 +13,6 @@ import Testing
         #expect(model.style == .automatic && model.textColor == .automatic)
         #expect(model.position == .bottomLeft && model.size == .medium)
         #expect(!model.canReset && model.message == nil)
-        #expect(model.effectiveOptions == LabelOptions(position: .bottomLeft, size: .medium))
     }
 
     @Test func eachChoiceIsSavedAtOnceInTheStore() throws {
@@ -27,7 +26,6 @@ import Testing
         #expect(stored.style == .fixed(.frosted) && stored.position == .center && stored.size == .large)
         #expect(stored.textColor?.spelling == "#FF8000")
         #expect(model.canReset)
-        #expect(model.effectiveOptions.look == .frosted && model.effectiveOptions.position == .center)
         model.setStyle(.automatic)
         #expect(try rig.store.labelDefaults().style == .automatic)   // chosen as Automatic, not removed
     }

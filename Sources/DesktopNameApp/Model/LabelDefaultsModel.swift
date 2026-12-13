@@ -37,11 +37,6 @@ public final class LabelDefaultsModel {
     public var position: Position { stored.position ?? .default }
     public var size: Size { stored.size ?? .default }
 
-    /// The options Style and Preview starts on for a Desktop with no label.
-    public var effectiveOptions: LabelOptions {
-        LabelOptions(look: style.value, textColor: textColor.value, position: position, size: size)
-    }
-
     /// Reset is on only when something is chosen.
     public var canReset: Bool { !stored.isEmpty }
 

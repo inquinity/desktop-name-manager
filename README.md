@@ -139,6 +139,9 @@ An option you leave out of `dnm set` is chosen in this order:
    that store has its own.
 3. The built-in default: style and color chosen from the wallpaper, `bottom-left`, `medium`.
 
+A new Desktop starts with a copy of the left-most Desktop's wallpaper, label included, so labeling it changes that
+copy's text and keeps its look; on an unlabeled copy the defaults apply.
+
 There is no command to set the defaults; `dnm check` shows the ones in effect and where each comes from. Because a
 script that leaves options out follows your defaults, a script that must place a label the same way on every Mac
 names every option. `--style automatic` and `--color automatic` ask for the automatic choice whatever the defaults
