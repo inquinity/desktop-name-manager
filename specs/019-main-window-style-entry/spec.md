@@ -55,7 +55,7 @@ window has no way in from that menu, so once in Settings the only way back is th
   column, values left-aligned beside them. The first layout (titles left, values right-aligned) made the eye search
   across each row for its value.
 - "Remove Label" is a button, not a menu-like row. It sits in one row with "Style and Preview…" (right), between two
-  separators. While Undo is offered it has its own row above: "Undo new label" or "Undo remove label" on the left,
+  separators. While Undo is offered it has its own row above: "Undo label change" or "Undo remove label" on the left,
   an "Undo" button on the right, edged in faint red because it lasts only 60 seconds (its tooltip says so).
 
 ## User Scenarios & Testing *(mandatory)*

@@ -162,7 +162,7 @@ struct InfoRow: View {
     var wraps = false
     @State private var rowWidth: CGFloat = 0
 
-    static let spacing: CGFloat = 16
+    static let spacing: CGFloat = 32
     static let overhang: CGFloat = 8
 
     var body: some View {

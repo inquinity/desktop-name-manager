@@ -29,7 +29,7 @@ brackets appear only when their condition holds.
    too long (the editor's sentence); the field follows the editor's input rules. A Desktop with no label gets the
    shared defaults for new labels (Settings › Defaults since 0.6.0, spec 017), as `dnm set` with no options would; a
    labeled Desktop keeps its label's style and gets the new text. On success the main window closes.
-3. separator, then (since 0.6.0, spec 019) [undo available] a row "Undo new label" or "Undo remove label" with an
+3. separator, then (since 0.6.0, spec 019) [undo available] a row "Undo label change" or "Undo remove label" with an
    "Undo" button on the right, edged in faint red (`checkUndo` passes; 60-second window), then a row of buttons:
    [labeled] "Remove Label", and on the right "Style and Preview…", which closes
    the main window and opens the Style and Preview window for this display (spec 018), with any text typed in the
