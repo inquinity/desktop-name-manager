@@ -13,7 +13,7 @@ label defaults, spec 017)
 
 **Input**: Roadmap F14 (decided 2026-12-12) and the ways in and out decided after the spec 017 live checks the same
 day: Style and Preview becomes an ordinary window that can be moved anywhere, with a menu that chooses the display
-whose Desktop it labels; Settings › Defaults gets an "Open Style and Preview…" button, the window gets "Use as
+whose Desktop it labels; Settings › Defaults gets an "Open Style and Preview…" button (since spec 019, "Switch to Style and Preview…"), the window gets "Use as
 Defaults", and the app's Window menu gets an entry for it.
 
 ## Clarifications
@@ -119,13 +119,13 @@ and Preview…"; the window opens for the display Settings is on. They adjust th
 **Why this priority**: it closes the gap found in the spec 017 live checks, but the window (stories 1 and 2) must
 exist first.
 
-**Independent Test**: in Settings › Defaults press "Open Style and Preview…": the window opens for the display
-Settings is on. Choose Frosted, Dark, `center`, Large and press "Use as Defaults": Settings › Defaults, `dnm check` and
+**Independent Test**: in Settings › Defaults press "Switch to Style and Preview…": the window opens for the display
+Settings is on (and Settings closes, spec 019). Choose Frosted, Dark, `center`, Large and press "Use as Defaults": Settings › Defaults, `dnm check` and
 the Configuration pane show those four values; no label changed.
 
 **Acceptance Scenarios**:
 
-1. **Given** Settings › Defaults is open, **When** the person presses "Open Style and Preview…", **Then** Style and
+1. **Given** Settings › Defaults is open, **When** the person presses "Switch to Style and Preview…", **Then** Style and
    Preview opens (or, if open, comes to the front) for the display the Settings window is on.
 2. **Given** Style and Preview is open, **When** the person presses "Use as Defaults", **Then** its style, text
    color, position and size are saved as the label defaults in one change, exactly as choosing them in the Defaults
@@ -223,7 +223,8 @@ display Settings is on.
 - **FR-010**: Style and Preview MUST open, for the display named, from:
   - the main window's "Style and Preview…", for the main window's display (the main window closes);
   - the editor hotkey, for the active display (spec 014 FR-014);
-  - an "Open Style and Preview…" button in Settings › Defaults, for the display the Settings window is on;
+  - a "Switch to Style and Preview…" button in Settings › Defaults, for the display the Settings window is on
+    (Settings then closes, spec 019 FR-004);
   - a "Style and Preview…" entry in the app's Window menu, for the display of the app's frontmost window.
 - **FR-011**: The editor hotkey MUST open this window for the active display. While the window is open, it MUST
   choose the next display in the window's menu (left to right by position, wrapping), keep the edits, and bring the

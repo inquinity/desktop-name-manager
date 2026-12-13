@@ -11,8 +11,9 @@ Run the automated checks of spec 018's quickstart (build, test, lint, dead code)
 2. **Carried text.** Type "Inbox" in the field and press "Style and Preview…": the window opens with "Inbox". Close it.
    With the field untouched, it opens with "Mail".
 3. **The Window menu.** Open Settings: the Window menu has "Style and Preview…" and "Settings…", no "Main Window".
-   Window › Style and Preview… opens it for Settings' display and Settings closes; so does Settings › Defaults ›
-   "Open Style and Preview…". With edits in Style and Preview, Window › Settings… opens Settings and the edits stay.
+   Window › Style and Preview… opens it for Settings' display and Settings stays open; so does the editor hotkey.
+   Close it; Settings › Defaults › "Switch to Style and Preview…" opens it and Settings closes. With edits in Style
+   and Preview, Window › Settings… opens Settings and the edits stay.
 
 ## Results
 

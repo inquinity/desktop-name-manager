@@ -64,9 +64,15 @@ window has no way in from that menu, so once in Settings the only way back is th
   only shows while one of those windows is open, and the menu-bar panel is opened from the item and the hotkeys; from
   the Window menu it was out of place. This replaces the "Main Window" entry decided on 2026-12-12 and, briefly, the
   rule that it closed Settings.
-- Going to Style and Preview closes Settings, from the Window menu or from Settings › Defaults ("Open Style and
-  Preview…"): Settings is where a person goes aside, and Style and Preview is where the work is. Opening Settings
-  leaves Style and Preview open, since closing it would lose unapplied edits.
+- The Window menu closes nothing: "Style and Preview…" and "Settings…" open their window or bring it forward and leave
+  the other as it is, as Window-menu items do in any Mac app. (This replaces, the same day, a rule that going to Style
+  and Preview closed Settings.)
+- The Defaults pane's button reads "Switch to Style and Preview…" and closes Settings after opening the window for
+  Settings' display: the word says what happens. It keeps the ellipsis so every way into the window reads alike.
+- The editor hotkey acts like the Window menu, not like "Switch to": it opens Style and Preview (or steps to the next
+  display when it is open) and leaves Settings open. It works from anywhere, often with Settings out of sight, where
+  closing a window would go unnoticed; and it keeps the hotkey table of spec 018 unchanged. The one window it
+  replaces is still the main window, which is a passing panel.
 - The menu item reads "Style and Preview…", with an ellipsis, as the main window's button does: Apple's Human Interface
   Guidelines (Menus) append one when an action needs more input before it completes, and a label is applied only after
   the person types and presses Apply. The window's own title has none.
@@ -99,19 +105,23 @@ Format row reads "Frosted, light text, large". Type "Mail" and press "Style and 
 
 ### User Story 2 - Move between Settings and Style and Preview (Priority: P2)
 
-A person in Settings wants to label a Desktop and chooses Window › Style and Preview…, or Settings › Defaults › "Open
-Style and Preview…"; later, from Style and Preview, they choose Window › Settings… to look something up.
+A person in Settings wants to label a Desktop. Window › Style and Preview… opens it beside Settings; Settings ›
+Defaults › "Switch to Style and Preview…" opens it and closes Settings. From Style and Preview, Window › Settings…
+opens Settings beside it.
 
-**Independent Test**: open Settings; choose Window › Style and Preview…: it opens for the display Settings was on and
-Settings closes. Choose Window › Settings…: Settings opens and Style and Preview stays open with its edits.
+**Independent Test**: open Settings; choose Window › Style and Preview…: it opens for the display Settings is on and
+Settings stays open. Close it, press Defaults › "Switch to Style and Preview…": it opens and Settings closes. Choose
+Window › Settings…: Settings opens and Style and Preview stays open with its edits.
 
 **Acceptance Scenarios**:
 
 1. **Given** the app shows its menu bar, **When** the person opens the Window menu, **Then** it has "Style and
    Preview" and "Settings…", and no "Main Window".
-2. **Given** Settings is open, **When** the person opens Style and Preview from the Window menu or the Defaults pane,
-   **Then** Style and Preview opens for Settings' display and Settings closes.
-3. **Given** Style and Preview is open with edits, **When** the person chooses Window › Settings…, **Then** Settings
+2. **Given** Settings is open, **When** the person chooses Window › Style and Preview… or presses the editor hotkey,
+   **Then** Style and Preview opens (or comes forward) and Settings stays open.
+3. **Given** Settings › Defaults is open, **When** the person presses "Switch to Style and Preview…", **Then** Style
+   and Preview opens for Settings' display and Settings closes.
+4. **Given** Style and Preview is open with edits, **When** the person chooses Window › Settings…, **Then** Settings
    opens and Style and Preview stays open with its edits.
 
 ### Edge Cases
@@ -133,8 +143,9 @@ Settings closes. Choose Window › Settings…: Settings opens and Style and Pre
 - **FR-003**: Text typed in the main window's field (different from the label's own) MUST be carried into Style and
   Preview when it opens fresh, by the button or by the editor hotkey; an open window keeps its edits.
 - **FR-004**: The Window menu MUST have "Style and Preview…" and "Settings…" (Session 2026-12-13), and no entry for
-  the menu-bar panel. Opening Style and Preview, from the Window menu or Settings › Defaults, MUST close Settings;
-  opening Settings MUST leave Style and Preview open.
+  the menu-bar panel; neither item closes a window. Settings › Defaults' button MUST read "Switch to Style and
+  Preview…" and MUST close Settings after opening Style and Preview for Settings' display. The editor hotkey MUST
+  leave Settings open.
 - **FR-005**: README, spec 014 `contracts/app-ui.md` (Main window), spec 018 `contracts/app-ui.md` (Menu bar) and the
   release notes MUST describe the change.
 

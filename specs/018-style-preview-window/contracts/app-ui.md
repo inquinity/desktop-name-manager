@@ -42,8 +42,8 @@ the defaults in effect; afterwards "Saved as defaults." shows under the buttons 
 |---|---|
 | Main window, "Style and Preview…" (the main window closes) | the main window's display |
 | Editor hotkey, window closed | the active display |
-| Settings › Defaults, "Open Style and Preview…" (left of Reset; Settings closes, spec 019) | the display the Settings window is on |
-| Window › Style and Preview… (Settings closes, spec 019) | the display of the frontmost window |
+| Settings › Defaults, "Switch to Style and Preview…" (left of Reset; Settings closes, spec 019) | the display the Settings window is on |
+| Window › Style and Preview… (closes nothing, spec 019) | the display of the frontmost window |
 
 With the window open, each brings it forward and, if it names a display, chooses it, keeping the edits.
 

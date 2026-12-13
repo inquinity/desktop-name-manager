@@ -42,7 +42,7 @@ struct DefaultsPane: View {
             Section {
                 HStack {
                     if let openStyleAndPreview {
-                        Button("Open Style and Preview…") { openStyleAndPreview() }
+                        Button("Switch to Style and Preview…") { openStyleAndPreview() }
                             .help("See these defaults on this display's wallpaper; Use as Defaults there saves a look you like")
                     }
                     Spacer()

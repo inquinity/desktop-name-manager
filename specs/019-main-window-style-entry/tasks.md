@@ -13,7 +13,7 @@
 ## Phase 2: User Story 2 - Move between Settings and Style and Preview (P2)
 
 - [X] T006 [US2] ~~"Main Window" in `Sources/DesktopNameManager/MainMenu.swift`; `PopoverPresenter.showFromWindowMenu(screen:itemButton:)`.~~
-  Replaced 2026-12-13: "Style and Preview…" and "Settings…" in `MainMenu.swift`; opening Style and Preview closes Settings (`AppDelegate.swift`).
+  Replaced 2026-12-13: "Style and Preview…" and "Settings…" in `MainMenu.swift`; "Switch to Style and Preview…" in the Defaults pane closes Settings (`AppDelegate.swift`, `DefaultsPane.swift`).
 
 ## Phase 3: Polish
 

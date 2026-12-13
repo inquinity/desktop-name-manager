@@ -54,12 +54,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         MainMenu.install(about: { [unowned self] in settingsWindow.show(.about) },
                          settings: { [unowned self] in settingsWindow.show(.general) },
-                         styleAndPreview: { [unowned self] in
-                             // Going to Style and Preview closes Settings (spec 019 FR-004); it opens first, so it
-                             // still takes the display of the window that was in front.
-                             editorWindow.showFromWindowMenu()
-                             settingsWindow.close()
-                         })
+                         // The Window menu opens or brings forward and closes nothing (spec 019 FR-004).
+                         styleAndPreview: { [unowned self] in editorWindow.showFromWindowMenu() })
+        // "Switch to Style and Preview…" leaves Settings: it opens for Settings' display, then Settings closes.
         settingsWindow.model.onOpenStyleAndPreview = { [unowned self] in
             editorWindow.show(forScreen: settingsWindow.screen)
             settingsWindow.close()

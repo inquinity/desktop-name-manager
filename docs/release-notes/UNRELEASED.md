@@ -25,8 +25,8 @@ dropped (the same process as the sibling project).
 - **Style and Preview has its own window.** Move it anywhere, click into another app and come back: it stays open with
   your edits, on every Desktop, and follows the Desktop on screen. With several displays, a menu at its top chooses
   which display's Desktop it labels, so you can try a label on each wallpaper without retyping it. Open it from the
-  main window as before, from Settings › Defaults ("Open Style and Preview…"), or from the new Window menu while
-  Settings is open; either way Settings closes. "Use as Defaults" saves the label's style, color, position and size as your defaults. Its
+  main window as before, from Settings › Defaults ("Switch to Style and Preview…"), or from the new Window menu while
+  Settings is open. "Use as Defaults" saves the label's style, color, position and size as your defaults. Its
   shortcut, when the window is open, now chooses the next display in the menu instead of moving the window.
 - **A clearer main window.** It names the current display and label, and the label's format (for example "Frosted,
   light text, large"), so you know what you will get before you apply. Remove Label and Style and Preview are

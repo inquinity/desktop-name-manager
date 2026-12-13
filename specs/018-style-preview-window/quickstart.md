@@ -58,10 +58,10 @@ and 6 need two displays.
    on and says "<B> was disconnected."; the edits are kept.
 6. **Display names.** Give B an alias in Settings › Displays: the menu shows the alias. Record, without real names
    (principle VIII), how macOS names two identical displays, if available.
-7. **From Settings and back.** In Settings › Defaults press "Open Style and Preview…": it opens for the display
-   Settings is on. Pick Frosted, Dark, `center`, Large and press "Use as Defaults": "Saved as defaults." shows, the
+7. **From Settings and back.** In Settings › Defaults press "Switch to Style and Preview…": it opens for the display
+   Settings is on and Settings closes. Pick Frosted, Dark, `center`, Large and press "Use as Defaults": "Saved as defaults." shows, the
    button turns off, the Defaults pane shows the four, `dnm check` lists them, and no label changed.
-8. **Window menu.** With Settings open, Window › Style and Preview brings the window forward (or opens it). In its
+8. **Window menu.** Reopen Settings; Window › Style and Preview… brings the window forward (or opens it). In its
    text field, ⌘A, ⌘C and ⌘V work.
 9. **Hotkey.** Set the editor hotkey. Window closed: it opens for the active display. Window open, two displays: each
    press steps the menu to the next display; the window does not move.

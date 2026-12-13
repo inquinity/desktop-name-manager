@@ -49,9 +49,9 @@ Desktop Name Manager is also a menu-bar app. It labels the Desktop on screen, wi
   text color, position and size options. Move it anywhere and click elsewhere: it stays open with your edits, on every
   Desktop, and follows the Desktop on screen. With several displays, a menu at its top chooses which display's Desktop
   it labels. "Use as Defaults" makes its style, color, position and size your defaults. Open it from the main window,
-  where the Format row says how your label will look, from Settings › Defaults ("Open Style and Preview…"),
-  or from the Window menu while Settings is open (Settings then closes); Window › Settings… goes the other way and
-  leaves Style and Preview open with its edits.
+  where the Format row says how your label will look, from Settings › Defaults ("Switch to Style and Preview…",
+  which closes Settings), or from the Window menu while Settings is open, which opens it beside Settings; Window ›
+  Settings… goes the other way and leaves Style and Preview open with its edits.
 - **Hotkeys.** Two optional shortcuts, off until you record them in Settings: one opens the main window, one Style and
   Preview, on the display you are using. Pressing the main window's shortcut again moves it to the next display;
   pressing Style and Preview's chooses the next display in its menu.

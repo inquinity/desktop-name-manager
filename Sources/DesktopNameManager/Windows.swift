@@ -34,10 +34,10 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window?.makeKeyAndOrderFront(nil)
     }
 
-    /// Closes Settings, as its close button does, when Style and Preview opens (spec 019 FR-004).
+    /// Closes Settings, as its close button does, after "Switch to Style and Preview…" (spec 019 FR-004).
     func close() { window?.close() }
 
-    /// The screen the Settings window is on, for "Open Style and Preview…" (spec 018).
+    /// The screen the Settings window is on, for "Switch to Style and Preview…" (spec 018, 019).
     var screen: NSScreen? { window?.screen }
 
     func windowWillClose(_ notification: Notification) {

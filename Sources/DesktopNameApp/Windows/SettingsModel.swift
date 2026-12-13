@@ -32,7 +32,7 @@ public final class SettingsModel {
     @ObservationIgnored private let loginItem: LoginItem
     @ObservationIgnored private let machine: @MainActor () -> Configuration
     @ObservationIgnored public var onMenuBarModeChange: (@MainActor (MenuBarMode) -> Void)?
-    /// Settings › Defaults' "Open Style and Preview…" (spec 018 FR-010): set by the app, which opens the window for the
+    /// Settings › Defaults' "Switch to Style and Preview…" (spec 018 FR-010, spec 019 FR-004): set by the app, which opens the window for the
     /// display the Settings window is on.
     @ObservationIgnored public var onOpenStyleAndPreview: (@MainActor () -> Void)?
 
