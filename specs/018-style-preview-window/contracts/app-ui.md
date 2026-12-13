@@ -42,8 +42,8 @@ the defaults in effect; afterwards "Saved as defaults." shows under the buttons 
 |---|---|
 | Main window, "Style and Preview…" (the main window closes) | the main window's display |
 | Editor hotkey, window closed | the active display |
-| Settings › Defaults, "Open Style and Preview…" (left of Reset) | the display the Settings window is on |
-| Window › Style and Preview | the display of the frontmost window |
+| Settings › Defaults, "Open Style and Preview…" (left of Reset; Settings closes, spec 019) | the display the Settings window is on |
+| Window › Style and Preview (Settings closes, spec 019) | the display of the frontmost window |
 
 With the window open, each brings it forward and, if it names a display, chooses it, keeping the edits.
 
@@ -61,5 +61,6 @@ With one display, or separate Spaces off, the editor hotkey only brings the wind
 - **Desktop Name Manager**: About Desktop Name Manager (Settings at About) · Settings… ⌘, · Hide ⌘H · Hide Others ⌥⌘H ·
   Show All · Quit ⌘Q
 - **Edit**: Undo ⌘Z · Redo ⇧⌘Z · Cut ⌘X · Copy ⌘C · Paste ⌘V · Select All ⌘A
-- **Window**: Close ⌘W · Minimize ⌘M · Zoom · Main Window (spec 019) · Style and Preview · Bring All to Front, and the
-  other open windows (added by macOS; Style and Preview is not listed twice)
+- **Window**: Close ⌘W · Minimize ⌘M · Zoom · Style and Preview · Settings… (spec 019) · Bring All to Front, and the
+  other open windows (added by macOS; Style and Preview and Settings are not listed twice). The menu-bar panel is not
+  in this menu: the item and the hotkeys open it.

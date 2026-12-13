@@ -26,7 +26,9 @@ tests on the fake wallpaper system (`MainWindowLookTests`, `EditorSessionTests`)
   Remove Label, Undo and Style and Preview.)*
 - `MainMenu`: "Main Window" above "Style and Preview", calling `PopoverPresenter.showFromWindowMenu`, which closes an
   open main window and opens it for the frontmost window's screen, under the item when the item is shown on that
-  screen, else as the floating panel, exactly as the main hotkey does.
+  screen, else as the floating panel, exactly as the main hotkey does. *(Changed 2026-12-13: the Window menu has
+  "Style and Preview" and "Settings…" instead, `showFromWindowMenu` is gone, and opening Style and Preview from the
+  menu or Settings › Defaults closes Settings; the Settings window is left out of the automatic window list.)*
 
 ## Constitution Check
 

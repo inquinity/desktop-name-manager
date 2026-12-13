@@ -10,9 +10,10 @@
 - [X] T004 [US1] The look row in `Sources/DesktopNameApp/Main/MainView.swift`; the menu row removed.
 - [X] T005 [US1] Pass the text through `PopoverPresenter`, `AppDelegate`, `EditorWindowController.show(for:text:)` and `EditorSession.open(for:text:)`.
 
-## Phase 2: User Story 2 - Get back to the main window from Settings (P2)
+## Phase 2: User Story 2 - Move between Settings and Style and Preview (P2)
 
-- [X] T006 [US2] "Main Window" in `Sources/DesktopNameManager/MainMenu.swift`; `PopoverPresenter.showFromWindowMenu(screen:itemButton:)`.
+- [X] T006 [US2] ~~"Main Window" in `Sources/DesktopNameManager/MainMenu.swift`; `PopoverPresenter.showFromWindowMenu(screen:itemButton:)`.~~
+  Replaced 2026-12-13: "Style and Preview" and "Settings…" in `MainMenu.swift`; opening Style and Preview closes Settings (`AppDelegate.swift`).
 
 ## Phase 3: Polish
 

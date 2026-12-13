@@ -1,4 +1,4 @@
-# Feature Specification: A visible way into Style and Preview, and back to the main window
+# Feature Specification: A visible way into Style and Preview, and the Window menu
 
 **Feature Branch**: `019-main-window-style-entry`
 
@@ -60,9 +60,13 @@ window has no way in from that menu, so once in Settings the only way back is th
 - The Undo row goes by itself when its time is up, a second before the store's 60 seconds end, so the button is never
   shown when a press would be refused ("Cannot undo: there is nothing to undo…", seen in the live check). An Undo
   pressed before then goes ahead.
-- Window › Main Window closes Settings: the main window is a passing panel, so the item means "go back", and Settings
-  left behind it would come forward again when the panel closes. Style and Preview stays open, since closing it would
-  lose unapplied edits. (The Mac's usual Window-menu item only brings its window forward.)
+- The Window menu holds the app's windows, "Style and Preview" and "Settings…", and no "Main Window". The menu bar
+  only shows while one of those windows is open, and the menu-bar panel is opened from the item and the hotkeys; from
+  the Window menu it was out of place. This replaces the "Main Window" entry decided on 2026-12-12 and, briefly, the
+  rule that it closed Settings.
+- Going to Style and Preview closes Settings, from the Window menu or from Settings › Defaults ("Open Style and
+  Preview…"): Settings is where a person goes aside, and Style and Preview is where the work is. Opening Settings
+  leaves Style and Preview open, since closing it would lose unapplied edits.
 - Beside the Undo button, the seconds left until it goes, quiet: small gray text ("42 s") with digits of one width,
   read by VoiceOver on request and never announced. A countdown in the description was weighed and declined: a number
   ticking in the text pulls the eye and turns a safety net into a race.
@@ -90,19 +94,22 @@ Format row reads "Frosted, light text, large". Type "Mail" and press "Style and 
 
 ---
 
-### User Story 2 - Get back to the main window from Settings (Priority: P2)
+### User Story 2 - Move between Settings and Style and Preview (Priority: P2)
 
-A person in Settings wants the main window (its Undo, or a quick label) and chooses Window › Main Window.
+A person in Settings wants to label a Desktop and chooses Window › Style and Preview, or Settings › Defaults › "Open
+Style and Preview…"; later, from Style and Preview, they choose Window › Settings… to look something up.
 
-**Independent Test**: open Settings; choose Window › Main Window: the main window opens for the display Settings is
-on, under the item if it is shown there, else as a floating panel near the top of that display.
+**Independent Test**: open Settings; choose Window › Style and Preview: it opens for the display Settings was on and
+Settings closes. Choose Window › Settings…: Settings opens and Style and Preview stays open with its edits.
 
 **Acceptance Scenarios**:
 
-1. **Given** the app shows its menu bar, **When** the person opens the Window menu, **Then** it has "Main Window"
-   above "Style and Preview".
-2. **Given** the menu-bar item is hidden, **When** the person chooses Window › Main Window, **Then** the main window
-   opens as a floating panel near the top of the frontmost window's display.
+1. **Given** the app shows its menu bar, **When** the person opens the Window menu, **Then** it has "Style and
+   Preview" and "Settings…", and no "Main Window".
+2. **Given** Settings is open, **When** the person opens Style and Preview from the Window menu or the Defaults pane,
+   **Then** Style and Preview opens for Settings' display and Settings closes.
+3. **Given** Style and Preview is open with edits, **When** the person chooses Window › Settings…, **Then** Settings
+   opens and Style and Preview stays open with its edits.
 
 ### Edge Cases
 
@@ -122,9 +129,9 @@ on, under the item if it is shown there, else as a floating panel near the top o
   an "Undo" button marked as time-limited. The "Style and Preview…" row among the window's actions MUST be removed.
 - **FR-003**: Text typed in the main window's field (different from the label's own) MUST be carried into Style and
   Preview when it opens fresh, by the button or by the editor hotkey; an open window keeps its edits.
-- **FR-004**: The Window menu MUST have "Main Window" above "Style and Preview", opening the main window for the
-  display of the app's frontmost window, placed as the main hotkey places it. It MUST close Settings if open, and
-  leave Style and Preview open (Session 2026-12-13).
+- **FR-004**: The Window menu MUST have "Style and Preview" and "Settings…" (Session 2026-12-13), and no entry for
+  the menu-bar panel. Opening Style and Preview, from the Window menu or Settings › Defaults, MUST close Settings;
+  opening Settings MUST leave Style and Preview open.
 - **FR-005**: README, spec 014 `contracts/app-ui.md` (Main window), spec 018 `contracts/app-ui.md` (Menu bar) and the
   release notes MUST describe the change.
 
@@ -132,10 +139,10 @@ on, under the item if it is shown there, else as a floating panel near the top o
 
 - **SC-001**: A person can tell how a quick label will look without opening anything.
 - **SC-002**: From the main window to Style and Preview with typed text kept takes one click.
-- **SC-003**: From Settings to the main window takes one menu choice, with the menu-bar item shown or hidden.
+- **SC-003**: Between Settings and Style and Preview takes one menu choice either way, and no edits are lost.
 
 ## Assumptions
 
 - The look line is text, not a picture: a picture of the label belongs to Style and Preview.
-- No new keyboard shortcut is added for "Main Window": the main hotkey is global and may be anything.
-- Out of scope: the Settings sidebar button (see Clarifications).
+- Out of scope: the Settings sidebar button (see Clarifications), and any way to the menu-bar panel other than the
+  item and the hotkeys.

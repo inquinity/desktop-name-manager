@@ -54,14 +54,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         MainMenu.install(about: { [unowned self] in settingsWindow.show(.about) },
                          settings: { [unowned self] in settingsWindow.show(.general) },
-                         mainWindow: { [unowned self] in
-                             // "Go back to the main window": Settings closes; Style and Preview, with its edits, stays.
-                             let screen = NSApp.keyWindow?.screen ?? ActiveDisplay.forHotkey()
+                         styleAndPreview: { [unowned self] in
+                             // Going to Style and Preview closes Settings (spec 019 FR-004); it opens first, so it
+                             // still takes the display of the window that was in front.
+                             editorWindow.showFromWindowMenu()
                              settingsWindow.close()
-                             presenter.showFromWindowMenu(screen: screen, itemButton: statusItem.visibleButton)
-                         },
-                         styleAndPreview: { [unowned self] in editorWindow.showFromWindowMenu() })
-        settingsWindow.model.onOpenStyleAndPreview = { [unowned self] in editorWindow.show(forScreen: settingsWindow.screen) }
+                         })
+        settingsWindow.model.onOpenStyleAndPreview = { [unowned self] in
+            editorWindow.show(forScreen: settingsWindow.screen)
+            settingsWindow.close()
+        }
         hotkey.registerStored()
         hotkey.keepAWayToSettings()   // a hidden item needs a working main hotkey (FR-014a)
         statusItem.apply(settings.menuBarMode)

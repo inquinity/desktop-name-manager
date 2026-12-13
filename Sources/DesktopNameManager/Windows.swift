@@ -24,6 +24,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             window.toolbarStyle = .unified
             window.setContentSize(NSSize(width: 720, height: 500))
             window.isReleasedWhenClosed = false
+            window.isExcludedFromWindowsMenu = true   // the Window menu has its own "Settings…"
             window.delegate = self
             window.center()
             self.window = window
@@ -33,7 +34,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window?.makeKeyAndOrderFront(nil)
     }
 
-    /// Closes Settings, as its close button does (Window › Main Window, spec 019).
+    /// Closes Settings, as its close button does, when Style and Preview opens (spec 019 FR-004).
     func close() { window?.close() }
 
     /// The screen the Settings window is on, for "Open Style and Preview…" (spec 018).

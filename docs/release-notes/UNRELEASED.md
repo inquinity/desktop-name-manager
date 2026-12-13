@@ -26,14 +26,14 @@ dropped (the same process as the sibling project).
   your edits, on every Desktop, and follows the Desktop on screen. With several displays, a menu at its top chooses
   which display's Desktop it labels, so you can try a label on each wallpaper without retyping it. Open it from the
   main window as before, from Settings › Defaults ("Open Style and Preview…"), or from the new Window menu while
-  Settings is open. "Use as Defaults" saves the label's style, color, position and size as your defaults. Its
+  Settings is open; either way Settings closes. "Use as Defaults" saves the label's style, color, position and size as your defaults. Its
   shortcut, when the window is open, now chooses the next display in the menu instead of moving the window.
 - **A clearer main window.** It names the current display and label, and the label's format (for example "Frosted,
   light text, large"), so you know what you will get before you apply. Remove Label and Style and Preview are
   buttons, Undo has a row of its own while it lasts, and text you typed comes along into Style and Preview.
 - **A menu bar while a window is open.** With Settings or Style and Preview open, the app has the usual menus: the
-  app menu, Edit (so copy, paste and select all work in its fields) and Window, which also has Main Window to get
-  back to the main window from Settings.
+  app menu, Edit (so copy, paste and select all work in its fields) and Window, which moves between Style and
+  Preview and Settings.
 - **See which defaults are in effect.** `dnm check` lists them, `dnm check --json` has them as a `defaults` object,
   and Settings › Configuration shows them too.
 
