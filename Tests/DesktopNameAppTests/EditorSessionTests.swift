@@ -260,6 +260,15 @@ import Testing
         #expect(rig.session.defaultsFailure?.contains("newer") == true)
     }
 
+    @Test func aCustomColorFromTheWellMatchesOnceSaved() async throws {
+        let rig = try Rig()
+        await rig.session.open(for: rig.left).value
+        let draft = try #require(rig.session.draft)
+        draft.setColor(.custom(red: 0.123456, green: 0.654321, blue: 0.999))   // finer than the store keeps
+        rig.session.useAsDefaults()
+        #expect(rig.session.savedNotice != nil && !rig.session.canUseAsDefaults)
+    }
+
     @Test func closingDropsTheDraftWithNoChange() async throws {
         let rig = try Rig()
         await rig.session.open(for: rig.left).value

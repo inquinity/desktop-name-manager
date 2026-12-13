@@ -88,6 +88,9 @@ final class PopoverPresenter: NSObject, NSPopoverDelegate, NSWindowDelegate {
     /// The display the main window is about, while it is open (the editor hotkey opens Style and Preview for it).
     var shownDisplay: Display? { isShown ? display : nil }
 
+    /// Text typed in the open main window's field, carried into Style and Preview (spec 019 FR-003).
+    var typedText: String? { isShown ? content.page?.textForStyleAndPreview : nil }
+
     /// Window › Main Window (spec 019 FR-004): for the display of `screen`, placed as the main hotkey places it.
     func showFromWindowMenu(screen: NSScreen?, itemButton: NSStatusBarButton?) {
         if isShown { close() }

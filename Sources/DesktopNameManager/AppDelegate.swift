@@ -44,8 +44,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .editor:
                 // With the main window open, Style and Preview opens for its display and the main window closes.
                 if let display = presenter.shownDisplay {
+                    let text = presenter.typedText
                     presenter.close()
-                    editorWindow.show(for: display)
+                    editorWindow.show(for: display, text: text)
                 } else {
                     editorWindow.hotkey()
                 }

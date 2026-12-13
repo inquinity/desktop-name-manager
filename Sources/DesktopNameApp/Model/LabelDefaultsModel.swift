@@ -60,9 +60,9 @@ public final class LabelDefaultsModel {
     }
 
     /// True when the four equal the defaults in effect (built in where none is chosen), so saving them would change
-    /// nothing.
+    /// nothing. Colors compare as stored (`#RRGGBB`), since a color well gives finer values than the store keeps.
     public func matches(style: Choice<Look>, textColor: Choice<TextColor>, position: Position, size: Size) -> Bool {
-        self.style == style && self.textColor == textColor && self.position == position && self.size == size
+        self.style == style && self.textColor.spelling == textColor.spelling && self.position == position && self.size == size
     }
 
     /// Back to the built-in defaults (FR-015). Labels are not changed.

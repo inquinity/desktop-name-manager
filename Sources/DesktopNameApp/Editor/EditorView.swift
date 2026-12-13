@@ -35,7 +35,11 @@ public struct EditorView: View {
         }
         .padding(16)
         .frame(width: 420)
-        .onAppear { fieldFocused = true }
+        .onAppear {
+            fieldFocused = true
+            // The color well starts on the draft's custom color (the label's own or the defaults), not a placeholder.
+            if case let .custom(red, green, blue)? = draft.color { customColor = Color(red: red, green: green, blue: blue) }
+        }
         .onExitCommand { close { draft.cancel() } }
         .onChange(of: draft.state) { _, state in if state == .closed { onClose() } }
     }

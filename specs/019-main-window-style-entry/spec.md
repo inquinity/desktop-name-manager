@@ -30,7 +30,7 @@ window has no way in from that menu, so once in Settings the only way back is th
 ### Session 2026-12-12 (agent, for the maintainer's review)
 
 - Q: How should the main window make Style and Preview more visible? → A: A line under the field says how the label
-  will look ("Frosted, light, top, large"), with a "Style and Preview…" button beside it; the menu-like row goes. It
+  will look ("Frosted, light text, top, large"), with a "Style and Preview…" button beside it; the menu-like row goes. It
   shows the label's own look on a labeled Desktop (new text keeps it, spec 017) and the defaults otherwise. Showing
   the look answers "what will I get?" where the question arises, and puts the button where the answer is.
 - Q: Does typed text carry into Style and Preview? → A: Yes, when the window opens fresh; when it is already open,
@@ -46,11 +46,11 @@ window has no way in from that menu, so once in Settings the only way back is th
 
 ### User Story 1 - See how my label will look, and change it (Priority: P1)
 
-A person opens the main window, sees "Frosted, light, top, large" under the field, decides they want it elsewhere,
+A person opens the main window, sees "Frosted, light text, top, large" under the field, decides they want it elsewhere,
 types the text, and presses "Style and Preview…": the window opens with their text already in it.
 
 **Independent Test**: with defaults Frosted, Light, `top`, Large and an unlabeled Desktop, open the main window: the
-line reads "Frosted, light, top, large". Type "Mail" and press "Style and Preview…": the window opens with "Mail".
+line reads "Frosted, light text, top, large". Type "Mail" and press "Style and Preview…": the window opens with "Mail".
 
 **Acceptance Scenarios**:
 
@@ -81,7 +81,7 @@ on, under the item if it is shown there, else as a floating panel near the top o
 
 ### Edge Cases
 
-- **A look the label cannot keep**: a label whose style was chosen automatically reads "Automatic"; its color the same.
+- **Automatic choices**: a style chosen automatically reads "Automatic style"; a color, "automatic text color".
 - **A custom color** reads as its `#RRGGBB` value.
 - **The defaults cannot be read**: the line shows the built-in ones (spec 017 FR-012).
 - **Text that is invalid** (too long) still carries into Style and Preview, which shows its own message.
@@ -90,11 +90,11 @@ on, under the item if it is shown there, else as a floating panel near the top o
 
 - **FR-001**: The main window MUST show, under the label field, one line naming the style, text color, position and
   size Apply would use: the Desktop's label's own on a labeled Desktop, else the defaults in effect. Automatic choices
-  read "Automatic"; positions use the editor's names ("Top left", "Center").
+  read "Automatic style" and "automatic text color"; positions use the editor's names, lowercased ("top left").
 - **FR-002**: A "Style and Preview…" button MUST sit on that line; the "Style and Preview…" row among the window's
   actions MUST be removed.
 - **FR-003**: Text typed in the main window's field (different from the label's own) MUST be carried into Style and
-  Preview when it opens fresh; an open window keeps its edits.
+  Preview when it opens fresh, by the button or by the editor hotkey; an open window keeps its edits.
 - **FR-004**: The Window menu MUST have "Main Window" above "Style and Preview", opening the main window for the
   display of the app's frontmost window, placed as the main hotkey places it.
 - **FR-005**: README, spec 014 `contracts/app-ui.md` (Main window), spec 018 `contracts/app-ui.md` (Menu bar) and the

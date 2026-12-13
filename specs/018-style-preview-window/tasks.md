@@ -82,7 +82,7 @@ Phase 2; US3 (Defaults and back, P2) and US4 (Window menu, P3) follow.
 
 - [X] T019 [P] Update spec 014 `contracts/app-ui.md` (Editor opening, hotkey table, Dock and menu bar), `README.md`, `docs/app-and-cli.md`, `docs/release-notes/UNRELEASED.md` (FR-015).
 - [X] T020 Run `just build`, `just test`, `just lint`, the dead-code gate (native build first); fix or record findings.
-- [ ] T021 Independent review of the branch (subagent); resolve findings.
+- [X] T021 *(2026-12-12: findings fixed in d642ae8; the 0.6.0 release review confirmed them.)* Independent review of the branch (subagent); resolve findings.
 - [ ] T022 Live checks in quickstart.md with the maintainer; record results.
 
 ---

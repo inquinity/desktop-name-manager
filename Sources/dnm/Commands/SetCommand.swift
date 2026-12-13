@@ -9,7 +9,7 @@ struct SetCommand: ParsableCommand, HasGlobalOptions {
         discussion: """
         A label is one line of 1 to 30 characters. An option you leave out keeps the Desktop's current label's, so new \
         text keeps its look; on a Desktop with no label it takes the default chosen in the app (Settings > Defaults), \
-        else the built-in one; dnm check shows which. A script that must place a label the same way on every Mac names \
+        else the built-in one; dnm check shows the ones in effect. A script that must place a label the same way on every Mac names \
         every option.
 
         With two words, the first is the display and the second the label: dnm set DP1 "Mail". With one word it is the label \
