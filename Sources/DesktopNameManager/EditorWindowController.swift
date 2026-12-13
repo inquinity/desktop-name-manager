@@ -15,6 +15,9 @@ final class EditorWindowController: NSObject, NSWindowDelegate {
     private var watcher: StoreWatcher?
     /// Counts Space switches, so only the newest one's timed re-reads run.
     private var switchGeneration = 0
+    /// Where the window's top edge belongs: content that grows or shrinks (a "Replaces" line, a message) must not
+    /// move the title bar, and a window grows from its bottom-left corner.
+    private var top: CGFloat?
     private static let topLeftKey = "styleAndPreviewTopLeft"
 
     init(controller: LabelingController, labelDefaults: LabelDefaultsModel, dock: DockPresence) {
@@ -40,12 +43,14 @@ final class EditorWindowController: NSObject, NSWindowDelegate {
 
     // MARK: - Ways in (FR-010)
 
-    /// Opens the window for `display`, or, when open, chooses it and brings the window forward.
-    func show(for display: Display?) {
-        Task {
-            await session.open(for: display)
-            present(near: display)
-        }
+    /// Opens the window for `display` (with `text`, typed in the main window), or, when open, chooses it and brings the
+    /// window forward.
+    func show(for display: Display?, text: String? = nil) {
+        let fresh = !session.isOpen
+        session.open(for: display, text: text)
+        present(near: display)
+        // macOS may still report the previous Desktop's wallpaper just after a switch: read again, as after one.
+        if fresh { spaceChanged() }
     }
 
     /// For a screen: the display it shows (the main one when Desktops span the displays).
@@ -90,15 +95,13 @@ final class EditorWindowController: NSObject, NSWindowDelegate {
         window.title = "Style and Preview"
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        window.isExcludedFromWindowsMenu = true   // the Window menu has its own "Style and Preview"
         window.isReleasedWhenClosed = false
         window.delegate = self
         self.window = window
         dock.windowOpened()
         place(window, near: display)
-        // Once SwiftUI has sized the content, keep the top where it was put.
-        let top = window.frame.origin.y + window.frame.height
-        let left = window.frame.minX
-        DispatchQueue.main.async { [weak window] in window?.setFrameTopLeftPoint(NSPoint(x: left, y: top)) }
+        top = window.frame.maxY
         startObserving()
     }
 
@@ -119,11 +122,24 @@ final class EditorWindowController: NSObject, NSWindowDelegate {
         window.setFrameTopLeftPoint(NSPoint(x: frame.midX - window.frame.width / 2, y: frame.maxY - 40))
     }
 
+    /// The person moved the window: its top edge belongs there now.
+    func windowDidMove(_ notification: Notification) {
+        guard let window, (notification.object as? NSWindow) === window else { return }
+        top = window.frame.maxY
+    }
+
+    /// The content changed height: keep the top edge where it was (research R7).
+    func windowDidResize(_ notification: Notification) {
+        guard let window, (notification.object as? NSWindow) === window, let top, window.frame.maxY != top else { return }
+        window.setFrameTopLeftPoint(NSPoint(x: window.frame.minX, y: top))
+    }
+
     func windowWillClose(_ notification: Notification) {
         guard let window else { return }
         UserDefaults.standard.set(NSStringFromPoint(NSPoint(x: window.frame.minX, y: window.frame.maxY)), forKey: Self.topLeftKey)
         stopObserving()
         self.window = nil
+        top = nil
         session.closed()
         dock.windowClosed()
     }
@@ -141,12 +157,23 @@ final class EditorWindowController: NSObject, NSWindowDelegate {
                                                      queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.displaysChanged() }
         }))
+        watchStore()
+    }
+
+    /// A label set elsewhere, or an alias changed in Settings, is shown. A store that does not exist yet cannot be
+    /// watched; `dnm` may create it while the window is open, so look again each second until it closes.
+    private func watchStore() {
         watcher = try? StoreWatcher(store: labeler.store) { [weak self] in
-            // A label set elsewhere, or an alias changed in Settings.
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 await self.session.displaysChanged(windowDisplay: self.windowDisplay)
                 await self.session.refresh()
+            }
+        }
+        if watcher == nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                guard let self, self.isOpen, self.watcher == nil else { return }
+                self.watchStore()
             }
         }
     }

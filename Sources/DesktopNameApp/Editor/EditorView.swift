@@ -29,7 +29,7 @@ public struct EditorView: View {
             buttons
             if let saved = session?.savedNotice {
                 Text(saved).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .trailing)
-            } else if session != nil, let failure = session?.labelDefaults.message {
+            } else if let failure = session?.defaultsFailure {
                 Text(failure).font(.caption).foregroundStyle(.red)
             }
         }

@@ -13,6 +13,8 @@ public final class EditorSession {
     public private(set) var displays: EditorDisplays
     /// "Saved as defaults." for a few seconds after "Use as Defaults" (FR-013).
     public private(set) var savedNotice: String?
+    /// The sentence when "Use as Defaults" could not save.
+    public private(set) var defaultsFailure: String?
 
     public let labelDefaults: LabelDefaultsModel
     @ObservationIgnored private let controller: LabelingController
@@ -39,16 +41,21 @@ public final class EditorSession {
     public var isOpen: Bool { draft.map { $0.state != .closed } ?? false }
 
     /// Every way in (FR-010): a fresh draft for `wanted` when closed, starting from the Desktop's label or the
-    /// defaults; when open, `wanted` (if any) is chosen and the edits are kept (FR-002).
-    public func open(for wanted: Display?) async {
+    /// defaults, and from `text` when given (typed in the main window, spec 019 FR-003); when open, `wanted` (if any)
+    /// is chosen and the edits are kept (FR-002).
+    /// The draft exists when this returns, so the window can show it while its picture loads; the returned task
+    /// finishes once the picture is read.
+    @discardableResult
+    public func open(for wanted: Display?, text: String? = nil) -> Task<Void, Never> {
         displays = readDisplays()
         if isOpen {
-            if let wanted, let target = displays.target(for: wanted) { await choose(target) }
-            return
+            guard let wanted, let target = displays.target(for: wanted) else { return Task {} }
+            return Task { await choose(target) }
         }
-        guard let display = displays.target(for: wanted) else { return }
+        guard let display = displays.target(for: wanted) else { return Task {} }
         labelDefaults.reload()
         savedNotice = nil
+        defaultsFailure = nil
         let current = try? controller.labeler.currentLabel(on: display)
         let draft = EditorDraft(display: display, currentLabel: current, defaults: controller.newLabelOptions(),
                                 actions: EditorActions(
@@ -56,7 +63,8 @@ public final class EditorSession {
                                     remove: { [controller] display in _ = try controller.remove(on: display) }),
                                 previewWidth: previewWidth, chipWidth: chipWidth)
         self.draft = draft
-        await draft.load { [controller] in try controller.labeler.previewOrigin(on: display) }
+        if let text { draft.setText(text) }
+        return Task { [controller] in await draft.load { try controller.labeler.previewOrigin(on: display) } }
     }
 
     /// The display chosen in the menu (FR-008).
@@ -83,15 +91,23 @@ public final class EditorSession {
     }
 
     /// Displays were connected, disconnected or rearranged, or aliases changed. When the chosen display is gone, the
-    /// window moves to `windowDisplay` (the one it is on), else the main one, and says so (FR-009).
+    /// window moves to `windowDisplay` (the one it is on), else the main one, and says so (FR-009). When it is still
+    /// connected but no longer labeled on its own (Desktops span the displays and the main display changed), the
+    /// window moves to the display now labeled, without a notice.
     public func displaysChanged(windowDisplay: Display?) async {
         let before = displays
         displays = readDisplays()
         guard let draft, isOpen, !displays.contains(draft.display) else { return }
+        let connected = displays.entries.contains { $0.display.uuid == draft.display.uuid }
+        if connected {
+            if let target = displays.target(for: draft.display) { await choose(target) }
+            return
+        }
         let goneTitle = before.title(of: draft.display)
         guard let fallback = displays.fallback(goneTitle: goneTitle, windowDisplay: windowDisplay) else { return }
         await choose(fallback.display)
-        draft.showNotice(fallback.notice)
+        // Only when it did move: an Apply or Remove under way keeps its display, and saying it moved would be false.
+        if draft.display.uuid == fallback.display.uuid { draft.showNotice(fallback.notice) }
     }
 
     // MARK: - Use as Defaults (FR-013)
@@ -114,7 +130,12 @@ public final class EditorSession {
     public func useAsDefaults() {
         guard canUseAsDefaults, let choices = draftChoices else { return }
         guard labelDefaults.setAll(style: choices.style, textColor: choices.textColor, position: choices.position,
-                                   size: choices.size) else { return }
+                                   size: choices.size) else {
+            defaultsFailure = labelDefaults.message
+            savedNotice = nil
+            return
+        }
+        defaultsFailure = nil
         noticeGeneration += 1
         let shown = noticeGeneration
         savedNotice = "Saved as defaults."
@@ -131,5 +152,6 @@ public final class EditorSession {
         if let draft, draft.state != .closed { draft.cancel() }
         draft = nil
         savedNotice = nil
+        defaultsFailure = nil
     }
 }

@@ -21,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         dock: dock)
     private lazy var presenter = PopoverPresenter(controller: controller, settings: settings,
                                                   openSettings: { [unowned self] pane in settingsWindow.show(pane) },
-                                                  openStyleAndPreview: { [unowned self] display in editorWindow.show(for: display) })
+                                                  openStyleAndPreview: { [unowned self] display, text in editorWindow.show(for: display, text: text) })
     /// Style and Preview (spec 018); it shares the Defaults pane's model, so "Use as Defaults" shows there at once.
     private lazy var editorWindow = EditorWindowController(controller: controller,
                                                            labelDefaults: settingsWindow.model.labelDefaults, dock: dock)
@@ -41,11 +41,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         registrar.onPress = { [unowned self] kind in
             switch kind {
             case .main: presenter.mainHotkey(itemButton: statusItem.visibleButton)
-            case .editor: editorWindow.hotkey()
+            case .editor:
+                // With the main window open, Style and Preview opens for its display and the main window closes.
+                if let display = presenter.shownDisplay {
+                    presenter.close()
+                    editorWindow.show(for: display)
+                } else {
+                    editorWindow.hotkey()
+                }
             }
         }
         MainMenu.install(about: { [unowned self] in settingsWindow.show(.about) },
                          settings: { [unowned self] in settingsWindow.show(.general) },
+                         mainWindow: { [unowned self] in
+                             presenter.showFromWindowMenu(screen: NSApp.keyWindow?.screen ?? ActiveDisplay.forHotkey(),
+                                                          itemButton: statusItem.visibleButton)
+                         },
                          styleAndPreview: { [unowned self] in editorWindow.showFromWindowMenu() })
         settingsWindow.model.onOpenStyleAndPreview = { [unowned self] in editorWindow.show(forScreen: settingsWindow.screen) }
         hotkey.registerStored()

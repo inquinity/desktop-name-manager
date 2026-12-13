@@ -15,9 +15,9 @@ public struct MainView: View {
             desktopLine
             labelField
             if let message = model.quick.message ?? model.message { MessageLine(text: message) }
+            lookRow
             Divider()
             VStack(alignment: .leading, spacing: 2) {
-                MenuRow(title: "Style and Preview…") { model.actions.openEditor() }
                 if model.state.currentLabel != nil {
                     MenuRow(title: "Remove Label") { Task { await model.remove() } }.disabled(model.working)
                 }
@@ -67,6 +67,20 @@ public struct MainView: View {
             Button("Apply") { Task { await model.quick.apply() } }
                 .keyboardShortcut(.defaultAction)
                 .disabled(!model.quick.canApply)
+        }
+    }
+
+    /// How the label will look, with the way to change it beside it (spec 019 FR-001, FR-002).
+    private var lookRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(model.lookLine)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel("Look: \(model.lookLine)")
+            Spacer(minLength: 4)
+            Button("Style and Preview…") { model.actions.openEditor() }
+                .controlSize(.small)
         }
     }
 

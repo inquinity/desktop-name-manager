@@ -47,7 +47,7 @@ import Testing
     @Test func opensForTheDisplayAskedWithTheDefaults() async throws {
         let rig = try Rig()
         try rig.app.store.setLabelDefaults(LabelDefaults(style: .fixed(.halo), position: .top))
-        await rig.session.open(for: rig.right)
+        await rig.session.open(for: rig.right).value
         let draft = try #require(rig.session.draft)
         #expect(draft.display.uuid == rig.right.uuid)
         #expect(draft.style == .halo && draft.position == .top)
@@ -57,7 +57,7 @@ import Testing
 
     @Test func choosingAnotherDisplayKeepsTheEditsAndApplyLabelsIt() async throws {
         let rig = try Rig()
-        await rig.session.open(for: rig.left)
+        await rig.session.open(for: rig.left).value
         let draft = try #require(rig.session.draft)
         draft.setText("Mail")
         draft.setStyle(.frosted)
@@ -76,17 +76,17 @@ import Testing
 
     @Test func openingAgainChoosesTheDisplayAndKeepsTheEdits() async throws {
         let rig = try Rig()
-        await rig.session.open(for: rig.left)
+        await rig.session.open(for: rig.left).value
         let draft = try #require(rig.session.draft)
         draft.setText("Mail")
-        await rig.session.open(for: rig.right)
+        await rig.session.open(for: rig.right).value
         #expect(rig.session.draft === draft)
         #expect(draft.display.uuid == rig.right.uuid && draft.text == "Mail")
     }
 
     @Test func theHotkeyStepsToTheNextDisplayAndWraps() async throws {
         let rig = try Rig()
-        await rig.session.open(for: rig.left)
+        await rig.session.open(for: rig.left).value
         await rig.session.chooseNext()
         #expect(rig.session.draft?.display.uuid == rig.right.uuid)
         await rig.session.chooseNext()
@@ -96,7 +96,7 @@ import Testing
     @Test func withOneDesktopAcrossDisplaysOnlyTheMainOneIsLabeled() async throws {
         let rig = try Rig()
         rig.separateSpaces = false
-        await rig.session.open(for: rig.right)
+        await rig.session.open(for: rig.right).value
         #expect(rig.session.draft?.display.uuid == rig.left.uuid)
         #expect(!rig.session.displays.isMenu)
         await rig.session.chooseNext()
@@ -105,7 +105,7 @@ import Testing
 
     @Test func aDisconnectedDisplayFallsBackAndSaysSo() async throws {
         let rig = try Rig()
-        await rig.session.open(for: rig.right)
+        await rig.session.open(for: rig.right).value
         let draft = try #require(rig.session.draft)
         draft.setText("Mail")
         rig.app.system.connectedDisplays = [rig.left]
@@ -118,7 +118,7 @@ import Testing
 
     @Test func aSpaceSwitchShowsTheNewDesktopAndApplyLabelsIt() async throws {
         let rig = try Rig()
-        await rig.session.open(for: rig.left)
+        await rig.session.open(for: rig.left).value
         let draft = try #require(rig.session.draft)
         draft.setText("Mail")
         try await settle(draft)
@@ -134,7 +134,7 @@ import Testing
 
     @Test func aRefreshWithNothingChangedKeepsThePicture() async throws {
         let rig = try Rig()
-        await rig.session.open(for: rig.left)
+        await rig.session.open(for: rig.left).value
         let draft = try #require(rig.session.draft)
         try await settle(draft)
         let before = draft.preview
@@ -145,7 +145,7 @@ import Testing
     @Test func theReplacesLineFollowsTheLabelOnTheChosenDisplay() async throws {
         let rig = try Rig()
         try rig.app.labeler.setLabel(LabelText("Inbox"), on: rig.right)
-        await rig.session.open(for: rig.left)
+        await rig.session.open(for: rig.left).value
         let draft = try #require(rig.session.draft)
         #expect(draft.replaces == nil)
         await rig.session.choose(rig.right)
@@ -158,13 +158,13 @@ import Testing
     @Test func anAliasNamesTheDisplay() async throws {
         let rig = try Rig()
         _ = try rig.app.labeler.setAlias("desk", on: rig.right)
-        await rig.session.open(for: rig.left)
+        await rig.session.open(for: rig.left).value
         #expect(rig.session.displays.entries.map(\.title) == ["Built-in Display", "desk"])
     }
 
     @Test func useAsDefaultsSavesTheFourButNotTheText() async throws {
         let rig = try Rig()
-        await rig.session.open(for: rig.left)
+        await rig.session.open(for: rig.left).value
         let draft = try #require(rig.session.draft)
         #expect(!rig.session.canUseAsDefaults)   // a fresh draft starts on the defaults
         draft.setText("Mail")
@@ -187,21 +187,87 @@ import Testing
     @Test func automaticIsSavedAsAutomatic() async throws {
         let rig = try Rig()
         try rig.app.store.setLabelDefaults(LabelDefaults(style: .fixed(.halo)))
-        await rig.session.open(for: rig.left)
+        await rig.session.open(for: rig.left).value
         let draft = try #require(rig.session.draft)
         draft.setStyle(.automatic)
         rig.session.useAsDefaults()
         #expect(try rig.app.store.labelDefaults().style == .automatic)
     }
 
+    @Test func textFromTheMainWindowStartsAFreshDraftButNotAnOpenOne() async throws {
+        let rig = try Rig()
+        await rig.session.open(for: rig.left, text: "Mail").value
+        let draft = try #require(rig.session.draft)
+        #expect(draft.text == "Mail" && draft.state == .ready)
+        draft.setText("Inbox")
+        await rig.session.open(for: rig.left, text: "Other").value
+        #expect(draft.text == "Inbox")
+    }
+
+    @Test func switchingToAnUnsupportedDisplayShowsNoOtherPicture() async throws {
+        let rig = try Rig()
+        let dynamic = try SyntheticImages.writeMultiFrame(to: rig.app.root.appendingPathComponent("Dynamic.tiff"))
+        rig.app.system.show(dynamic, on: rig.right)
+        await rig.session.open(for: rig.left).value
+        let draft = try #require(rig.session.draft)
+        draft.setText("Mail")
+        try await settle(draft)
+        #expect(draft.preview != nil)
+        await rig.session.choose(rig.right)
+        try await settle(draft)
+        #expect(draft.state == .unsupported && draft.message == "Dynamic wallpapers are not supported.")
+        #expect(draft.preview == nil && draft.chips.isEmpty)   // not the left display's picture
+        #expect(!draft.canApply && draft.text == "Mail")
+    }
+
+    @Test func aNewMainDisplayWithOneDesktopMovesWithoutANotice() async throws {
+        let rig = try Rig()
+        rig.separateSpaces = false
+        await rig.session.open(for: rig.left).value
+        // The menu bar moved to the other display: it is now the main one.
+        var left = rig.left, right = rig.right
+        left.isMain = false
+        right.isMain = true
+        rig.app.system.connectedDisplays = [left, right]
+        await rig.session.displaysChanged(windowDisplay: left)
+        let draft = try #require(rig.session.draft)
+        #expect(draft.display.uuid == rig.right.uuid && draft.notice == nil)
+    }
+
+    @Test func aDisconnectWhileApplyingSaysNothingFalse() async throws {
+        let rig = try Rig()
+        await rig.session.open(for: rig.right).value
+        let draft = try #require(rig.session.draft)
+        draft.setText("Mail")
+        let applying = Task { await draft.apply() }
+        for _ in 0..<200 where draft.state != .applying { await Task.yield() }
+        rig.app.system.connectedDisplays = [rig.left]
+        await rig.session.displaysChanged(windowDisplay: rig.left)
+        #expect(draft.notice == nil)
+        await applying.value
+    }
+
+    @Test func aFailedUseAsDefaultsSaysWhyAndNotSaved() async throws {
+        let rig = try Rig()
+        await rig.session.open(for: rig.left).value
+        let draft = try #require(rig.session.draft)
+        draft.setSize(.large)
+        // A store written by a newer version refuses the change.
+        try FileManager.default.createDirectory(at: rig.app.store.directory, withIntermediateDirectories: true)
+        try Data(#"{"schemaVersion": 99, "labels": []}"#.utf8).write(to: rig.app.store.manifestURL)
+        rig.session.useAsDefaults()
+        #expect(rig.session.savedNotice == nil)
+        #expect(rig.session.defaultsFailure?.contains("newer") == true)
+    }
+
     @Test func closingDropsTheDraftWithNoChange() async throws {
         let rig = try Rig()
-        await rig.session.open(for: rig.left)
+        await rig.session.open(for: rig.left).value
         rig.session.draft?.setText("Mail")
         rig.session.closed()
         #expect(rig.session.draft == nil && !rig.session.isOpen)
         #expect(rig.app.system.setCalls.isEmpty)
-        await rig.session.open(for: rig.left)
+        await rig.session.open(for: rig.left).value
         #expect(rig.session.draft?.text == "")
     }
 }

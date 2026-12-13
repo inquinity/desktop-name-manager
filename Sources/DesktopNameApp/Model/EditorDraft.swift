@@ -86,8 +86,9 @@ public final class EditorDraft {
     /// Counts loads, so a picture that arrives after a newer switch or reload is dropped.
     @ObservationIgnored private var loadGeneration = 0
     @ObservationIgnored private var origin: PreviewOrigin?
-    /// True once Apply or Remove changed the Desktop; false when the editor was cancelled (the main window then comes
-    /// back).
+    /// Counts pictures, so a render of a previous display's or Desktop's picture is never shown.
+    @ObservationIgnored private var sourceGeneration = 0
+    /// True once Apply or Remove changed the Desktop; false when the editor was cancelled.
     public private(set) var changed = false
     /// True while a preview is being rendered (tests wait on it).
     public private(set) var isRendering = false
@@ -175,9 +176,12 @@ public final class EditorDraft {
 
     private func restart(currentLabel: Label?, _ makeOrigin: () throws -> PreviewOrigin) async {
         self.currentLabel = currentLabel
+        sourceGeneration += 1
         source = nil
         chipSource = nil
         chips = [:]
+        preview = nil   // the spinner, not another Desktop's picture, until this one is read
+        automaticLook = nil
         message = nil
         state = .loading
         await load(makeOrigin)
@@ -293,6 +297,7 @@ public final class EditorDraft {
     private func startRender() {
         guard let source, let chipSource else { return }
         let wanted = generation
+        let picture = sourceGeneration
         let labelText = try? LabelText(text)
         let options = self.options
         let previewWidth = self.previewWidth, chipWidth = self.chipWidth
@@ -302,13 +307,17 @@ public final class EditorDraft {
                 Self.render(text: labelText, options: options, source: source, chipSource: chipSource,
                             previewWidth: previewWidth, chipWidth: chipWidth)
             }.value
-            self.finish(result, generation: wanted)
+            self.finish(result, generation: wanted, picture: picture)
         }
     }
 
-    private func finish(_ result: RenderResult, generation rendered: Int) {
+    private func finish(_ result: RenderResult, generation rendered: Int, picture: Int) {
         isRendering = false
         guard state != .closed else { return }   // the editor closed meanwhile: nothing to show
+        guard picture == sourceGeneration else {   // made from a picture since replaced: render the new one, if read
+            if source != nil { startRender() }
+            return
+        }
         if rendered == generation {
             preview = result.preview
             chips = result.chips

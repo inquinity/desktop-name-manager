@@ -30,7 +30,7 @@ final class PopoverPresenter: NSObject, NSPopoverDelegate, NSWindowDelegate {
     private let controller: LabelingController
     private let settings: AppSettings
     private let openSettings: (SettingsPane) -> Void
-    private let openStyleAndPreview: (Display) -> Void
+    private let openStyleAndPreview: (Display, String?) -> Void
     private let content = PanelContent()
     /// A new host for each popover or panel, so no view is ever in two windows.
     private func makeHosting() -> NSHostingController<PanelView> {
@@ -50,7 +50,7 @@ final class PopoverPresenter: NSObject, NSPopoverDelegate, NSWindowDelegate {
     private var deactivation: NSObjectProtocol?
 
     init(controller: LabelingController, settings: AppSettings, openSettings: @escaping (SettingsPane) -> Void,
-         openStyleAndPreview: @escaping (Display) -> Void) {
+         openStyleAndPreview: @escaping (Display, String?) -> Void) {
         self.controller = controller
         self.settings = settings
         self.openSettings = openSettings
@@ -83,6 +83,15 @@ final class PopoverPresenter: NSObject, NSPopoverDelegate, NSWindowDelegate {
         } else {
             focus()
         }
+    }
+
+    /// The display the main window is about, while it is open (the editor hotkey opens Style and Preview for it).
+    var shownDisplay: Display? { isShown ? display : nil }
+
+    /// Window › Main Window (spec 019 FR-004): for the display of `screen`, placed as the main hotkey places it.
+    func showFromWindowMenu(screen: NSScreen?, itemButton: NSStatusBarButton?) {
+        if isShown { close() }
+        open(on: screen, itemButton: itemButton)
     }
 
     /// Under the item when it is shown on `screen`; else (hidden, or on another display's menu bar) in the panel.
@@ -125,7 +134,12 @@ final class PopoverPresenter: NSObject, NSPopoverDelegate, NSWindowDelegate {
             return false
         }
         model = MainWindowModel(display: display, controller: controller, settings: settings, actions: MainWindowActions(
-            openEditor: { [unowned self] in if isCurrent() { close(); openStyleAndPreview(display) } },
+            openEditor: { [unowned self] in
+                guard isCurrent() else { return }
+                let text = model?.textForStyleAndPreview
+                close()
+                openStyleAndPreview(display, text)
+            },
             openSettings: { [unowned self] pane in if isCurrent() { close(); openSettings(pane) } },
             quit: { NSApp.terminate(nil) },
             close: { [unowned self] in if isCurrent() { close() } }))

@@ -26,8 +26,10 @@ brackets appear only when their condition holds.
    too long (the editor's sentence); the field follows the editor's input rules. A Desktop with no label gets the
    shared defaults for new labels (Settings › Defaults since 0.6.0, spec 017), as `dnm set` with no options would; a
    labeled Desktop keeps its label's style and gets the new text. On success the main window closes.
-3. "Style and Preview…": closes the main window and opens the Style and Preview window for this display (since 0.6.0,
-   spec 018; before, the editor opened in the same panel).
+3. Under the field (since 0.6.0, spec 019): one line saying how the label will look, the label's own look or the
+   defaults ("Frosted, light text, top, large"), with a "Style and Preview…" button beside it. The button closes the
+   main window and opens the Style and Preview window for this display (spec 018), with any text typed in the field.
+   (Before 0.6.0 "Style and Preview…" was a row among the actions and opened the editor in the same panel.)
 4. [labeled] "Remove Label"
 5. [undo available] "Undo <Label|Remove> on <display>" (`checkUndo` passes; 60-second window)
 6. "Labels in use" with "<n> on <m> displays ›": opens the Labels pane.
@@ -62,9 +64,10 @@ clicked and labels that display's Desktop on screen.
 Since 0.6.0 the editor is the Style and Preview window (spec 018 contracts/app-ui.md): an ordinary window on every
 Space, with a menu choosing the display it labels, "Use as Defaults", and four ways in (the main window's "Style and
 Preview…", the editor hotkey, Settings › Defaults and the Window menu). Cancel closes it. What follows describes its
-contents, unchanged.
+contents; where spec 018 changed them (the header, the buttons, closing), the change is marked.
 
-- Header: "Label this Desktop" and the display's name.
+- Header: "Label this Desktop" and the display's name; since 0.6.0 a menu of the displays when there are two or more
+  with separate Desktops, and under it "Replaces ‘<label>’." or a disconnected-display notice (spec 018).
 - Label field: focused; holds the current label, selected, or is empty.
 - Options start on the label's own for a labeled Desktop, else on the shared defaults (built in where none is chosen;
   spec 017). Apply sends every option as shown, so Automatic stays automatic whatever the defaults say.
@@ -76,8 +79,9 @@ contents, unchanged.
   left, center, right; bottom-left, bottom, bottom-right; the middle row since 0.6.0, spec 016). Each cell is read by
   its name ("Top left", ..., "Center", ..., "Bottom right").
 - Size: Small, Medium, Large.
-- Buttons: [labeled] "Remove Label", "Cancel", "Apply" (default, Return).
-- Escape, Cancel and a click outside close it with no change (no confirmation).
+- Buttons: [labeled] "Remove Label", "Use as Defaults" (since 0.6.0, spec 018), "Cancel", "Apply" (default, Return).
+- Escape, Cancel and the close button close it with no change (no confirmation). Since 0.6.0 a click outside no
+  longer closes it (spec 018 FR-004).
 
 Color, position and size are always shown; there is no "More options" fold (prototype review round 9).
 

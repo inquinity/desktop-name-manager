@@ -31,7 +31,7 @@ What the header shows, computed from the connected displays, the aliases and the
 | `isMenu` | `entries.count >= 2 && separateSpaces` |
 | `target(for:)` | The display a request resolves to: the request when listed and Spaces are separate; else the main display (spec 010) |
 | `next(after:)` | The next entry, wrapping; nil when `isMenu` is false (FR-011) |
-| `fallback(chosen:windowDisplay:)` | When `chosen` is not listed: the window's display, else the main display, with the notice |
+| `fallback(goneTitle:windowDisplay:)` | When the chosen display is not listed: the window's display, else the main display, with the notice; no notice when the display is still connected (Desktops span the displays and the main one changed) |
 
 ## LabelDefaultsModel (changed)
 
@@ -42,5 +42,5 @@ What the header shows, computed from the connected displays, the aliases and the
 
 ## Window frame
 
-Kept by AppKit under the autosave name `StyleAndPreview` in the app's own preferences. Used only if its top-left lies
+The top-left corner, kept under `styleAndPreviewTopLeft` in the app's own preferences. Used only if its top-left lies
 on a connected screen's visible frame (spec FR-005).

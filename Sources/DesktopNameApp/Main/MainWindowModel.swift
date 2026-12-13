@@ -57,6 +57,8 @@ public final class MainWindowModel {
     public private(set) var state: MenuBarState
     public private(set) var storage: StorageSummary
     public private(set) var quick: QuickLabel
+    /// The defaults for new labels, read when the window opens and when the store changes (spec 019 FR-001).
+    public private(set) var newLabelOptions: LabelOptions
     /// One sentence after a Remove or Undo failed.
     public private(set) var message: String?
     public private(set) var working = false
@@ -76,6 +78,7 @@ public final class MainWindowModel {
         self.state = state
         storage = (try? StorageSummary.read(controller.labeler, days: settings.cleanUpDays)) ?? .empty
         quick = Self.makeQuick(display: display, label: state.currentLabel, controller: controller)
+        newLabelOptions = controller.newLabelOptions()
     }
 
     private static func makeQuick(display: Display, label: Label?, controller: LabelingController) -> QuickLabel {
@@ -88,6 +91,7 @@ public final class MainWindowModel {
     /// rebuilt only if the label changed and nothing was typed.
     public func storeChanged() {
         let fresh = MenuBarState.read(for: display, controller: controller)
+        newLabelOptions = controller.newLabelOptions()
         let untouched = quick.text == (state.currentLabel?.text.value ?? "")
         state = fresh
         if untouched, fresh.currentLabel != quick.currentLabel, quick.state != .applying, quick.state != .closed {
@@ -124,6 +128,37 @@ public final class MainWindowModel {
             working = false
             storeChanged()
         }
+    }
+
+    /// How a label applied from the field will look (spec 019 FR-001): the label's own look on a labeled Desktop, since
+    /// new text keeps it, else the defaults. For example "Frosted, light text, top, large".
+    public var lookLine: String {
+        if let label = state.currentLabel {
+            return Self.lookLine(look: label.automatic.contains(.look) ? nil : label.look,
+                                 color: label.automatic.contains(.textColor) ? nil : label.textColor,
+                                 position: label.position, size: label.size)
+        }
+        return Self.lookLine(look: newLabelOptions.look, color: newLabelOptions.textColor,
+                             position: newLabelOptions.position ?? .default, size: newLabelOptions.size ?? .default)
+    }
+
+    static func lookLine(look: Look?, color: TextColor?, position: Position, size: Size) -> String {
+        let style = look.map { $0.rawValue.capitalized } ?? "Automatic style"
+        let text = switch color {
+        case nil: "automatic text color"
+        case .light?: "light text"
+        case .dark?: "dark text"
+        case let custom?: "\(custom.spelling) text"
+        }
+        return "\(style), \(text), \(PositionName.of(position).lowercased()), \(size.rawValue)"
+    }
+
+    /// The text to carry into Style and Preview (spec 019 FR-003): what was typed, when it differs from the label's own
+    /// and is not blank; else nil, and Style and Preview starts as it always has.
+    public var textForStyleAndPreview: String? {
+        let typed = quick.text
+        guard !typed.trimmingCharacters(in: .whitespaces).isEmpty, typed != state.currentLabel?.text.value else { return nil }
+        return typed
     }
 
     /// "4 on 2 displays".
