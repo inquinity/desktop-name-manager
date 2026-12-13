@@ -5,6 +5,8 @@ import SwiftUI
 struct PreviewView: View {
     let image: CGImage?
     let description: String
+    /// True while the picture is on its way; a Desktop that cannot be labeled shows an empty frame, not a spinner.
+    var loading = true
 
     var body: some View {
         Group {
@@ -14,7 +16,7 @@ struct PreviewView: View {
                     .aspectRatio(contentMode: .fit)
             } else {
                 Rectangle().fill(.quaternary).aspectRatio(16 / 10, contentMode: .fit)
-                    .overlay { ProgressView().controlSize(.small) }
+                    .overlay { if loading { ProgressView().controlSize(.small) } }
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 8))

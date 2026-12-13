@@ -41,8 +41,9 @@ public enum MessageWording {
         return namesTheTool(worded) ? plainFailure : worded
     }
 
+    /// "dnm" inside a file name ("….dnm.jpg", the labeled images the sentences name) is not the tool.
     static func namesTheTool(_ sentence: String) -> Bool {
-        sentence.range(of: #"\bdnm\b|--[a-z]|\bTerminal\b|\bterminal\b"#, options: .regularExpression) != nil
+        sentence.range(of: #"(?<![.\w])dnm\b(?!\.)|--[a-z]|\bTerminal\b|\bterminal\b"#, options: .regularExpression) != nil
     }
 
     /// One sentence naming the kind of wallpaper, with no "yet" and no reason clause (prototype review round 4).

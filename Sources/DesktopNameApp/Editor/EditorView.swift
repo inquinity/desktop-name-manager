@@ -24,7 +24,7 @@ public struct EditorView: View {
             if let notice = draft.notice { Text(notice).font(.callout).foregroundStyle(.secondary) }
             field
             if let message = draft.message { messageLine(message) }
-            PreviewView(image: draft.preview, description: previewDescription)
+            PreviewView(image: draft.preview, description: previewDescription, loading: draft.state == .loading)
             if draft.state != .unsupported { options }
             buttons
             if let saved = session?.savedNotice {

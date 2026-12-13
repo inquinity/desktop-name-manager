@@ -38,6 +38,12 @@ import Testing
             == "An alias cannot be only digits.")
     }
 
+    @Test func aLabeledImageNameIsNotTheTool() {
+        let foreign = MessageWording.sentence(for: DnmError.failure("The wallpaper FCCE867E.dnm.jpg was made by this tool but is not in this store (another build or a lost manifest). Choose a wallpaper in System Settings > Wallpaper, then run again. Nothing was changed."))
+        #expect(foreign.hasPrefix("The wallpaper FCCE867E.dnm.jpg was made by this app") && foreign.contains("then try again"))
+        #expect(MessageWording.appWording("Run dnm remove.") == "This could not be done. Nothing was changed.")
+    }
+
     @Test func aSentenceThatStillNamesTheToolIsReplaced() {
         #expect(MessageWording.appWording("The wallpaper of Studio Display kept changing while dnm read it.")
             == "This could not be done. Nothing was changed.")
