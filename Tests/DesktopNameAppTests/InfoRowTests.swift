@@ -2,7 +2,7 @@
 import Testing
 
 /// The main window's form rows (spec 019 FR-001): no ellipsis for what would fit in the margin.
-@Suite struct InfoRowTests {
+@MainActor @Suite struct InfoRowTests {
     @Test func aShortValueFits() {
         let fit = InfoRow.fit(value: "Mail", available: 200)
         #expect(fit.extend == 0 && !fit.cut)

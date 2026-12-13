@@ -52,7 +52,7 @@ import DNMTestSupport
         _ = try h.labeler.showLabel(on: h.display)
         _ = try h.labeler.showLabel(on: other)
         _ = try h.labeler.listAliases()
-        _ = try h.labeler.check(Configuration(macOSVersion: "26", chip: "M", displaysHaveSeparateSpaces: true, accessibilityGranted: true))
+        _ = h.labeler.check(Configuration(macOSVersion: "26", chip: "M", displaysHaveSeparateSpaces: true, accessibilityGranted: true))
         #expect(try Data(contentsOf: h.store.manifestURL) == before)
     }
 }

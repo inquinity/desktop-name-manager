@@ -127,11 +127,13 @@ import DNMTestSupport
         let h = try LabelerHarness(); defer { h.cleanUp() }
         try h.showOriginal()
 
-        // A second run on another thread must wait for the lock this thread holds.
+        // A second run on another thread must wait for the lock this thread holds. The harness is shared with that
+        // thread on purpose: the store's lock is what keeps the two apart, and it is what this test checks.
+        nonisolated(unsafe) let shared = h
         let finished = DispatchSemaphore(value: 0)
         try h.store.exclusive {
             let worker = Thread {
-                _ = try? h.labeler.setLabel(LabelText("Waits"), on: h.display)
+                _ = try? shared.labeler.setLabel(LabelText("Waits"), on: shared.display)
                 finished.signal()
             }
             worker.start()
@@ -159,12 +161,14 @@ import DNMTestSupport
 
         // Two "processes" (two stores on the same directory, each its own thread) replace the label at once.
         // The fake wallpaper system is shared, so run them one after the other through the lock.
+        // Shared with both threads on purpose, as above: the lock is under test.
+        nonisolated(unsafe) let shared = h
         let group = DispatchGroup()
         for name in ["Second", "Third"] {
             group.enter()
             let thread = Thread {
-                let other = DesktopLabeler(system: h.system, store: Store(directory: h.store.directory), time: h.clock)
-                _ = try? other.setLabel(LabelText(name), on: h.display)
+                let other = DesktopLabeler(system: shared.system, store: Store(directory: shared.store.directory), time: shared.clock)
+                _ = try? other.setLabel(LabelText(name), on: shared.display)
                 group.leave()
             }
             thread.start()
