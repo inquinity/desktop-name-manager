@@ -28,8 +28,12 @@ dropped (the same process as the sibling project).
   main window as before, from Settings › Defaults ("Open Style and Preview…"), or from the new Window menu while
   Settings is open. "Use as Defaults" saves the label's style, color, position and size as your defaults. Its
   shortcut, when the window is open, now chooses the next display in the menu instead of moving the window.
+- **See how a label will look before you apply it.** The main window says under its field how the label will look
+  (for example "Frosted, light text, top, large"), with "Style and Preview…" right beside it, and text you typed
+  there comes along into Style and Preview.
 - **A menu bar while a window is open.** With Settings or Style and Preview open, the app has the usual menus: the
-  app menu, Edit (so copy, paste and select all work in its fields) and Window.
+  app menu, Edit (so copy, paste and select all work in its fields) and Window, which also has Main Window to get
+  back to the main window from Settings.
 - **See which defaults are in effect.** `dnm check` lists them, `dnm check --json` has them as a `defaults` object,
   and Settings › Configuration shows them too.
 

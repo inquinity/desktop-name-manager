@@ -104,9 +104,8 @@ Sources/DesktopNameApp/              # the app library (testable)
 └── Windows/SettingsModel.swift      # the action closure for that button
 
 Tests/DesktopNameAppTests/
-├── EditorDraftTests.swift           # display switch and reload keep edits; Apply targets
-├── EditorDisplaysTests.swift        # new
-└── LabelDefaultsModelTests.swift    # setAll, matches
+├── EditorSessionTests.swift         # new: display switch and reload keep edits; Apply targets; Use as Defaults
+└── EditorDisplaysTests.swift        # new
 ```
 
 **Structure Decision**: the existing split. Decisions live in the app library where they can be tested with the fake

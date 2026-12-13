@@ -102,9 +102,11 @@ in an ordinary window's text field. The Window menu is where FR-012 asks for the
 
 ## R7. Remembering the window's place
 
-**Decision**: `setFrameAutosaveName("StyleAndPreview")`, which keeps the frame in the app's own preferences. On show,
-if the saved frame's top-left is not on a connected screen's visible frame, the window is placed near the top centre of
-the screen it is opened for, as the floating panel was. The display chosen is never remembered (spec Assumptions).
+**Decision**: the window's top-left corner is kept in the app's own preferences (`styleAndPreviewTopLeft`) when it
+closes. *(Changed in implementation from a frame autosave name: the window's height follows its content, so only the
+corner is worth keeping, and the top edge is held in place while the content grows or shrinks.)* On show, if the saved
+corner is not on a connected screen's visible frame, the window is placed near the top centre of the screen it is
+opened for, as the floating panel was. The display chosen is never remembered (spec Assumptions).
 
 **Rationale**: FR-005. The app's own preferences are the right place for window state; label data stays in the store.
 

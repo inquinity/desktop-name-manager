@@ -131,7 +131,7 @@ extension DesktopLabeler {
         }
     }
 
-    /// The label defaults in effect and where each comes from (spec 017 FR-014). Reads only, no lock.
+    /// The label defaults in effect (spec 017 FR-014). Reads only, no lock.
     private func defaultsItem() -> (CheckItem, DefaultsInEffect?) {
         let name = "Label defaults"
         let manifest: Manifest

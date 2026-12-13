@@ -2,11 +2,12 @@ import AppKit
 import DesktopNameApp
 
 /// The app's menu bar, shown while one of its windows is open (spec 018 FR-012, research R6, contracts/app-ui.md):
-/// the app menu, the standard Edit menu (so ⌘C, ⌘V and ⌘A work in text fields) and the Window menu with "Style and
-/// Preview". Set once at launch; an accessory app shows no menu bar, so it appears only while the Dock icon does.
+/// the app menu, the standard Edit menu (so ⌘C, ⌘V and ⌘A work in text fields) and the Window menu with "Main Window"
+/// (spec 019) and "Style and Preview". Set once at launch; an accessory app shows no menu bar, so it appears only while the Dock icon does.
 @MainActor
 enum MainMenu {
-    static func install(about: @escaping () -> Void, settings: @escaping () -> Void, styleAndPreview: @escaping () -> Void) {
+    static func install(about: @escaping () -> Void, settings: @escaping () -> Void, mainWindow: @escaping () -> Void,
+                        styleAndPreview: @escaping () -> Void) {
         let bar = NSMenu()
         let name = AppInfo.displayName
 
@@ -35,9 +36,11 @@ enum MainMenu {
         add(edit, to: bar)
 
         let window = NSMenu(title: "Window")
+        window.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         window.addItem(withTitle: "Zoom", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
         window.addItem(.separator())
+        window.addItem(ActionItem("Main Window", action: mainWindow))
         window.addItem(ActionItem("Style and Preview", action: styleAndPreview))
         window.addItem(.separator())
         window.addItem(withTitle: "Bring All to Front", action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")

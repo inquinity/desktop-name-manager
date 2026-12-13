@@ -244,7 +244,6 @@ struct ConfigurationPane: View {
     }
 }
 
-/// A row that opens another pane: its title, its value and an arrow.
 /// One label default, read-only, as `dnm check` shows it (spec 017).
 struct DefaultRow: View {
     let title: String
@@ -262,6 +261,7 @@ struct DefaultRow: View {
     }
 }
 
+/// A row that opens another pane: its title, its value and an arrow.
 struct LinkRow: View {
     let title: String
     let value: String
