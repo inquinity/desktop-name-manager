@@ -6,6 +6,8 @@ import SwiftUI
 /// saved at once; the controls are the editor's.
 struct DefaultsPane: View {
     let model: LabelDefaultsModel
+    /// Opens Style and Preview to see the defaults on a wallpaper (spec 018); nil where there is no window to open.
+    let openStyleAndPreview: (@MainActor () -> Void)?
     /// The color well's color while it is dragged; saved once it has been still for a moment, so a drag in the color
     /// panel does not rewrite the store many times a second.
     @State private var customColor = Color(red: 1, green: 0.82, blue: 0.4)
@@ -39,6 +41,10 @@ struct DefaultsPane: View {
             }
             Section {
                 HStack {
+                    if let openStyleAndPreview {
+                        Button("Open Style and Preview…") { openStyleAndPreview() }
+                            .help("See these defaults on this display's wallpaper; Use as Defaults there saves a look you like")
+                    }
                     Spacer()
                     Button("Reset to built-in defaults") { model.reset() }.disabled(!model.canReset)
                 }

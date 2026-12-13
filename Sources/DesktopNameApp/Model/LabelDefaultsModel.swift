@@ -47,6 +47,24 @@ public final class LabelDefaultsModel {
     public func setPosition(_ position: Position) { change { $0.position = position } }
     public func setSize(_ size: Size) { change { $0.size = size } }
 
+    /// All four at once, in one store transaction (spec 018 "Use as Defaults", FR-013). True when saved.
+    @discardableResult
+    public func setAll(style: Choice<Look>, textColor: Choice<TextColor>, position: Position, size: Size) -> Bool {
+        change {
+            $0.style = style
+            $0.textColor = textColor
+            $0.position = position
+            $0.size = size
+        }
+        return message == nil
+    }
+
+    /// True when the four equal the defaults in effect (built in where none is chosen), so saving them would change
+    /// nothing.
+    public func matches(style: Choice<Look>, textColor: Choice<TextColor>, position: Position, size: Size) -> Bool {
+        self.style == style && self.textColor == textColor && self.position == position && self.size == size
+    }
+
     /// Back to the built-in defaults (FR-015). Labels are not changed.
     public func reset() {
         do {

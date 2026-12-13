@@ -33,7 +33,7 @@ public struct SettingsWindowView: View {
     @ViewBuilder private var detail: some View {
         switch model.pane {
         case .general: GeneralPane(model: model)
-        case .defaults: DefaultsPane(model: model.labelDefaults)
+        case .defaults: DefaultsPane(model: model.labelDefaults, openStyleAndPreview: model.onOpenStyleAndPreview)
         case .cleanUp: CleanUpPane(model: model)
         case .configuration: ConfigurationPane(model: model)
         case .displays: DisplaysPane(model: model.displays)

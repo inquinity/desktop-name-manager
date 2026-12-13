@@ -33,6 +33,9 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window?.makeKeyAndOrderFront(nil)
     }
 
+    /// The screen the Settings window is on, for "Open Style and Preview…" (spec 018).
+    var screen: NSScreen? { window?.screen }
+
     func windowWillClose(_ notification: Notification) {
         window = nil
         dock.windowClosed()

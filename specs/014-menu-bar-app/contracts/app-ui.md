@@ -26,7 +26,8 @@ brackets appear only when their condition holds.
    too long (the editor's sentence); the field follows the editor's input rules. A Desktop with no label gets the
    shared defaults for new labels (Settings › Defaults since 0.6.0, spec 017), as `dnm set` with no options would; a
    labeled Desktop keeps its label's style and gets the new text. On success the main window closes.
-3. "Style and Preview…": opens the editor in the same panel.
+3. "Style and Preview…": closes the main window and opens the Style and Preview window for this display (since 0.6.0,
+   spec 018; before, the editor opened in the same panel).
 4. [labeled] "Remove Label"
 5. [undo available] "Undo <Label|Remove> on <display>" (`checkUndo` passes; 60-second window)
 6. "Labels in use" with "<n> on <m> displays ›": opens the Labels pane.
@@ -39,27 +40,29 @@ brackets appear only when their condition holds.
 11. "About Desktop Name Manager" (at About)
 12. "Quit" ⌘Q
 
-Two optional hotkeys (FR-014): the main hotkey opens this main window, the editor hotkey opens the editor directly.
-Each opens for the active display (`NSScreen.main`, else the screen under the pointer): under the item when it is
-shown on that display, else as a floating panel near the top of that display.
+Two optional hotkeys (FR-014): the main hotkey opens this main window, the editor hotkey opens Style and Preview.
+Each opens for the active display (`NSScreen.main`, else the screen under the pointer). The main window opens under
+the item when it is shown on that display, else as a floating panel near the top of that display. Since 0.6.0
+(spec 018) Style and Preview is a window of its own; the table is spec 018's (its contracts/app-ui.md):
 
-| Press | Nothing open | Main window open | Editor open |
+| Press | Nothing open | Main window open | Style and Preview open |
 |---|---|---|---|
-| Main hotkey | main window, active display | moves to the next display | main window, same display |
-| Editor hotkey | editor, active display | editor, same display | moves to the next display |
+| Main hotkey | main window, active display | moves to the next display | main window, active display (Style and Preview stays open) |
+| Editor hotkey | Style and Preview, active display | Style and Preview for the main window's display; the main window closes | chooses the next display in its menu and comes forward; the window does not move |
 
-"Next" is left to right by position, wrapping. With one display, or "Displays have separate Spaces" off, a window
-that would move stays and takes the keyboard. A moved window is about that display's Desktop: its label, Undo, and
-an editor started fresh from its label. A hotkey never hides the window. Cancel in an editor the editor hotkey opened
-with nothing open (or moved) closes the window; switched to from the main window, it goes back there.
+"Next" is left to right by position, wrapping. With one display, or "Displays have separate Spaces" off, a main window
+that would move stays and takes the keyboard, and the editor hotkey only brings Style and Preview forward. A moved
+main window is about that display's Desktop: its label and Undo. A hotkey never hides a window.
 
 The main window never lists other Desktops' labels (the Labels pane does). It opens on the display whose menu bar was
 clicked and labels that display's Desktop on screen.
 
 ## Editor (FR-004 to FR-009)
 
-Opened from the main window's "Style and Preview…" (in the same panel; Cancel returns to the main window), for the
-Desktop on screen of one display.
+Since 0.6.0 the editor is the Style and Preview window (spec 018 contracts/app-ui.md): an ordinary window on every
+Space, with a menu choosing the display it labels, "Use as Defaults", and four ways in (the main window's "Style and
+Preview…", the editor hotkey, Settings › Defaults and the Window menu). Cancel closes it. What follows describes its
+contents, unchanged.
 
 - Header: "Label this Desktop" and the display's name.
 - Label field: focused; holds the current label, selected, or is empty.
@@ -119,7 +122,8 @@ Sidebar, in order (a gap between groups): General, Defaults, Clean Up; Configura
 
 The main window's Settings… opens it at General, Configuration… at Configuration, About Desktop Name Manager at About,
 "Labels in use" at Labels, and Clean Up… at Clean Up. Launching the app again while it runs opens it at General
-(FR-017). It shows the Dock icon while open.
+(FR-017). It shows the Dock icon while open, and with it the app's menu bar (since 0.6.0: the app, Edit and Window
+menus, spec 018).
 
 - **General**:
   - System: "Open at login" (a switch, off by default); "Menu bar shows" (Icon and text / Icon / Nothing (hidden)).

@@ -23,8 +23,9 @@ Built by spec 014 (M2, 0.4.0).
 |---|---|---|
 | Live preview of the label over the wallpaper before applying it, including a small view of each style | Inherent: a terminal cannot show the image. A CLI could write a preview image to a file | Gap, small: for example `dnm set --preview <file>`. Not planned |
 | A menu-bar item that opens the main window, which names the label of the Desktop on screen when it opens. The item itself never shows the label (prototype review round 3, 2026-11-19) | Inherent: `dnm show` and `dnm list` answer when asked, which is the CLI equivalent | No |
-| Two optional global hotkeys, one for the main window and one for the editor | Inherent | No |
+| Two optional global hotkeys, one for the main window and one for Style and Preview | Inherent | No |
 | Choosing the label defaults (Settings › Defaults: style, color, position, size) | Deliberate: no command-line syntax sets them (spec 017). Until 0.6.0 they applied only to the app (spec 014 FR-018), reversed 2026-12-12 | Yes since 0.6.0: `dnm set` follows them for options left out, and `dnm check` shows them |
+| Previewing one label on each display's wallpaper from one window, and saving its look as the defaults ("Use as Defaults", spec 018) | Inherent for the preview; deliberate for the defaults, which no command-line syntax sets (spec 017) | No |
 | Open at login | Inherent: `dnm` does not run in the background | No |
 | Choosing which old labeled images to delete (Clean Up's selection) | Deliberate (prototype review, 2026-11-16): `dnm cleanup` deletes the whole list after one confirmation | Gap, small: for example `dnm cleanup` taking labels to keep. Not planned |
 | "Show in Finder" for the data folder | Inherent: `dnm about` prints the path | No |

@@ -32,6 +32,9 @@ public final class SettingsModel {
     @ObservationIgnored private let loginItem: LoginItem
     @ObservationIgnored private let machine: @MainActor () -> Configuration
     @ObservationIgnored public var onMenuBarModeChange: (@MainActor (MenuBarMode) -> Void)?
+    /// Settings › Defaults' "Open Style and Preview…" (spec 018 FR-010): set by the app, which opens the window for the
+    /// display the Settings window is on.
+    @ObservationIgnored public var onOpenStyleAndPreview: (@MainActor () -> Void)?
 
     public init(settings: AppSettings, labeler: DesktopLabeler, loginItem: LoginItem, hotkey: HotkeySetting,
                 machine: @escaping @MainActor () -> Configuration) {

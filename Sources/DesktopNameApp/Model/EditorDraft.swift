@@ -3,21 +3,28 @@ import DesktopNameCore
 import Foundation
 import Observation
 
-/// What the editor does when the person applies or removes (spec 014): one core call each. The app passes its
-/// `LabelingController`; the prototype passes calls on a fake wallpaper system and a temporary store.
+/// What the editor does when the person applies or removes (spec 014): one core call each, on the display the editor
+/// names when the button is pressed (spec 018 SC-005). The app passes its `LabelingController`; the prototype passes
+/// calls on a fake wallpaper system and a temporary store.
 public struct EditorActions {
-    public var apply: @MainActor (LabelText, LabelOptions) throws -> Void
-    public var remove: @MainActor () throws -> Void
+    public var apply: @MainActor (Display, LabelText, LabelOptions) throws -> Void
+    public var remove: @MainActor (Display) throws -> Void
 
-    public init(apply: @escaping @MainActor (LabelText, LabelOptions) throws -> Void,
-                remove: @escaping @MainActor () throws -> Void) {
+    public init(apply: @escaping @MainActor (Display, LabelText, LabelOptions) throws -> Void,
+                remove: @escaping @MainActor (Display) throws -> Void) {
         self.apply = apply
         self.remove = remove
     }
+
+    /// For an editor whose display never changes.
+    public init(apply: @escaping @MainActor (LabelText, LabelOptions) throws -> Void,
+                remove: @escaping @MainActor () throws -> Void) {
+        self.init(apply: { _, text, options in try apply(text, options) }, remove: { _ in try remove() })
+    }
 }
 
-/// The editor's state while it is open for one Desktop (spec 014, data-model.md EditorDraft). Dropped on Cancel or
-/// close; nothing here is stored.
+/// The editor's state while it is open (spec 014, data-model.md EditorDraft). Since spec 018 the display it labels can
+/// change while it is open, keeping the edits. Dropped on Cancel or close; nothing here is stored.
 @MainActor
 @Observable
 public final class EditorDraft {
@@ -48,9 +55,13 @@ public final class EditorDraft {
         }
     }
 
-    public let display: Display
-    /// The Desktop's label when the editor opened, if it has one: Remove Label is offered only then.
-    public let currentLabel: Label?
+    /// The display whose Desktop on screen is previewed and labeled (spec 018: chosen in the window's menu).
+    public private(set) var display: Display
+    /// The label on that Desktop, if it has one: Remove Label is offered only then, and the window says Apply replaces
+    /// it.
+    public private(set) var currentLabel: Label?
+    /// One sentence about the window itself, such as a disconnected display (spec 018 FR-009); cleared by the next edit.
+    public private(set) var notice: String?
     public private(set) var text: String
     public private(set) var style: StyleChoice
     /// nil is Automatic.
@@ -72,6 +83,9 @@ public final class EditorDraft {
     @ObservationIgnored private var source: PreviewSource?
     @ObservationIgnored private var chipSource: PreviewSource?
     @ObservationIgnored private var generation = 0
+    /// Counts loads, so a picture that arrives after a newer switch or reload is dropped.
+    @ObservationIgnored private var loadGeneration = 0
+    @ObservationIgnored private var origin: PreviewOrigin?
     /// True once Apply or Remove changed the Desktop; false when the editor was cancelled (the main window then comes
     /// back).
     public private(set) var changed = false
@@ -111,12 +125,15 @@ public final class EditorDraft {
     /// leaves the editor in `unsupported`, with its sentence and no Apply.
     public func load(_ makeOrigin: () throws -> PreviewOrigin) async {
         let width = previewWidth
+        loadGeneration += 1
+        let wanted = loadGeneration
         do {
             let origin = try makeOrigin()
+            self.origin = origin
             let source = try await Task.detached(priority: .userInitiated) {
                 try DesktopLabeler.previewSource(from: origin, maxPixelWidth: width)
             }.value
-            guard state == .loading else { return }   // closed meanwhile
+            guard state == .loading, wanted == loadGeneration else { return }   // closed or superseded meanwhile
             self.source = source
             chipSource = source.scaled(toWidth: chipWidth)
             preview = source.image
@@ -124,10 +141,54 @@ public final class EditorDraft {
             validate()
             scheduleRender()
         } catch {
-            guard state == .loading else { return }
+            guard state == .loading, wanted == loadGeneration else { return }
+            origin = nil
             state = .unsupported
             message = MessageWording.sentence(for: error)
         }
+    }
+
+    // MARK: - Another display or Desktop (spec 018)
+
+    /// True while a switch or reload may start: not while applying or removing, and not once closed.
+    private var canReload: Bool { state != .applying && state != .removing && state != .closed }
+
+    /// Labels `display` from now on, keeping the text and every option (FR-008): the preview shows its Desktop's
+    /// wallpaper once loaded.
+    public func switchDisplay(to display: Display, currentLabel: Label?, origin makeOrigin: () throws -> PreviewOrigin) async {
+        guard canReload else { return }
+        self.display = display
+        notice = nil
+        await restart(currentLabel: currentLabel, makeOrigin)
+    }
+
+    /// The Desktop on screen of the same display may have changed (a Space switch, FR-016, or a label set elsewhere):
+    /// reads it again, keeping the edits. Nothing changes on screen when it makes the same picture and has the same
+    /// label.
+    public func reload(currentLabel: Label?, origin makeOrigin: () throws -> PreviewOrigin) async {
+        guard canReload else { return }
+        let fresh = try? makeOrigin()
+        if let fresh, let origin, fresh.makesSamePicture(as: origin), currentLabel == self.currentLabel { return }
+        if fresh == nil, origin == nil, currentLabel == self.currentLabel { return }   // still unsupported
+        await restart(currentLabel: currentLabel, makeOrigin)
+    }
+
+    private func restart(currentLabel: Label?, _ makeOrigin: () throws -> PreviewOrigin) async {
+        self.currentLabel = currentLabel
+        source = nil
+        chipSource = nil
+        chips = [:]
+        message = nil
+        state = .loading
+        await load(makeOrigin)
+    }
+
+    /// Shows one sentence about the window (FR-009) until the next edit.
+    public func showNotice(_ sentence: String) { notice = sentence }
+
+    /// "Replaces ‘Mail’." when the chosen Desktop has a label (spec 018 FR-008).
+    public var replaces: String? {
+        currentLabel.map { "Replaces \u{2018}\($0.text.value)\u{2019}." }
     }
 
     // MARK: - Editing
@@ -138,14 +199,15 @@ public final class EditorDraft {
         let cleaned = Self.cleaned(raw)
         guard cleaned != text else { return }
         text = cleaned
+        notice = nil
         validate()
         scheduleRender()
     }
 
-    public func setStyle(_ choice: StyleChoice) { style = choice; scheduleRender() }
-    public func setColor(_ value: TextColor?) { color = value; scheduleRender() }
-    public func setPosition(_ value: Position) { position = value; scheduleRender() }
-    public func setSize(_ value: Size) { size = value; scheduleRender() }
+    public func setStyle(_ choice: StyleChoice) { style = choice; notice = nil; scheduleRender() }
+    public func setColor(_ value: TextColor?) { color = value; notice = nil; scheduleRender() }
+    public func setPosition(_ value: Position) { position = value; notice = nil; scheduleRender() }
+    public func setSize(_ value: Size) { size = value; notice = nil; scheduleRender() }
 
     /// The options as the core takes them.
     public var options: LabelOptions {
@@ -190,7 +252,7 @@ public final class EditorDraft {
         await Working.drawn()
         guard state == .applying else { return }   // closed meanwhile: no change
         do {
-            try actions.apply(labelText, options)
+            try actions.apply(display, labelText, options)
             changed = true
             state = .closed
         } catch {
@@ -207,7 +269,7 @@ public final class EditorDraft {
         await Working.drawn()
         guard state == .removing else { return }
         do {
-            try actions.remove()
+            try actions.remove(display)
             changed = true
             state = .closed
         } catch {
