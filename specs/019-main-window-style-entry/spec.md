@@ -60,6 +60,9 @@ window has no way in from that menu, so once in Settings the only way back is th
 - The Undo row goes by itself when its time is up, a second before the store's 60 seconds end, so the button is never
   shown when a press would be refused ("Cannot undo: there is nothing to undo…", seen in the live check). An Undo
   pressed before then goes ahead.
+- Window › Main Window closes Settings: the main window is a passing panel, so the item means "go back", and Settings
+  left behind it would come forward again when the panel closes. Style and Preview stays open, since closing it would
+  lose unapplied edits. (The Mac's usual Window-menu item only brings its window forward.)
 - Beside the Undo button, the seconds left until it goes, quiet: small gray text ("42 s") with digits of one width,
   read by VoiceOver on request and never announced. A countdown in the description was weighed and declined: a number
   ticking in the text pulls the eye and turns a safety net into a race.
@@ -120,7 +123,8 @@ on, under the item if it is shown there, else as a floating panel near the top o
 - **FR-003**: Text typed in the main window's field (different from the label's own) MUST be carried into Style and
   Preview when it opens fresh, by the button or by the editor hotkey; an open window keeps its edits.
 - **FR-004**: The Window menu MUST have "Main Window" above "Style and Preview", opening the main window for the
-  display of the app's frontmost window, placed as the main hotkey places it.
+  display of the app's frontmost window, placed as the main hotkey places it. It MUST close Settings if open, and
+  leave Style and Preview open (Session 2026-12-13).
 - **FR-005**: README, spec 014 `contracts/app-ui.md` (Main window), spec 018 `contracts/app-ui.md` (Menu bar) and the
   release notes MUST describe the change.
 

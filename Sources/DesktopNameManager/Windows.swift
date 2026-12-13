@@ -33,6 +33,9 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window?.makeKeyAndOrderFront(nil)
     }
 
+    /// Closes Settings, as its close button does (Window › Main Window, spec 019).
+    func close() { window?.close() }
+
     /// The screen the Settings window is on, for "Open Style and Preview…" (spec 018).
     var screen: NSScreen? { window?.screen }
 

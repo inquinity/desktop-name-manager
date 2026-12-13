@@ -55,8 +55,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MainMenu.install(about: { [unowned self] in settingsWindow.show(.about) },
                          settings: { [unowned self] in settingsWindow.show(.general) },
                          mainWindow: { [unowned self] in
-                             presenter.showFromWindowMenu(screen: NSApp.keyWindow?.screen ?? ActiveDisplay.forHotkey(),
-                                                          itemButton: statusItem.visibleButton)
+                             // "Go back to the main window": Settings closes; Style and Preview, with its edits, stays.
+                             let screen = NSApp.keyWindow?.screen ?? ActiveDisplay.forHotkey()
+                             settingsWindow.close()
+                             presenter.showFromWindowMenu(screen: screen, itemButton: statusItem.visibleButton)
                          },
                          styleAndPreview: { [unowned self] in editorWindow.showFromWindowMenu() })
         settingsWindow.model.onOpenStyleAndPreview = { [unowned self] in editorWindow.show(forScreen: settingsWindow.screen) }
