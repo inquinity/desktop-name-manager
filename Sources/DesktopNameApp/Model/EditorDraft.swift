@@ -95,6 +95,38 @@ public final class EditorDraft {
     @ObservationIgnored public let previewWidth: Int
     @ObservationIgnored public let chipWidth: Int
 
+    /// What the editor starts with for a Desktop: its label's text and look, or no text and the defaults for new labels.
+    struct Start: Equatable {
+        var text: String
+        var style: StyleChoice
+        var color: TextColor?
+        var position: Position
+        var size: Size
+
+        init(text: String, style: StyleChoice, color: TextColor?, position: Position, size: Size) {
+            (self.text, self.style, self.color, self.position, self.size) = (text, style, color, position, size)
+        }
+
+        init(label: Label?, defaults: LabelOptions) {
+            if let label {
+                text = label.text.value
+                style = label.automatic.contains(.look) ? .automatic : StyleChoice(label.look)
+                color = label.automatic.contains(.textColor) ? nil : label.textColor
+                position = label.position
+                size = label.size
+            } else {
+                text = ""
+                style = StyleChoice(defaults.look)
+                color = defaults.textColor
+                position = defaults.position ?? .default
+                size = defaults.size ?? .default
+            }
+        }
+    }
+
+    /// What the editor started with for the Desktop it labels now; the draft is untouched while it still equals it.
+    @ObservationIgnored private var start: Start
+
     /// Options start from the Desktop's label when it has one, else from `defaults` (the defaults for new labels).
     public init(display: Display, currentLabel: Label?, defaults: LabelOptions, actions: EditorActions,
                 previewWidth: Int = 800, chipWidth: Int = 240) {
@@ -103,19 +135,33 @@ public final class EditorDraft {
         self.actions = actions
         self.previewWidth = previewWidth
         self.chipWidth = chipWidth
-        if let label = currentLabel {
-            text = label.text.value
-            style = label.automatic.contains(.look) ? .automatic : StyleChoice(label.look)
-            color = label.automatic.contains(.textColor) ? nil : label.textColor
-            position = label.position
-            size = label.size
-        } else {
-            text = ""
-            style = StyleChoice(defaults.look)
-            color = defaults.textColor
-            position = defaults.position ?? .default
-            size = defaults.size ?? .default
+        let start = Start(label: currentLabel, defaults: defaults)
+        self.start = start
+        text = start.text
+        style = start.style
+        color = start.color
+        position = start.position
+        size = start.size
+    }
+
+    /// True while the text and every option equal what the editor started with for this Desktop: the person is
+    /// browsing, so another display or Desktop shows its own label (spec 018 FR-008, Session 2026-12-13). Typing a
+    /// character and deleting it is untouched again.
+    public var isUntouched: Bool {
+        Start(text: text, style: style, color: color, position: position, size: size) == start
+    }
+
+    /// Takes on the start of the Desktop now shown when nothing was edited; keeps the edits otherwise. Either way that
+    /// start is what later edits are compared with.
+    private func follow(_ next: Start) {
+        if isUntouched {
+            text = next.text
+            style = next.style
+            color = next.color
+            position = next.position
+            size = next.size
         }
+        start = next
     }
 
     // MARK: - Opening
@@ -154,23 +200,26 @@ public final class EditorDraft {
     /// True while a switch or reload may start: not while applying or removing, and not once closed.
     private var canReload: Bool { state != .applying && state != .removing && state != .closed }
 
-    /// Labels `display` from now on, keeping the text and every option (FR-008): the preview shows its Desktop's
-    /// wallpaper once loaded.
-    public func switchDisplay(to display: Display, currentLabel: Label?, origin makeOrigin: () throws -> PreviewOrigin) async {
+    /// Labels `display` from now on (FR-008): untouched, the editor shows that display's label (or the defaults);
+    /// edited, it keeps the text and every option. The preview shows its Desktop's wallpaper once loaded.
+    public func switchDisplay(to display: Display, currentLabel: Label?, defaults: LabelOptions,
+                              origin makeOrigin: () throws -> PreviewOrigin) async {
         guard canReload else { return }
         self.display = display
         notice = nil
+        follow(Start(label: currentLabel, defaults: defaults))
         await restart(currentLabel: currentLabel, makeOrigin)
     }
 
     /// The Desktop on screen of the same display may have changed (a Space switch, FR-016, or a label set elsewhere):
-    /// reads it again, keeping the edits. Nothing changes on screen when it makes the same picture and has the same
-    /// label.
-    public func reload(currentLabel: Label?, origin makeOrigin: () throws -> PreviewOrigin) async {
+    /// reads it again: untouched, the editor shows that Desktop's label; edited, it keeps the edits. Nothing changes on
+    /// screen when it makes the same picture and has the same label.
+    public func reload(currentLabel: Label?, defaults: LabelOptions, origin makeOrigin: () throws -> PreviewOrigin) async {
         guard canReload else { return }
         let fresh = try? makeOrigin()
         if let fresh, let origin, fresh.makesSamePicture(as: origin), currentLabel == self.currentLabel { return }
         if fresh == nil, origin == nil, currentLabel == self.currentLabel { return }   // still unsupported
+        follow(Start(label: currentLabel, defaults: defaults))
         await restart(currentLabel: currentLabel, makeOrigin)
     }
 

@@ -24,8 +24,10 @@ Each display is shown by its first alias, else its name as macOS shows it. Below
 has a label: "Replaces ‘<label>’." When the chosen display was disconnected: "<name> was disconnected." until the next
 edit.
 
-Choosing another display, or a Space switch on the chosen one, keeps the text and every option, shows `loading` until
-that Desktop's wallpaper is read, then previews it.
+Choosing another display, or a Space switch on the chosen one, keeps the text and every option once anything was
+edited; with nothing edited (everything still equals what the window started with for its Desktop) it shows that
+Desktop's own label and look instead (spec Session 2026-12-13). Either way it shows `loading` until that Desktop's
+wallpaper is read, then previews it.
 
 ### Buttons
 

@@ -27,6 +27,16 @@ Defaults", and the app's Window menu gets an entry for it.
   and brings the window to the front, leaving the window where it is; the menu, not the window's place, says which
   display is labeled (FR-011). This replaces spec 014's "moves to the next display" for the editor.
 
+### Session 2026-12-13 (maintainer, during the live checks)
+
+- Q: Switching displays kept a label's text on a display it does not belong to; that felt wrong. What should a switch
+  keep? → A: It depends on whether anything was edited. While the text and every option still equal what the window
+  started with for its Desktop (that Desktop's label, or no text and the defaults), the person is browsing: another
+  display, or another Desktop after a Space switch or a label set elsewhere, shows its own label and look. Once
+  anything differs, the person is preparing a label: a switch keeps the text and every option, and the "Replaces"
+  line says what Apply would overwrite. Going back to the starting values (typing a character and deleting it) is
+  browsing again; it is a comparison, not a flag. Text carried in from the main window is an edit.
+
 ## Background
 
 Style and Preview (the editor, spec 014 FR-004 to FR-009) opens only inside the main window, the panel under the
@@ -150,10 +160,11 @@ display Settings is on.
 - **Opened again while open**: every way in brings the one window to the front; when the way in names a display (the
   main window, the Settings button, the Window menu), the menu changes to it and the edits are kept, as in story 2.
 - **The label on the chosen display changes while the window is open** (from `dnm`, the main window or Undo): the
-  edits are kept; the "would replace" line and Remove Label follow the label now there.
+  edits are kept, or, with nothing edited, the window shows the new label (Session 2026-12-13); the "would replace"
+  line and Remove Label follow the label now there.
 - **The chosen display's Desktop changes** (the person switches Spaces on it while the window is open): the window
-  follows onto the new Space, keeps the edits, previews the new Desktop's wallpaper and names the label it would
-  replace there (FR-016).
+  follows onto the new Space, keeps the edits (or, with nothing edited, shows that Desktop's label), previews the new
+  Desktop's wallpaper and names the label it would replace there (FR-016).
 - **"Displays have separate Spaces" is off**: one Desktop spans every display, and the app labels the main display's
   wallpaper, as `dnm` does (spec 010); the window names the main display as text, not as a menu, and the editor
   hotkey only brings it to the front. *(Corrected in planning, 2026-12-12: the first draft said the menu still listed
@@ -196,7 +207,8 @@ display Settings is on.
   several), else by its name as macOS shows it.
 - **FR-007**: The menu MUST start on the display the window was opened for (FR-010) and MUST NOT change when the
   window is moved.
-- **FR-008**: Choosing another display MUST keep the text and every option as edited, show that display's current
+- **FR-008**: Choosing another display MUST keep the text and every option once anything was edited, and otherwise
+  show that display's own label and look (Session 2026-12-13); either way it MUST show that display's current
   wallpaper in the preview and the style samples, and say which label on it, if any, Apply would replace. Remove
   Label MUST act on the chosen display.
 - **FR-009**: If the chosen display is disconnected, the window MUST switch to the display it is on, keep the edits,

@@ -71,7 +71,7 @@ public final class EditorSession {
     public func choose(_ display: Display) async {
         guard let draft, isOpen, display.uuid != draft.display.uuid else { return }
         let current = try? controller.labeler.currentLabel(on: display)
-        await draft.switchDisplay(to: display, currentLabel: current) { [controller] in try controller.labeler.previewOrigin(on: display) }
+        await draft.switchDisplay(to: display, currentLabel: current, defaults: controller.newLabelOptions()) { [controller] in try controller.labeler.previewOrigin(on: display) }
     }
 
     /// The editor hotkey while open (FR-011): the next display in the menu; with no menu, nothing changes.
@@ -87,7 +87,7 @@ public final class EditorSession {
         guard let draft, isOpen else { return }
         let display = draft.display
         let current = try? controller.labeler.currentLabel(on: display)
-        await draft.reload(currentLabel: current) { [controller] in try controller.labeler.previewOrigin(on: display) }
+        await draft.reload(currentLabel: current, defaults: controller.newLabelOptions()) { [controller] in try controller.labeler.previewOrigin(on: display) }
     }
 
     /// Displays were connected, disconnected or rearranged, or aliases changed. When the chosen display is gone, the

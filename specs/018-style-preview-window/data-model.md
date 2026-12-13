@@ -16,7 +16,9 @@ The edits of the one Style and Preview window.
 | `replaces` | Derived: "Replaces ‘<label>’." when `currentLabel` is set | with `currentLabel` |
 
 Rules:
-- A switch or reload MUST NOT change the five edit fields (spec FR-008, FR-016).
+- A switch or reload MUST NOT change the five edit fields once any differs from the draft's start (`Start`: the
+  Desktop's label, or no text and the defaults); while all equal it (`isUntouched`), they take the new Desktop's start
+  (spec FR-008, FR-016, Session 2026-12-13).
 - The starting values are set once, when the window opens empty: the label's own options, else the defaults
   (spec 017). A later switch to a labeled display does not load that label's options.
 - Apply and Remove call their action with `display` as it is at the moment they are pressed (SC-005).

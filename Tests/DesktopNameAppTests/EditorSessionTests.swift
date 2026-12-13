@@ -116,6 +116,60 @@ import Testing
         #expect(draft.notice == nil)
     }
 
+    @Test func browsingShowsEachDisplaysOwnLabel() async throws {
+        let rig = try Rig()
+        try rig.app.labeler.setLabel(LabelText("Inbox"), options: LabelOptions(look: .halo, size: .large), on: rig.right)
+        await rig.session.open(for: rig.left).value
+        let draft = try #require(rig.session.draft)
+        let fresh = (text: draft.text, style: draft.style, size: draft.size)
+        await rig.session.choose(rig.right)
+        #expect(draft.text == "Inbox" && draft.style == .halo && draft.size == .large && draft.isUntouched)
+        await rig.session.choose(rig.left)
+        #expect(draft.text == fresh.text && draft.style == fresh.style && draft.size == fresh.size)
+    }
+
+    @Test func anEditOfAnOptionAloneIsKept() async throws {
+        let rig = try Rig()
+        try rig.app.labeler.setLabel(LabelText("Inbox"), on: rig.right)
+        await rig.session.open(for: rig.left).value
+        let draft = try #require(rig.session.draft)
+        draft.setStyle(.halo)
+        await rig.session.choose(rig.right)
+        #expect(draft.text.isEmpty && draft.style == .halo && !draft.isUntouched)
+    }
+
+    @Test func typingAndDeletingIsBrowsingAgain() async throws {
+        let rig = try Rig()
+        try rig.app.labeler.setLabel(LabelText("Inbox"), on: rig.right)
+        await rig.session.open(for: rig.left).value
+        let draft = try #require(rig.session.draft)
+        draft.setText("M")
+        #expect(!draft.isUntouched)
+        draft.setText("")
+        #expect(draft.isUntouched)
+        await rig.session.choose(rig.right)
+        #expect(draft.text == "Inbox")
+    }
+
+    @Test func textFromTheMainWindowIsAnEditAndIsKept() async throws {
+        let rig = try Rig()
+        try rig.app.labeler.setLabel(LabelText("Inbox"), on: rig.right)
+        await rig.session.open(for: rig.left, text: "Mail").value
+        let draft = try #require(rig.session.draft)
+        await rig.session.choose(rig.right)
+        #expect(draft.text == "Mail" && draft.replaces == "Replaces \u{2018}Inbox\u{2019}.")
+    }
+
+    @Test func browsingFollowsAnotherDesktopOrALabelSetElsewhere() async throws {
+        let rig = try Rig()
+        await rig.session.open(for: rig.left).value
+        let draft = try #require(rig.session.draft)
+        try await settle(draft)
+        try rig.app.labeler.setLabel(LabelText("Work"), options: LabelOptions(look: .halo), on: rig.left)
+        await rig.session.refresh()
+        #expect(draft.text == "Work" && draft.style == .halo && draft.isUntouched)
+    }
+
     @Test func aSpaceSwitchShowsTheNewDesktopAndApplyLabelsIt() async throws {
         let rig = try Rig()
         await rig.session.open(for: rig.left).value
