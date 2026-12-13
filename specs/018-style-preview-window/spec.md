@@ -143,13 +143,13 @@ A person with Settings open looks in the app's Window menu, as in any Mac app, a
 
 **Why this priority**: a standard, discoverable path; useful but not the main one.
 
-**Independent Test**: open Settings; in the menu bar choose Window › Style and Preview: the window opens for the
+**Independent Test**: open Settings; in the menu bar choose Window › Style and Preview…: the window opens for the
 display Settings is on.
 
 **Acceptance Scenarios**:
 
 1. **Given** the app shows a menu bar (Settings, the welcome window or Style and Preview is open), **When** the person
-   opens the Window menu, **Then** it has a "Style and Preview" entry.
+   opens the Window menu, **Then** it has a "Style and Preview…" entry.
 2. **Given** that entry, **When** the person chooses it, **Then** Style and Preview opens, or comes to the front if
    open, for the display of the app's frontmost window.
 
@@ -224,7 +224,7 @@ display Settings is on.
   - the main window's "Style and Preview…", for the main window's display (the main window closes);
   - the editor hotkey, for the active display (spec 014 FR-014);
   - an "Open Style and Preview…" button in Settings › Defaults, for the display the Settings window is on;
-  - a "Style and Preview" entry in the app's Window menu, for the display of the app's frontmost window.
+  - a "Style and Preview…" entry in the app's Window menu, for the display of the app's frontmost window.
 - **FR-011**: The editor hotkey MUST open this window for the active display. While the window is open, it MUST
   choose the next display in the window's menu (left to right by position, wrapping), keep the edits, and bring the
   window to the front without moving it; with one display it only brings the window to the front. The main hotkey is

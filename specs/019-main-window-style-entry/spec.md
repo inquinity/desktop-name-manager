@@ -60,13 +60,16 @@ window has no way in from that menu, so once in Settings the only way back is th
 - The Undo row goes by itself when its time is up, a second before the store's 60 seconds end, so the button is never
   shown when a press would be refused ("Cannot undo: there is nothing to undo…", seen in the live check). An Undo
   pressed before then goes ahead.
-- The Window menu holds the app's windows, "Style and Preview" and "Settings…", and no "Main Window". The menu bar
+- The Window menu holds the app's windows, "Style and Preview…" and "Settings…", and no "Main Window". The menu bar
   only shows while one of those windows is open, and the menu-bar panel is opened from the item and the hotkeys; from
   the Window menu it was out of place. This replaces the "Main Window" entry decided on 2026-12-12 and, briefly, the
   rule that it closed Settings.
 - Going to Style and Preview closes Settings, from the Window menu or from Settings › Defaults ("Open Style and
   Preview…"): Settings is where a person goes aside, and Style and Preview is where the work is. Opening Settings
   leaves Style and Preview open, since closing it would lose unapplied edits.
+- The menu item reads "Style and Preview…", with an ellipsis, as the main window's button does: Apple's Human Interface
+  Guidelines (Menus) append one when an action needs more input before it completes, and a label is applied only after
+  the person types and presses Apply. The window's own title has none.
 - Beside the Undo button, the seconds left until it goes, quiet: small gray text ("42 s") with digits of one width,
   read by VoiceOver on request and never announced. A countdown in the description was weighed and declined: a number
   ticking in the text pulls the eye and turns a safety net into a race.
@@ -96,10 +99,10 @@ Format row reads "Frosted, light text, large". Type "Mail" and press "Style and 
 
 ### User Story 2 - Move between Settings and Style and Preview (Priority: P2)
 
-A person in Settings wants to label a Desktop and chooses Window › Style and Preview, or Settings › Defaults › "Open
+A person in Settings wants to label a Desktop and chooses Window › Style and Preview…, or Settings › Defaults › "Open
 Style and Preview…"; later, from Style and Preview, they choose Window › Settings… to look something up.
 
-**Independent Test**: open Settings; choose Window › Style and Preview: it opens for the display Settings was on and
+**Independent Test**: open Settings; choose Window › Style and Preview…: it opens for the display Settings was on and
 Settings closes. Choose Window › Settings…: Settings opens and Style and Preview stays open with its edits.
 
 **Acceptance Scenarios**:
@@ -129,7 +132,7 @@ Settings closes. Choose Window › Settings…: Settings opens and Style and Pre
   an "Undo" button marked as time-limited. The "Style and Preview…" row among the window's actions MUST be removed.
 - **FR-003**: Text typed in the main window's field (different from the label's own) MUST be carried into Style and
   Preview when it opens fresh, by the button or by the editor hotkey; an open window keeps its edits.
-- **FR-004**: The Window menu MUST have "Style and Preview" and "Settings…" (Session 2026-12-13), and no entry for
+- **FR-004**: The Window menu MUST have "Style and Preview…" and "Settings…" (Session 2026-12-13), and no entry for
   the menu-bar panel. Opening Style and Preview, from the Window menu or Settings › Defaults, MUST close Settings;
   opening Settings MUST leave Style and Preview open.
 - **FR-005**: README, spec 014 `contracts/app-ui.md` (Main window), spec 018 `contracts/app-ui.md` (Menu bar) and the

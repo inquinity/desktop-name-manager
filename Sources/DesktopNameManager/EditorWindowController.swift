@@ -68,7 +68,7 @@ final class EditorWindowController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Window › Style and Preview: for the display of the frontmost window; when that is this window, it only comes
+    /// Window › Style and Preview…: for the display of the frontmost window; when that is this window, it only comes
     /// forward, since moving the window never chooses a display (FR-007).
     func showFromWindowMenu() {
         if let key = NSApp.keyWindow, key === window { bringForward(); return }
@@ -95,7 +95,7 @@ final class EditorWindowController: NSObject, NSWindowDelegate {
         window.title = "Style and Preview"
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        window.isExcludedFromWindowsMenu = true   // the Window menu has its own "Style and Preview"
+        window.isExcludedFromWindowsMenu = true   // the Window menu has its own "Style and Preview…"
         window.isReleasedWhenClosed = false
         window.delegate = self
         self.window = window
