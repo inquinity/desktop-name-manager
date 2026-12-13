@@ -44,13 +44,16 @@ window has no way in from that menu, so once in Settings the only way back is th
 
 ### Session 2026-12-13 (maintainer, during the live checks)
 
-- The top of the main window becomes three rows, each a title on the left and a value on the right in body text:
-  "Current display", "Current label" ("None" when there is none) and "Format". The format line moves above the field,
+- The top of the main window becomes three rows in body text, for the display, the label ("None" when there is
+  none) and the format (layout below). The format line moves above the field,
   since it describes the Desktop's label, and leaves out the position, which the Desktop itself shows; the label's
   style, color and size are not obvious from looking, so the line is worth having.
-- A value too long for its row is cut at the end with an ellipsis, keeping at least 12 points from the title; before
-  cutting, the space may shrink to 4 points, so an ellipsis never replaces a letter or two that would fit. A cut
-  value shows in full as a tooltip; a whole one has no tooltip (the Finder's convention). The format wraps instead.
+- A value too long for its row is cut at the end with an ellipsis; before cutting, it may run up to 8 points into the
+  window's margin, so an ellipsis never replaces a letter or two that would fit. A cut value shows in full as a
+  tooltip; a whole one has no tooltip (the Finder's convention). The format wraps instead.
+- The rows read as a form, as in Get Info: titles "Display", "Label" and "Format", secondary and right-aligned in a
+  column, values left-aligned beside them. The first layout (titles left, values right-aligned) made the eye search
+  across each row for its value.
 - "Remove Label" is a button, not a menu-like row. It sits in one row with "Style and Preview…" (right), between two
   separators. While Undo is offered it has its own row above: "Undo new label" or "Undo remove label" on the left,
   an "Undo" button on the right, edged in faint red because it lasts only 60 seconds (its tooltip says so).
@@ -101,8 +104,8 @@ on, under the item if it is shown there, else as a floating panel near the top o
 
 ## Requirements *(mandatory)*
 
-- **FR-001**: Above the label field the main window MUST show three rows, a title left and a value right: "Current
-  display", "Current label" ("None") and "Format", which names the style, text color and size Apply would use (not the
+- **FR-001**: Above the label field the main window MUST show three form rows, a right-aligned title and a
+  left-aligned value: "Display", "Label" ("None") and "Format", which names the style, text color and size Apply would use (not the
   position): the Desktop's label's own on a labeled Desktop, else the defaults in effect. Automatic choices read
   "Automatic style" and "automatic text color". Long values follow the Session 2026-12-13 rule (ellipsis, tooltip).
 - **FR-002**: Under the field, between separators, one row MUST hold "Remove Label" (labeled Desktop) on the left and

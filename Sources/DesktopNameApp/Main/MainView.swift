@@ -39,14 +39,16 @@ public struct MainView: View {
         .onChange(of: model.quick.state) { _, state in if state == .closed { model.actions.close() } }
     }
 
-    /// The display, its Desktop's label and the label's format, each a title on the left and a value on the right
-    /// (spec 019 FR-001). The position is left out: the Desktop shows it.
+    /// The display, its Desktop's label and the label's format as a form: titles right-aligned in a column, values
+    /// left-aligned beside them (spec 019 FR-001). The position is left out: the Desktop shows it.
     private var desktopRows: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            InfoRow(title: "Current display", value: model.display.name)
-            InfoRow(title: "Current label", value: model.state.currentLabel?.text.value ?? "None",
-                    dimmed: model.state.currentLabel == nil)
-            InfoRow(title: "Format", value: model.formatLine, wraps: true)
+        let titles = ["Display", "Label", "Format"]
+        let titleWidth = titles.map(InfoRow.measure).max() ?? 0
+        return VStack(alignment: .leading, spacing: 4) {
+            InfoRow(title: titles[0], value: model.display.name, titleWidth: titleWidth)
+            InfoRow(title: titles[1], value: model.state.currentLabel?.text.value ?? "None",
+                    titleWidth: titleWidth, dimmed: model.state.currentLabel == nil)
+            InfoRow(title: titles[2], value: model.formatLine, titleWidth: titleWidth, wraps: true)
         }
     }
 
@@ -148,50 +150,49 @@ struct MenuRow: View {
     }
 }
 
-/// A title on the left and its value on the right (spec 019 FR-001). A value too long for one line is cut at the end
-/// with an ellipsis, keeping `gap` from the title, and then, only then, shows in full as a tooltip; before it is cut the
-/// gap may shrink to `tightGap`, so an ellipsis never stands in for a letter or two that would fit. A `wraps` value
-/// takes more lines instead.
+/// One row of the main window's form (spec 019 FR-001): a secondary title, right-aligned in a column `titleWidth`
+/// wide, and its value beside it. A value too long for one line is cut at the end with an ellipsis and then, only
+/// then, shows in full as a tooltip; before it is cut it may run up to `overhang` into the window's margin, so an
+/// ellipsis never stands in for a letter or two that would fit. A `wraps` value takes more lines instead.
 struct InfoRow: View {
     let title: String
     let value: String
+    let titleWidth: CGFloat
     var dimmed = false
     var wraps = false
-    @State private var width: CGFloat = 0
+    @State private var rowWidth: CGFloat = 0
 
-    static let gap: CGFloat = 12
-    static let tightGap: CGFloat = 4
+    static let spacing: CGFloat = 8
+    static let overhang: CGFloat = 8
 
     var body: some View {
-        let (gap, cut) = wraps || width == 0 ? (InfoRow.gap, false) : InfoRow.layout(title: title, value: value, width: width)
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(title).fixedSize()
-            Spacer(minLength: gap)
+        let available = rowWidth - titleWidth - InfoRow.spacing
+        let fit = wraps || rowWidth == 0 ? (extend: CGFloat(0), cut: false) : InfoRow.fit(value: value, available: available)
+        HStack(alignment: .firstTextBaseline, spacing: InfoRow.spacing) {
+            Text(title)
+                .foregroundStyle(.secondary)
+                .frame(width: titleWidth, alignment: .trailing)
             Text(value)
                 .lineLimit(wraps ? nil : 1)
                 .truncationMode(.tail)
-                .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: wraps)
                 .foregroundStyle(dimmed ? .secondary : .primary)
-                .help(cut ? value : "")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.trailing, -fit.extend)
+                .help(fit.cut ? value : "")
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityValue(value)
     }
 
-    /// The space between title and value, and whether the value is cut: whole with `gap` if it fits, whole with
-    /// `tightGap` if only that fits, else cut with `gap`.
-    static func layout(title: String, value: String, width: CGFloat) -> (gap: CGFloat, cut: Bool) {
-        if fits(title: title, value: value, width: width, gap: gap) { return (gap, false) }
-        if fits(title: title, value: value, width: width, gap: tightGap) { return (tightGap, false) }
-        return (gap, true)
-    }
-
-    /// True when the title, `gap` and the whole value fit in `width` at the body font.
-    static func fits(title: String, value: String, width: CGFloat, gap: CGFloat) -> Bool {
-        measure(title) + gap + measure(value) <= width
+    /// Whole in `available`; else whole, running `extend` into the margin, when that is at most `overhang`; else cut.
+    static func fit(value: String, available: CGFloat) -> (extend: CGFloat, cut: Bool) {
+        let width = measure(value)
+        if width <= available { return (0, false) }
+        if width <= available + overhang { return (width - available, false) }
+        return (0, true)
     }
 
     static func measure(_ text: String) -> CGFloat {

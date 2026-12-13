@@ -20,8 +20,8 @@ app's name. It does not change with Desktop switches. Its accessibility label is
 A panel under the menu-bar item (an `NSPopover`, research R2), opened by clicking the item. In order; items in
 brackets appear only when their condition holds.
 
-1. The Desktop it is about (since 0.6.0, spec 019): three rows, a title left and a value right in body text:
-   "Current display", "Current label" (or "None") and "Format" (style, text color and size: the label's own, or the
+1. The Desktop it is about (since 0.6.0, spec 019): three form rows, a secondary title right-aligned in a column and
+   the value left-aligned beside it: "Display", "Label" (or "None") and "Format" (style, text color and size: the label's own, or the
    defaults; "Frosted, light text, large"). A value too long is cut with an ellipsis and shows in full as a tooltip
    (spec 019 Session 2026-12-13). (Before 0.6.0: the display's name, small, and the label in full, or "No label".)
 2. The label field, placeholder "Label this Desktop", focused; it holds the current label, selected, or is empty. Beside

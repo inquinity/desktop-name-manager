@@ -4,7 +4,7 @@ Run the automated checks of spec 018's quickstart (build, test, lint, dead code)
 "Before" and "After" (Index.plist backup, throwaway `DNM_STORE_DIR`, `dnm remove` afterwards).
 
 1. **The rows.** In Settings › Defaults choose Frosted, Light, Top, Large. Open the main window on an unlabeled
-   Desktop: above the field "Current display", "Current label: None", "Format: Frosted, light text, large"; under
+   Desktop: above the field a form: "Display", "Label: None", "Format: Frosted, light text, large"; under
    it a row of buttons with "Style and Preview…" on the right; no "Style and
    Preview…" row among the actions. Label it "Mail" with halo (`dnm set Mail --style halo`): reopened, the line reads
    "Halo, light text, large".

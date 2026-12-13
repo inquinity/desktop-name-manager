@@ -1,24 +1,21 @@
 @testable import DesktopNameApp
 import Testing
 
-/// The main window's title-and-value rows (spec 019 FR-001): no ellipsis for what would fit in the spare gap.
+/// The main window's form rows (spec 019 FR-001): no ellipsis for what would fit in the margin.
 @Suite struct InfoRowTests {
-    let title = "Current label"
-
-    @Test func aShortValueKeepsTheFullGap() {
-        let layout = InfoRow.layout(title: title, value: "Mail", width: 292)
-        #expect(layout.gap == InfoRow.gap && !layout.cut)
+    @Test func aShortValueFits() {
+        let fit = InfoRow.fit(value: "Mail", available: 200)
+        #expect(fit.extend == 0 && !fit.cut)
     }
 
-    @Test func aValueThatFitsOnlyInTheSpareGapIsShownWhole() {
+    @Test func aValueALittleTooLongRunsIntoTheMarginWhole() {
         let value = "desktop-name-manager-x"
-        let width = InfoRow.measure(title) + InfoRow.measure(value) + InfoRow.tightGap + 2
-        let layout = InfoRow.layout(title: title, value: value, width: width)
-        #expect(layout.gap == InfoRow.tightGap && !layout.cut)
+        let fit = InfoRow.fit(value: value, available: InfoRow.measure(value) - 3)
+        #expect(fit.extend == 3 && !fit.cut)
     }
 
-    @Test func aLongerValueIsCutWithTheFullGap() {
-        let layout = InfoRow.layout(title: title, value: String(repeating: "W", count: 30), width: 292)
-        #expect(layout.gap == InfoRow.gap && layout.cut)
+    @Test func aLongerValueIsCut() {
+        let fit = InfoRow.fit(value: String(repeating: "W", count: 30), available: 200)
+        #expect(fit.extend == 0 && fit.cut)
     }
 }

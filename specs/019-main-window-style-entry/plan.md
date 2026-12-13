@@ -22,7 +22,7 @@ tests on the fake wallpaper system (`MainWindowLookTests`, `EditorSessionTests`)
 - `MainWindowModel.textForStyleAndPreview`: the field's text when it is not blank and differs from the label's.
   `PopoverPresenter` passes it with the display; `EditorSession.open(for:text:)` sets it on a fresh draft only.
 - `MainView`: the "Style and Preview…" menu row goes; a row under the field holds the look line and a small button.
-  *(Changed 2026-12-13: three title-and-value rows above the field (`InfoRow`), and a button row under it with
+  *(Changed 2026-12-13: three form rows above the field (`InfoRow`), and a button row under it with
   Remove Label, Undo and Style and Preview.)*
 - `MainMenu`: "Main Window" above "Style and Preview", calling `PopoverPresenter.showFromWindowMenu`, which closes an
   open main window and opens it for the frontmost window's screen, under the item when the item is shown on that
