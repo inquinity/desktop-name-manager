@@ -52,7 +52,8 @@ window has no way in from that menu, so once in Settings the only way back is th
   cutting, the space may shrink to 4 points, so an ellipsis never replaces a letter or two that would fit. A cut
   value shows in full as a tooltip; a whole one has no tooltip (the Finder's convention). The format wraps instead.
 - "Remove Label" is a button, not a menu-like row. It sits in one row with "Style and Preview…" (right), between two
-  separators; Undo is a button in the same row while it is offered, titled "Undo Label" or "Undo Remove".
+  separators. While Undo is offered it has its own row above: "Undo new label" or "Undo remove label" on the left,
+  an "Undo" button on the right, edged in faint red because it lasts only 60 seconds (its tooltip says so).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -104,9 +105,9 @@ on, under the item if it is shown there, else as a floating panel near the top o
   display", "Current label" ("None") and "Format", which names the style, text color and size Apply would use (not the
   position): the Desktop's label's own on a labeled Desktop, else the defaults in effect. Automatic choices read
   "Automatic style" and "automatic text color". Long values follow the Session 2026-12-13 rule (ellipsis, tooltip).
-- **FR-002**: Under the field, between separators, one row MUST hold "Remove Label" (labeled Desktop) and the Undo
-  button (while offered) on the left and "Style and Preview…" on the right, all buttons; the "Style and Preview…" row
-  among the window's actions MUST be removed.
+- **FR-002**: Under the field, between separators, one row MUST hold "Remove Label" (labeled Desktop) on the left and
+  "Style and Preview…" on the right, both buttons; while Undo is offered, a row above it MUST say what it undoes, with
+  an "Undo" button marked as time-limited. The "Style and Preview…" row among the window's actions MUST be removed.
 - **FR-003**: Text typed in the main window's field (different from the label's own) MUST be carried into Style and
   Preview when it opens fresh, by the button or by the editor hotkey; an open window keeps its edits.
 - **FR-004**: The Window menu MUST have "Main Window" above "Style and Preview", opening the main window for the

@@ -63,7 +63,7 @@ import Testing
         model.storeChanged()
         #expect(model.state.currentLabel?.text.value == "Mail" && model.quick.text == "Mail")
         #expect(model.state.undo?.title == "Undo Label on Built-in Display")
-        #expect(model.state.undo?.buttonTitle == "Undo Label")
+        #expect(model.state.undo?.description == "Undo new label")
     }
 }
 

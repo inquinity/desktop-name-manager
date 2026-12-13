@@ -17,6 +17,7 @@ public struct MainView: View {
             labelField
             if let message = model.quick.message ?? model.message { MessageLine(text: message) }
             Divider()
+            if let undo = model.state.undo { undoRow(undo) }
             actionRow
             Divider()
             labelsRow
@@ -49,16 +50,26 @@ public struct MainView: View {
         }
     }
 
-    /// Remove Label and Undo on the left, Style and Preview on the right (spec 019 FR-002).
+    /// While Undo is offered: what it undoes, and the button, edged in red because it lasts only 60 seconds
+    /// (spec 019 FR-002).
+    private func undoRow(_ undo: LabelingController.UndoOffer) -> some View {
+        HStack(spacing: 8) {
+            Text(undo.description)
+            Spacer(minLength: 8)
+            Button("Undo") { Task { await model.undo() } }
+                .disabled(model.working)
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.red.opacity(0.55), lineWidth: 1))
+                .help("Available for 60 seconds after a change")
+                .accessibilityLabel(undo.title)
+                .accessibilityHint("Available for 60 seconds after a change")
+        }
+    }
+
+    /// Remove Label on the left, Style and Preview on the right (spec 019 FR-002).
     private var actionRow: some View {
         HStack(spacing: 8) {
             if model.state.currentLabel != nil {
                 Button("Remove Label") { Task { await model.remove() } }.disabled(model.working)
-            }
-            if let undo = model.state.undo {
-                Button(undo.buttonTitle) { Task { await model.undo() } }
-                    .disabled(model.working)
-                    .accessibilityLabel(undo.title)
             }
             Spacer(minLength: 0)
             Button("Style and Preview…") { model.actions.openEditor() }

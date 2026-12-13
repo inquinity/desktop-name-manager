@@ -102,6 +102,7 @@ import Testing
 
         let again = MainWindowModel(display: app.display, controller: app.controller, settings: app.settings(), actions: Self.noActions)
         #expect(again.state.undo?.title == "Undo Remove on Built-in Display")
+        #expect(again.state.undo?.description == "Undo remove label")
         await again.undo()
         try cli.labeler.undoLastChange(on: cli.display)
         #expect(try Self.outcome(app) == Self.outcome(cli))
