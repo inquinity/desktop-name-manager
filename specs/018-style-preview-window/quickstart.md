@@ -88,4 +88,7 @@ display, Desktops separate. The maintainer drove the app; `dnm list` and `dnm sh
   Window menu and "Switch to Style and Preview…" (spec 019, `8d6910c`, `78d8aec`, `9e8c889`).
 - Restoring afterwards: one `dnm remove` reached the Desktop next to the labeled one, after a Desktop switch, so the
   label stayed on the other Desktop; removing it again from that Desktop restored it. Both Desktops had the same
-  picture, so nothing was lost. Why `dnm remove` took the other Desktop is not yet known (open).
+  picture, so nothing was lost. Why `dnm remove` took the other Desktop is not known. A reproduction the same day
+  (two Desktops with different pictures; label one, switch to the other, once directly and once after quick switches
+  back and forth; `dnm show` at once and for 45 seconds after) read correctly every time, and the removal touched only
+  the labeled Desktop. Not reproduced; watch for it.
