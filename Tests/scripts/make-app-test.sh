@@ -68,8 +68,12 @@ layout_matches() { [[ "$(dry_run_layout --dev debug)" == "$expected_layout" ]]; 
 release_layout_matches() { [[ "$(dry_run_layout release)" == "$expected_layout" ]]; }
 dev_bundle_id() { [[ "$(dry_run_field "bundle id" --dev debug)" == "com.altmansoftwaredesign.desktop-name-manager.dev" ]]; }
 release_bundle_id() { [[ "$(dry_run_field "bundle id" release)" == "com.altmansoftwaredesign.desktop-name-manager" ]]; }
+# A development bundle carries the clone's current build number; a release bundle the committed one (docs/RELEASING.md).
 version_from_xcconfig() {
-    [[ "$(dry_run_field version debug)" == "$("${repository_root}/scripts/ver") ($("${repository_root}/scripts/build-num"))" ]]
+    [[ "$(dry_run_field version --dev debug)" == "$("${repository_root}/scripts/ver") build $("${repository_root}/scripts/build-id" --number)" ]]
+}
+release_version_is_committed() {
+    [[ "$(dry_run_field version release)" == "$("${repository_root}/scripts/ver") build $("${repository_root}/scripts/build-num")" ]]
 }
 needs_a_configuration() { ! "$make_app" --dry-run >/dev/null 2>&1; }
 rejects_unknown_options() { ! "$make_app" --dry-run --sign debug >/dev/null 2>&1; }
@@ -90,7 +94,8 @@ check "the dry run lists exactly the contract's layout" layout_matches
 check "a release dry run lists the same layout" release_layout_matches
 check "--dev uses the development bundle ID" dev_bundle_id
 check "without --dev the release bundle ID is used" release_bundle_id
-check "the version and build come from Version.xcconfig" version_from_xcconfig
+check "a development bundle takes the current build number" version_from_xcconfig
+check "a release bundle takes the committed build number" release_version_is_committed
 check "a configuration is required" needs_a_configuration
 check "an unknown option is refused" rejects_unknown_options
 check "--build-directory names where the executables are" build_directory_is_used

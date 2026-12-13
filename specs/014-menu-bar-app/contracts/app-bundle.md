@@ -31,7 +31,7 @@ Desktop Name Manager.app/
 | `CFBundleName` / `CFBundleDisplayName` | `Desktop Name Manager` |
 | `CFBundleExecutable` | `DesktopNameManager` |
 | `CFBundleShortVersionString` | `MARKETING_VERSION` from `Version.xcconfig` |
-| `CFBundleVersion` | `CURRENT_PROJECT_VERSION` from `Version.xcconfig` |
+| `CFBundleVersion` | the build number of what is packaged: for a release, `CURRENT_PROJECT_VERSION` from `Version.xcconfig`; for a development bundle (`--dev`), the clone's current reading (`scripts/build-id --number`), the build `just build` stamped (2026-12-13) |
 | `CFBundleIconFile` | `AppIcon` |
 | `LSMinimumSystemVersion` | `27.0` (`26.0` in 0.4.0) |
 | `LSUIElement` | `true` (no Dock icon; shown while a window is open, by switching the activation policy) |

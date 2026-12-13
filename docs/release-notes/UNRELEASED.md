@@ -36,6 +36,8 @@ dropped (the same process as the sibling project).
   Preview and Settings.
 - **See which defaults are in effect.** `dnm check` lists them, `dnm check --json` has them as a `defaults` object,
   and Settings › Configuration shows them too.
+- **About shows the version as `dnm --version` does.** Settings › About now shows "Version 0.6.0 build" and the build
+  number, the form used everywhere else, instead of the number in parentheses.
 
 ## Known gaps
 

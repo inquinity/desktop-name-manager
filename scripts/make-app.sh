@@ -82,7 +82,14 @@ contents="${bundle}/Contents"
 bundle_id="$release_bundle_id"
 "$development" && bundle_id="${release_bundle_id}.dev"
 version="$("${repository_root}/scripts/ver")"
-build_number="$("${repository_root}/scripts/build-num")"
+# CFBundleVersion is the build number of what is packaged (docs/RELEASING.md). A development bundle packages the build
+# `just build` just counted and stamped, the clone's current reading; a release bundle is made from the release commit,
+# whose committed number is the release's.
+if "$development"; then
+    build_number="$("${repository_root}/scripts/build-id" --number)"
+else
+    build_number="$("${repository_root}/scripts/build-num")"
+fi
 
 # The license files of the components compiled into the binaries, as the release download carries them.
 license_files=()
@@ -131,7 +138,7 @@ fi
 
 if "$dry_run"; then
     print_colored "$COLOR_BRIGHTYELLOW" "Dry run: would assemble ${bundle#"${repository_root}/"}"
-    printf 'bundle id: %s\nversion: %s (%s)\nsigning: %s\n' "$bundle_id" "$version" "$build_number" \
+    printf 'bundle id: %s\nversion: %s build %s\nsigning: %s\n' "$bundle_id" "$version" "$build_number" \
         "$("$development" && printf 'ad hoc' || printf 'none (the release procedure signs)')"
     print_colored "$COLOR_YELLOW" "Contents/:"
     bundle_layout

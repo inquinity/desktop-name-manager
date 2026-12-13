@@ -169,7 +169,7 @@ menus, spec 018).
   "<alias> moved here from <display>." A remove that fails shows one red line in that display's section. No confirmation: removing an alias is undone by
   adding it again.
 - **Labels**: the labels in use, with their display and size, and their count and total under them.
-- **About**: a header card with the app icon, "Desktop Name Manager", "Version 0.4.0 (34)", and the one-line
+- **About**: a header card with the app icon, "Desktop Name Manager", "Version 0.6.0 build 70" (a development build adds its commit, "Version 0.6.0 build 105 · 9e8c889", as `dnm --version` does; docs/RELEASING.md, Display), and the one-line
   tagline "Labels for your Desktops, right in the wallpaper." (no build date); Privacy: "Needs no permissions" and "Never connects", each with a check
   symbol and one line; Links: "GitHub ↗" (the source repository) and "Acknowledgements ›", which turns the pane to the
   acknowledgements with a back button. As in CodexBar: one row per third-party component shipped in the app bundle

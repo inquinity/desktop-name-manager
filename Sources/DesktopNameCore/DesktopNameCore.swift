@@ -12,6 +12,9 @@ public enum DesktopNameCoreInfo {
     /// they run. A build without a stamp says so.
     public static var displayVersion: String { displayVersion(stamp: BuildStamp.read()) }
 
+    /// `displayVersion` when this binary carries a stamp, else nil (the app then falls back to its bundle's values).
+    public static var stampedDisplayVersion: String? { BuildStamp.read().map { displayVersion(stamp: $0) } }
+
     static func displayVersion(stamp: BuildStamp?) -> String {
         guard let stamp else { return "unknown version (built without a build stamp)" }
         let release = "\(stamp.version) build \(stamp.build)"

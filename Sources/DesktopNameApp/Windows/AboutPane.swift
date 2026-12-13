@@ -29,13 +29,20 @@ public struct AppAcknowledgement: Equatable, Sendable {
     }
 }
 
-/// The app's version as About shows it: "Version 0.4.0 (34)" from the bundle, else the build stamp's.
+/// The app's version as About shows it, in the one form docs/RELEASING.md allows: "Version 0.6.0 build 70" for a
+/// release, "Version 0.6.0 build 105 · 9e8c889" for a development build, as `dnm --version` prints it. It comes from
+/// the build stamp in the executable; without one, from the bundle, in the same "build" form.
 public enum AppVersion {
     public static var text: String {
         let info = Bundle.main.infoDictionary
-        if let version = info?["CFBundleShortVersionString"] as? String, let build = info?["CFBundleVersion"] as? String {
-            return "Version \(version) (\(build))"
-        }
+        return text(stamped: DesktopNameCoreInfo.stampedDisplayVersion,
+                    bundleVersion: info?["CFBundleShortVersionString"] as? String,
+                    bundleBuild: info?["CFBundleVersion"] as? String)
+    }
+
+    static func text(stamped: String?, bundleVersion: String?, bundleBuild: String?) -> String {
+        if let stamped { return "Version \(stamped)" }
+        if let bundleVersion, let bundleBuild { return "Version \(bundleVersion) build \(bundleBuild)" }
         return "Version \(DesktopNameCoreInfo.displayVersion)"
     }
 }
