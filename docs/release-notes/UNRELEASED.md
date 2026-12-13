@@ -22,6 +22,14 @@ dropped (the same process as the sibling project).
   defaults, so the same command can place a label differently on another Mac or Desktop. A script that must place a
   label the same way everywhere should name every option. `--style automatic` and `--color automatic` ask for the
   automatic choice whatever your defaults say.
+- **Style and Preview has its own window.** Move it anywhere, click into another app and come back: it stays open with
+  your edits, on every Desktop, and follows the Desktop on screen. With several displays, a menu at its top chooses
+  which display's Desktop it labels, so you can try a label on each wallpaper without retyping it. Open it from the
+  main window as before, from Settings › Defaults ("Open Style and Preview…"), or from the new Window menu while
+  Settings is open. "Use as Defaults" saves the label's style, color, position and size as your defaults. Its
+  shortcut, when the window is open, now chooses the next display in the menu instead of moving the window.
+- **A menu bar while a window is open.** With Settings or Style and Preview open, the app has the usual menus: the
+  app menu, Edit (so copy, paste and select all work in its fields) and Window.
 - **See which defaults are in effect.** `dnm check` lists them, `dnm check --json` has them as a `defaults` object,
   and Settings › Configuration shows them too.
 

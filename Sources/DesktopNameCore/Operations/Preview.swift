@@ -53,6 +53,15 @@ public struct PreviewSource: @unchecked Sendable {
 public struct PreviewOrigin: Sendable {
     let original: Original
     let geometry: DisplayGeometry
+
+    /// True when both make the same picture: the same file, placed the same way, on a display of the same geometry.
+    /// The bookmark is left out, since a fresh one is made each time the wallpaper is read (spec 018: a Space switch
+    /// that leaves the wallpaper unchanged renders nothing).
+    public func makesSamePicture(as other: PreviewOrigin) -> Bool {
+        original.path == other.original.path && original.scaling == other.original.scaling
+            && original.clipping == other.original.clipping && original.fillColor == other.original.fillColor
+            && geometry == other.geometry
+    }
 }
 
 extension DesktopLabeler {

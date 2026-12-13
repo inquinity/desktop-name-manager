@@ -44,10 +44,14 @@ Desktop Name Manager is also a menu-bar app. It labels the Desktop on screen, wi
 - **The menu bar.** Click the item (a small icon, with "dnm" beside it unless you change that in Settings) to open
   the main window: the Desktop's label, a field to type a new one, Remove Label, Undo (for 60 seconds), how many labels
   are in use, and the space old labeled images take. Return applies.
-- **The editor.** "Style and Preview…" shows the label over your wallpaper as you type, with the style, text color,
-  position and size options.
-- **Hotkeys.** Two optional shortcuts, off until you record them in Settings: one opens the main window, one the
-  editor, on the display you are using. Pressing a shortcut again moves the window to the next display.
+- **Style and Preview.** A window of its own that shows the label over your wallpaper as you type, with the style,
+  text color, position and size options. Move it anywhere and click elsewhere: it stays open with your edits, on every
+  Desktop, and follows the Desktop on screen. With several displays, a menu at its top chooses which display's Desktop
+  it labels. "Use as Defaults" makes its style, color, position and size your defaults. Open it from the main window,
+  from Settings › Defaults ("Open Style and Preview…"), or from the Window menu while Settings is open.
+- **Hotkeys.** Two optional shortcuts, off until you record them in Settings: one opens the main window, one Style and
+  Preview, on the display you are using. Pressing the main window's shortcut again moves it to the next display;
+  pressing Style and Preview's chooses the next display in its menu.
 - **Settings.** The menu-bar item (icon and text, icon, or hidden), the hotkeys, Open at login, Defaults (the style,
   color, position and size of new labels, shared with `dnm`; see [Defaults](#defaults)), Clean Up (it lists old labeled images, and deletes the ones you choose after asking), Configuration, the
   Displays pane (display aliases), the Labels pane and About.

@@ -20,7 +20,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                              machine: { Configuration.current() }),
         dock: dock)
     private lazy var presenter = PopoverPresenter(controller: controller, settings: settings,
-                                                  openSettings: { [unowned self] pane in settingsWindow.show(pane) })
+                                                  openSettings: { [unowned self] pane in settingsWindow.show(pane) },
+                                                  openStyleAndPreview: { [unowned self] display in editorWindow.show(for: display) })
+    /// Style and Preview (spec 018); it shares the Defaults pane's model, so "Use as Defaults" shows there at once.
+    private lazy var editorWindow = EditorWindowController(controller: controller,
+                                                           labelDefaults: settingsWindow.model.labelDefaults, dock: dock)
     private lazy var statusItem = StatusItemController(onClick: { [unowned self] button in presenter.toggle(from: button) })
     // outskirts:ignore - only held so the welcome window stays alive until it is dismissed
     private var welcome: WelcomeWindowController?
@@ -34,7 +38,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // 0.5.x kept the defaults for new labels in the app's preferences; they move to the shared store once (spec 017).
         AppSettings.carryOverLegacyDefaults(store: controller.labeler.store,
                                             usingDefaultLocation: (ProcessInfo.processInfo.environment[Store.directoryOverrideVariable] ?? "").isEmpty)
-        registrar.onPress = { [unowned self] kind in presenter.hotkey(kind, itemButton: statusItem.visibleButton) }
+        registrar.onPress = { [unowned self] kind in
+            switch kind {
+            case .main: presenter.mainHotkey(itemButton: statusItem.visibleButton)
+            case .editor: editorWindow.hotkey()
+            }
+        }
+        MainMenu.install(about: { [unowned self] in settingsWindow.show(.about) },
+                         settings: { [unowned self] in settingsWindow.show(.general) },
+                         styleAndPreview: { [unowned self] in editorWindow.showFromWindowMenu() })
+        settingsWindow.model.onOpenStyleAndPreview = { [unowned self] in editorWindow.show(forScreen: settingsWindow.screen) }
         hotkey.registerStored()
         hotkey.keepAWayToSettings()   // a hidden item needs a working main hotkey (FR-014a)
         statusItem.apply(settings.menuBarMode)
@@ -75,7 +88,8 @@ enum LoginStart {
     }
 }
 
-/// The Dock icon shows while the welcome or Settings window is open (contracts/app-ui.md), and only then.
+/// The Dock icon, and with it the menu bar, shows while the welcome, Settings or Style and Preview window is open
+/// (contracts/app-ui.md; spec 018 FR-012), and only then.
 @MainActor
 final class DockPresence {
     private var openWindows = 0

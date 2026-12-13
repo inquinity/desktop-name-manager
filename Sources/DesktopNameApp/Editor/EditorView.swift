@@ -3,26 +3,35 @@ import SwiftUI
 
 /// The label editor (spec 014 FR-004 to FR-009, contracts/app-ui.md §Editor, the approved mockups): the field, the
 /// live preview, the style chips, color, position and size (always shown, prototype review round 9), and Remove
-/// Label, Cancel and Apply.
+/// Label, Cancel and Apply. In its own window (spec 018) it also gets a session: the display menu, the "Replaces"
+/// line and "Use as Defaults".
 public struct EditorView: View {
     @Bindable var draft: EditorDraft
+    let session: EditorSession?
     let onClose: () -> Void
     @FocusState private var fieldFocused: Bool
     @State private var customColor = Color(red: 1, green: 0.82, blue: 0.4)
 
-    public init(draft: EditorDraft, onClose: @escaping () -> Void) {
+    public init(draft: EditorDraft, session: EditorSession? = nil, onClose: @escaping () -> Void) {
         self.draft = draft
+        self.session = session
         self.onClose = onClose
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
+            if let notice = draft.notice { Text(notice).font(.callout).foregroundStyle(.secondary) }
             field
             if let message = draft.message { messageLine(message) }
             PreviewView(image: draft.preview, description: previewDescription)
             if draft.state != .unsupported { options }
             buttons
+            if let saved = session?.savedNotice {
+                Text(saved).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .trailing)
+            } else if session != nil, let failure = session?.labelDefaults.message {
+                Text(failure).font(.caption).foregroundStyle(.red)
+            }
         }
         .padding(16)
         .frame(width: 420)
@@ -34,7 +43,24 @@ public struct EditorView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Label this Desktop").font(.headline)
-            Text(draft.display.name).font(.subheadline).foregroundStyle(.secondary)
+            if let session, session.displays.isMenu {
+                Picker("Display", selection: Binding(get: { draft.display.uuid }, set: { uuid in
+                    guard let entry = session.displays.entries.first(where: { $0.id == uuid }) else { return }
+                    Task { await session.choose(entry.display) }
+                })) {
+                    ForEach(session.displays.entries) { entry in Text(entry.title).tag(entry.id) }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .fixedSize()
+                .accessibilityLabel("Display")
+            } else {
+                Text(session?.displays.title(of: draft.display) ?? draft.display.name)
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+            if let replaces = draft.replaces {
+                Text(replaces).font(.caption).foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -125,6 +151,11 @@ public struct EditorView: View {
                 Button("Remove Label") { Task { await draft.remove() } }.disabled(!draft.canRemove)
             }
             Spacer()
+            if let session {
+                Button("Use as Defaults") { session.useAsDefaults() }
+                    .disabled(!session.canUseAsDefaults)
+                    .help("Use this style, color, position and size for new labels, here and in dnm")
+            }
             Button("Cancel") { close { draft.cancel() } }
                 .keyboardShortcut(.cancelAction)
             Button("Apply") { Task { await draft.apply() } }
