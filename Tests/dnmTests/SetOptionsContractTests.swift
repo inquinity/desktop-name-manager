@@ -107,16 +107,13 @@ import Testing
         let json = try CLI.run(["check", "--json"], store: store)
         let root = try #require(try JSONSerialization.jsonObject(with: Data(json.output.utf8)) as? [String: Any])
         #expect((root["items"] as? [[String: Any]])?.count == 8)
-        // Spec 017 FR-014: the defaults in effect, each with its source.
-        let defaults = try #require(root["defaults"] as? [String: [String: String]])
-        #expect(defaults["style"] == ["value": "automatic", "source": "built-in"])
-        #expect(defaults["textColor"] == ["value": "automatic", "source": "built-in"])
-        #expect(defaults["position"] == ["value": "bottom-left", "source": "built-in"])
-        #expect(defaults["size"] == ["value": "medium", "source": "built-in"])
+        // Spec 017 FR-014: the defaults in effect.
+        let defaults = try #require(root["defaults"] as? [String: String])
+        #expect(defaults == ["style": "automatic", "textColor": "automatic", "position": "bottom-left", "size": "medium"])
         #expect(!FileManager.default.fileExists(atPath: store))
     }
 
-    /// Spec 017 FR-014: a default chosen in the app is reported with `source` `app`, in text and JSON.
+    /// Spec 017 FR-014: a default chosen in the app is reported, in text and JSON.
     @Test(.enabled(if: CLI.binary != nil))
     func checkShowsADefaultChosenInTheApp() throws {
         let store = CLI.scratchStore()
@@ -125,12 +122,11 @@ import Testing
         try Data(#"{"schemaVersion": 4, "stamps": [], "changes": [], "defaults": {"style": "halo", "position": "center"}}"#.utf8)
             .write(to: URL(fileURLWithPath: store).appendingPathComponent("manifest.json"))
         let text = try CLI.run(["check"], store: store).output
-        #expect(text.contains("halo (chosen in the app), automatic text color (built in), center (chosen in the app), medium (built in)"))
+        #expect(text.contains("halo style, automatic text color, center, medium"))
         let json = try CLI.run(["check", "--json"], store: store)
         let root = try #require(try JSONSerialization.jsonObject(with: Data(json.output.utf8)) as? [String: Any])
-        let defaults = try #require(root["defaults"] as? [String: [String: String]])
-        #expect(defaults["style"] == ["value": "halo", "source": "app"])
-        #expect(defaults["size"] == ["value": "medium", "source": "built-in"])
+        let defaults = try #require(root["defaults"] as? [String: String])
+        #expect(defaults == ["style": "halo", "textColor": "automatic", "position": "center", "size": "medium"])
     }
 
     @Test(.enabled(if: CLI.binary != nil))

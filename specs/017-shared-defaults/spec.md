@@ -47,7 +47,8 @@ label the same way everywhere names its options.
   behavior in General; mirroring Style and Preview (the position grid, the style choices, a color well) also needs
   more room than General has, and leaves room for options added later (FR-001, FR-002).
 - Q: Are the defaults in effect shown? → A: Yes. `dnm check`, `dnm check --json` and the app's Configuration pane list
-  the four defaults and where each comes from (chosen in the app, or built in), read-only (FR-014; story 4).
+  the four defaults in effect, read-only (FR-014; story 4). *(Amended 2026-12-12 after the live checks: the maintainer
+  decided not to say whether each was chosen or is built in.)*
 - Q: Does the Defaults pane offer a way back to the built-in defaults? → A: Yes, a "Reset to built-in defaults"
   control that sets all four choices back at once (FR-015).
 - Q: How should an older release (0.5.x) meet a store that holds defaults? → A: Downgrading does not matter to the
@@ -151,18 +152,17 @@ A person troubleshooting why a script's label looks unexpected sees the defaults
 
 **Why this priority**: helpful but not needed for the rule to work (FR-014, confirmed 2026-12-12).
 
-**Independent Test**: choose defaults in the app; run `dnm check`; it lists the defaults in effect and where they come
-from (chosen in the app, or built in).
+**Independent Test**: choose defaults in the app; run `dnm check`; it lists the defaults in effect.
 
 **Acceptance Scenarios**:
 
 1. **Given** defaults chosen, **When** the person runs `dnm check` (or `dnm check --json`), **Then** the output lists
-   style, text color, position and size, and says they were chosen in the app.
-2. **Given** none chosen, **When** the person runs `dnm check`, **Then** it lists the built-in defaults as such.
-3. **Given** the app, **When** the person opens Settings › Configuration, **Then** it shows the same defaults and
-   sources as `dnm check`, read-only.
+   the chosen style, text color, position and size.
+2. **Given** none chosen, **When** the person runs `dnm check`, **Then** it lists the built-in defaults.
+3. **Given** the app, **When** the person opens Settings › Configuration, **Then** it shows the same defaults as
+   `dnm check`, read-only.
 4. **Given** chosen defaults, **When** the person uses "Reset to built-in defaults" in the Defaults pane, **Then** all
-   four choices show the built-in ones, `dnm check` reports them as built in, and no label changes.
+   four choices show the built-in ones, `dnm check` lists the built-in values, and no label changes.
 
 ---
 
@@ -216,11 +216,11 @@ from (chosen in the app, or built in).
   keeping the fresh-start way back (spec 016 FR-012, whose "version not raised" is superseded here). Under FR-012, a
   defaults entry that cannot be read MUST NOT make the rest of the record unreadable.
 - **FR-014**: `dnm check`, `dnm check --json` and the app's Configuration pane MUST list the defaults in effect (style,
-  text color, position, size) and, for each, whether it was chosen in the app or is the built-in one. They MUST NOT
-  offer a way to change them (FR-005).
+  text color, position, size). They do not say whether a value was chosen or is built in (maintainer, 2026-12-12).
+  They MUST NOT offer a way to change them (FR-005).
 - **FR-015**: The Defaults pane MUST offer a "Reset to built-in defaults" control that sets all four choices back to
   the built-in ones (automatic style and text color, `bottom-left`, `medium`) at once; afterwards `dnm check` reports
-  them as built in. It MUST NOT change any existing label (FR-010).
+  the built-in values. It MUST NOT change any existing label (FR-010).
 - **FR-016**: The release notes MUST state the change for scripts: an option left out now follows the person's
   defaults, and relabeling keeps the label's options; a script that must place a label the same way everywhere names
   every option.

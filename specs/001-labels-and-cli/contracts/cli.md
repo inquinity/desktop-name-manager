@@ -215,14 +215,13 @@ Full license texts are in Licenses/.
 ## `dnm check`
 
 Prints one line per item, in this order: macOS (version and chip), Separate Spaces, Displays (main
-marked), Aliases (spec 006), Label defaults (since 0.6.0, spec 017: each default in effect and whether it was chosen
-in the app or is built in; `fix` when a stored entry cannot be read), Accessibility (for the app running `dnm`), Space shortcuts (always "cannot be read", with where to
+marked), Aliases (spec 006), Label defaults (since 0.6.0, spec 017: each default in effect; `fix` when a stored entry
+cannot be read), Accessibility (for the app running `dnm`), Space shortcuts (always "cannot be read", with where to
 look), Stored labels (active labels, images, space, what `cleanup` could
 free). Each line starts with `ok`, `fix`, `?` or nothing (information); a `fix` or `?` line is followed by
 how to fix or where to look. Changes nothing, takes no lock and never prompts for a permission (FR-031).
 Exit `0`. `--json`: `{ "items": [ { "name", "state": "ok" | "attention" | "unknown" | "info", "detail",
-"fix": string or null } ], "defaults": { "style" | "textColor" | "position" | "size": { "value", "source": "app" |
-"built-in" } } }` (`defaults` since 0.6.0; left out when the store cannot be read).
+"fix": string or null } ], "defaults": { "style", "textColor", "position", "size": string } }` (`defaults` since 0.6.0; left out when the store cannot be read).
 
 ## Exit codes (FR-013)
 

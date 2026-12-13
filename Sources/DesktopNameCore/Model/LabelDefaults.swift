@@ -105,11 +105,6 @@ public struct OptionRequest: Equatable, Sendable {
 /// The person's defaults for new labels, one per label store, shared by the app and `dnm` (spec 017). A field that is
 /// `nil` was not chosen: the built-in default applies.
 public struct LabelDefaults: Equatable, Sendable, Codable {
-    public enum Source: String, Sendable, Encodable {
-        case app
-        case builtIn = "built-in"
-    }
-
     public var style: Choice<Look>?
     public var textColor: Choice<TextColor>?
     public var position: Position?
@@ -126,17 +121,6 @@ public struct LabelDefaults: Equatable, Sendable, Codable {
 
     /// Nothing chosen.
     public var isEmpty: Bool { style == nil && textColor == nil && position == nil && size == nil }
-
-    /// Where an option's value comes from: chosen in the app, or built in.
-    public func source(of option: LabelOption) -> Source {
-        let chosen = switch option {
-        case .look: style != nil
-        case .textColor: textColor != nil
-        case .position: position != nil
-        case .size: size != nil
-        }
-        return chosen ? .app : .builtIn
-    }
 
     /// The options a new label gets when nothing is typed: the chosen ones, built in (`nil`) for the rest.
     public var options: LabelOptions {
@@ -200,44 +184,30 @@ extension OptionRequest {
     }
 }
 
-/// The defaults a label left out would get, each with where it comes from (spec 017 FR-014): `dnm check`, its JSON and
-/// the app's Configuration pane read this one value, so they cannot disagree.
+/// The defaults a label left out would get (spec 017 FR-014): `dnm check`, its JSON and the app's Configuration pane read
+/// this one value, so they cannot disagree. Each is spelled as `dnm set` spells it: `automatic`, `frosted`, `#FF8000`,
+/// `center`, `large`. Whether a value was chosen or is built in is not shown (maintainer, 2026-12-12).
 public struct DefaultsInEffect: Equatable, Sendable, Encodable {
-    public struct Entry: Equatable, Sendable, Encodable {
-        /// As `dnm set` spells it: `automatic`, `frosted`, `#FF8000`, `center`, `large`.
-        public var value: String
-        public var source: LabelDefaults.Source
-
-        public init(value: String, source: LabelDefaults.Source) {
-            self.value = value
-            self.source = source
-        }
-    }
-
-    public var style: Entry
-    public var textColor: Entry
-    public var position: Entry
-    public var size: Entry
+    public var style: String
+    public var textColor: String
+    public var position: String
+    public var size: String
     /// Options whose stored entry could not be read (the built-in value is shown), in the order above.
     public var unreadable: [LabelOption]
 
     public init(_ defaults: LabelDefaults) {
-        func entry(_ value: String, _ option: LabelOption) -> Entry { Entry(value: value, source: defaults.source(of: option)) }
-        style = entry((defaults.style ?? .automatic).spelling, .look)
-        textColor = entry((defaults.textColor ?? .automatic).spelling, .textColor)
-        position = entry((defaults.position ?? .default).spelling, .position)
-        size = entry((defaults.size ?? .default).spelling, .size)
+        style = (defaults.style ?? .automatic).spelling
+        textColor = (defaults.textColor ?? .automatic).spelling
+        position = (defaults.position ?? .default).spelling
+        size = (defaults.size ?? .default).spelling
         unreadable = [LabelOption.look, .textColor, .position, .size].filter(defaults.unreadable.contains)
     }
 
     private enum CodingKeys: String, CodingKey { case style, textColor, position, size }
 
-    /// The line `dnm check` prints: "frosted (chosen in the app), automatic text color (built in), …".
+    /// The line `dnm check` prints: "frosted style, automatic text color, center, large".
     public var line: String {
-        func source(_ entry: Entry) -> String { entry.source == .app ? "chosen in the app" : "built in" }
-        let style = self.style.value == "automatic" ? "automatic style" : self.style.value
-        return ["\(style) (\(source(self.style)))", "\(textColor.value) text color (\(source(textColor)))",
-                "\(position.value) (\(source(position)))", "\(size.value) (\(source(size)))"].joined(separator: ", ")
+        "\(style) style, \(textColor) text color, \(position), \(size)"
     }
 
     /// How an option is named in a sentence.

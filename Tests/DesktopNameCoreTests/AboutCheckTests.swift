@@ -83,15 +83,14 @@ import DNMTestSupport
         let h = try LabelerHarness(); defer { h.cleanUp() }
         let none = try item("Label defaults", in: h.labeler.check(Self.ready))
         #expect(none.state == .info)
-        #expect(none.detail == "automatic style (built in), automatic text color (built in), bottom-left (built in), medium (built in)")
+        #expect(none.detail == "automatic style, automatic text color, bottom-left, medium")
 
         try h.store.setLabelDefaults(LabelDefaults(style: .fixed(.frosted), position: .center, size: .large))
         let report = h.labeler.check(Self.ready)
         let row = try item("Label defaults", in: report)
         #expect(row.state == .info && row.fix == nil)
-        #expect(row.detail == "frosted (chosen in the app), automatic text color (built in), center (chosen in the app), large (chosen in the app)")
-        #expect(report.defaults?.style == DefaultsInEffect.Entry(value: "frosted", source: .app))
-        #expect(report.defaults?.textColor == DefaultsInEffect.Entry(value: "automatic", source: .builtIn))
+        #expect(row.detail == "frosted style, automatic text color, center, large")
+        #expect(report.defaults?.style == "frosted" && report.defaults?.textColor == "automatic")
     }
 
     @Test func anUnreadableEntryNeedsAttentionAndSaysHowToFixIt() throws {
@@ -101,7 +100,7 @@ import DNMTestSupport
             .write(to: h.store.manifestURL)
         let row = try item("Label defaults", in: h.labeler.check(Self.ready))
         #expect(row.state == .attention)
-        #expect(row.detail.hasPrefix("automatic style (built in), automatic text color (built in), top (chosen in the app), medium (built in)"))
+        #expect(row.detail.hasPrefix("automatic style, automatic text color, top, medium"))
         #expect(row.detail.hasSuffix("The size could not be read; the built-in one is used."))
         #expect(row.fix == "Choose it again in the app's Settings › Defaults.")
     }

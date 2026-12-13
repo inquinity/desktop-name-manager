@@ -42,15 +42,6 @@ import DNMTestSupport
         #expect(try encoded(defaults) == #"{"position":"center"}"#)   // unreadable entries are never written back
     }
 
-    @Test func theSourceIsTheAppOnlyForChosenEntries() {
-        let defaults = LabelDefaults(style: .automatic, position: .top)
-        #expect(defaults.source(of: .look) == .app)
-        #expect(defaults.source(of: .position) == .app)
-        #expect(defaults.source(of: .textColor) == .builtIn)
-        #expect(defaults.source(of: .size) == .builtIn)
-        #expect(LabelDefaults.Source.builtIn.rawValue == "built-in")
-    }
-
     // MARK: Resolution (data-model.md)
 
     @Test func nothingGivenAndNoDefaultsIsAllBuiltIn() {

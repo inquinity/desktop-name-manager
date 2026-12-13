@@ -111,9 +111,9 @@ live tests.
 ## R8. Showing the defaults (FR-014)
 
 **Decision**: `dnm check` gains an item "Label defaults" (state `info`) after "Aliases", whose detail names the four
-values with their source, for example `halo (chosen in the app), automatic text color (built in), center (chosen in
-the app), medium (built in)`; unreadable entries are named in it. `dnm check --json` gains a top-level `defaults`
-object with one entry per option, `{"value": "...", "source": "app" | "built-in"}`, besides the item. The app's
+values, for example `halo style, automatic text color, center, medium`; unreadable entries are named in it.
+`dnm check --json` gains a top-level `defaults` object with one string per option, besides the item. *(Amended
+2026-12-12: the source of each value, "chosen in the app" or "built in", was dropped at the maintainer's request.)* The app's
 Configuration pane shows the same four lines, read-only.
 
 **Rationale**: the text item fits the existing report; the JSON object lets a script read the values without parsing

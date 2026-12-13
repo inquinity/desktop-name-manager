@@ -22,8 +22,8 @@ dropped (the same process as the sibling project).
   defaults, so the same command can place a label differently on another Mac or Desktop. A script that must place a
   label the same way everywhere should name every option. `--style automatic` and `--color automatic` ask for the
   automatic choice whatever your defaults say.
-- **See which defaults are in effect.** `dnm check` lists them and says whether each was chosen in the app or is built
-  in; `dnm check --json` has them as a `defaults` object, and Settings › Configuration shows them too.
+- **See which defaults are in effect.** `dnm check` lists them, `dnm check --json` has them as a `defaults` object,
+  and Settings › Configuration shows them too.
 
 ## Known gaps
 

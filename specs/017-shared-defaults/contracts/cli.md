@@ -52,7 +52,7 @@ The exact wrapping follows swift-argument-parser; the words are the contract. Th
 A new item, after Aliases:
 
 ```
-   Label defaults     frosted (chosen in the app), automatic text color (built in), center (chosen in the app), large (chosen in the app)
+   Label defaults     frosted style, automatic text color, center, large
 ```
 
 - State `info` (no leading mark). With an unreadable entry the state is `attention` and the item ends with
@@ -63,16 +63,16 @@ A new item, after Aliases:
 {
   "items": [ ... ],
   "defaults": {
-    "style":     { "value": "frosted",   "source": "app" },
-    "textColor": { "value": "automatic", "source": "built-in" },
-    "position":  { "value": "center",    "source": "app" },
-    "size":      { "value": "large",     "source": "app" }
+    "style": "frosted",
+    "textColor": "automatic",
+    "position": "center",
+    "size": "large"
   }
 }
 ```
 
-`source` is `app` or `built-in`; an unreadable entry reports its built-in value with `source` `built-in` and the item
-says why. Still read-only: no lock, no change.
+Values are spelled as `dnm set` takes them. Whether a value was chosen in the app or is built in is not shown
+(maintainer, 2026-12-12). An unreadable entry reports its built-in value and the item says why. Still read-only: no lock, no change.
 
 ## Store format and exit codes
 

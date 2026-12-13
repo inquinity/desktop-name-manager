@@ -31,8 +31,8 @@ The New Labels section (Style, Color, Position, Size) is removed. System and Hot
 
 ## Settings › Configuration
 
-Under This Mac, a "Label defaults" group lists Style, Color, Position and Size, each with its value and "chosen" or
-"built in", read-only, matching `dnm check` (contracts/cli.md). It has a "Change…" link that opens the Defaults pane.
+Under This Mac, a "Label defaults" group lists Style, Color, Position and Size, each with its value, read-only,
+matching `dnm check` (contracts/cli.md). It has a "Change…" link that opens the Defaults pane.
 
 ## Style and Preview
 

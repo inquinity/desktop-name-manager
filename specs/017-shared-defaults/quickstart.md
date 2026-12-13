@@ -89,4 +89,26 @@ Date, macOS version, `dnm --version`, and the outcome of each scenario, in this 
 
 ## Results
 
-_(not run yet)_
+2026-12-12, macOS 27.2.1, `dnm --version` `0.6.0 build 83 · 8fc46e9` (the dev app from the same commit). Throwaway
+stores in the session scratchpad; `Index.plist` backed up first and not needed: `dnm remove` restored the wallpaper.
+The computer-use tools cannot reach a development build outside /Applications, so the maintainer drove the app's
+Settings and main window; the store was read after each step.
+
+1. **Pass.** `dnm set Mail`: plain (automatic), light (automatic), bottom-left, medium; `dnm check` listed all four as
+   built in.
+2. **Pass.** Defaults sits after General; General has no New Labels. Frosted, Light, Center, Large written to the
+   store; `dnm check` and `--json` showed them (then with their source, since removed, below); Configuration agreed.
+3. **Pass.** `dnm set Mail` on the defaults: frosted, light, center, large; the same request again reused that image
+   (same creation time). `--size small` changed only the size; `--style automatic` then chose plain and kept the rest
+   (a relabel). From the main window the label matched.
+4. **Pass.** `dnm set Mail --style halo --position top`, then `dnm set Email`: halo at `top`, large. From the main
+   window "Inbox" kept halo at `top`; Style and Preview opened on halo at `top`.
+5. **Pass** (maintainer): Reset showed the built-in choices and turned itself off; no label changed.
+6. **Pass.** The installed 0.5.0 (`0.5.0 build 68`) `dnm list` exited 1 with "The stored data is format 4, newer than
+   this tool understands (3). Update the tool. Nothing was changed."; the manifest's SHA-1 was unchanged.
+7. **Pass.** With `defaultSize` set in the dev app's preferences and a new empty store, the app wrote nothing to the
+   store, `dnm check` listed every default as built in, and the preference was still there; it was then removed.
+8. Waits for the 0.6.0 install.
+
+**Decision from the checks (maintainer):** `dnm check`, its JSON and Configuration no longer say whether a default
+was chosen or is built in; they list the values only (spec FR-014 amended).

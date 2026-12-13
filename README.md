@@ -142,7 +142,7 @@ An option you leave out of `dnm set` is chosen in this order:
 A new Desktop starts with a copy of the left-most Desktop's wallpaper, label included, so labeling it changes that
 copy's text and keeps its look; on an unlabeled copy the defaults apply.
 
-There is no command to set the defaults; `dnm check` shows the ones in effect and where each comes from. Because a
+There is no command to set the defaults; `dnm check` shows the ones in effect. Because a
 script that leaves options out follows your defaults, a script that must place a label the same way on every Mac
 names every option. `--style automatic` and `--color automatic` ask for the automatic choice whatever the defaults
 say.

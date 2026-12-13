@@ -94,9 +94,8 @@ import Testing
         let summary = ConfigurationSummary.read(rig.labeler, configuration: AboutConfigurationTests.machine)
         let defaults = try #require(summary.defaults)
         #expect(defaults == rig.labeler.check(AboutConfigurationTests.machine).defaults)
-        #expect(defaults.textColor == DefaultsInEffect.Entry(value: "#FF8000", source: .app))
-        #expect(defaults.position == DefaultsInEffect.Entry(value: "bottom-left", source: .builtIn))
-        #expect(DefaultRow.shown(defaults.position.value) == "Bottom left")
-        #expect(DefaultRow.shown(defaults.textColor.value) == "#FF8000")
+        #expect(defaults.textColor == "#FF8000" && defaults.position == "bottom-left" && defaults.size == "small")
+        #expect(DefaultRow.shown(defaults.position) == "Bottom left")
+        #expect(DefaultRow.shown(defaults.textColor) == "#FF8000")
     }
 }

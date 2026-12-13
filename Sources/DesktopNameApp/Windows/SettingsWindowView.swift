@@ -208,10 +208,10 @@ struct ConfigurationPane: View {
                 }
                 if let defaults = configuration.defaults {
                     Section {
-                        DefaultRow(title: "Style", entry: defaults.style)
-                        DefaultRow(title: "Color", entry: defaults.textColor)
-                        DefaultRow(title: "Position", entry: defaults.position)
-                        DefaultRow(title: "Size", entry: defaults.size)
+                        DefaultRow(title: "Style", value: defaults.style)
+                        DefaultRow(title: "Color", value: defaults.textColor)
+                        DefaultRow(title: "Position", value: defaults.position)
+                        DefaultRow(title: "Size", value: defaults.size)
                     } header: {
                         HStack {
                             Text("Label defaults")
@@ -245,13 +245,13 @@ struct ConfigurationPane: View {
 }
 
 /// A row that opens another pane: its title, its value and an arrow.
-/// One label default, read-only, as `dnm check` shows it: the value and whether it was chosen (spec 017).
+/// One label default, read-only, as `dnm check` shows it (spec 017).
 struct DefaultRow: View {
     let title: String
-    let entry: DefaultsInEffect.Entry
+    let value: String
 
     var body: some View {
-        LabeledContent(title, value: "\(DefaultRow.shown(entry.value)) (\(entry.source == .app ? "chosen" : "built in"))")
+        LabeledContent(title, value: DefaultRow.shown(value))
     }
 
     /// "bottom-left" as "Bottom left", "#FF8000" as it is.
