@@ -154,8 +154,10 @@ display Settings is on.
 - **The chosen display's Desktop changes** (the person switches Spaces on it while the window is open): the window
   follows onto the new Space, keeps the edits, previews the new Desktop's wallpaper and names the label it would
   replace there (FR-016).
-- **"Displays have separate Spaces" is off**: there is one Desktop across all displays; the menu still lists the
-  displays, because each has its own wallpaper and label (spec 010).
+- **"Displays have separate Spaces" is off**: one Desktop spans every display, and the app labels the main display's
+  wallpaper, as `dnm` does (spec 010); the window names the main display as text, not as a menu, and the editor
+  hotkey only brings it to the front. *(Corrected in planning, 2026-12-12: the first draft said the menu still listed
+  every display.)*
 - **Two identical displays**: macOS gives them names that tell them apart; the menu shows those names. A live check
   records how macOS names them (FR-006).
 - **The chosen display has an unsupported or unreadable wallpaper**: the window shows the existing message for it
@@ -189,8 +191,9 @@ display Settings is on.
 **Choosing the display**
 
 - **FR-006**: The window MUST name the display whose Desktop it labels: a menu listing every connected display when
-  there are two or more, plain text when there is one. Each display is shown by its alias when it has one, else by
-  its name as macOS shows it.
+  there are two or more and "Displays have separate Spaces" is on, plain text otherwise (one display, or the main
+  display when Spaces span the displays). Each display is shown by its alias when it has one (the first, when it has
+  several), else by its name as macOS shows it.
 - **FR-007**: The menu MUST start on the display the window was opened for (FR-010) and MUST NOT change when the
   window is moved.
 - **FR-008**: Choosing another display MUST keep the text and every option as edited, show that display's current
