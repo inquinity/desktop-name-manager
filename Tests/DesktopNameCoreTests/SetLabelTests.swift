@@ -69,15 +69,16 @@ import DNMTestSupport
         #expect(h.storeFiles.count == 2)   // the old stamp stays until `cleanup`
     }
 
-    @Test func replacementDoesNotInheritOptionsFromTheOldLabel() throws {
+    /// Spec 017 FR-009 (superseding spec 001's answer): a relabel keeps the old label's options for what is left out.
+    @Test func replacementKeepsTheOldLabelsOptions() throws {
         let h = try LabelerHarness(); defer { h.cleanUp() }
         try h.showOriginal()
         try h.labeler.setLabel(LabelText("Email"), options: LabelOptions(look: .halo, textColor: .dark, position: .topRight, size: .large), on: h.display)
         let result = try h.labeler.setLabel(LabelText("Mail"), on: h.display)
 
-        #expect(result.label.position == .bottomLeft)
-        #expect(result.label.size == .medium)
-        #expect(result.label.automatic.isSuperset(of: [.look, .textColor]))
+        #expect(result.label.look == .halo && result.label.textColor == .dark)
+        #expect(result.label.position == .topRight && result.label.size == .large)
+        #expect(result.label.automatic.isEmpty)
     }
 
     /// Spec 016 FR-008, FR-011, SC-005: a label at a new position is stored, confirmed and removed like any other.
@@ -142,7 +143,79 @@ import DNMTestSupport
         try h.showOriginal()
         let large = try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(look: .halo, textColor: .light, size: .large), on: h.display)
         #expect(large.confirmation == "Labeled \"Mail\" on Built-in Display (halo, light text, bottom-left, large).")
-        let medium = try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(look: .halo, textColor: .light), on: h.display)
+        let medium = try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(look: .halo, textColor: .light, size: .medium), on: h.display)
         #expect(medium.confirmation.hasSuffix("bottom-left, medium)."))
+    }
+}
+
+/// Spec 017: `setLabel` takes what is left out from the store's defaults (data-model.md Resolution).
+@Suite("Options from the defaults") struct SetLabelDefaultsTests {
+    @Test func withoutDefaultsANewLabelIsBuiltInAsBefore() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        try h.showOriginal()
+        let label = try h.labeler.setLabel(LabelText("Mail"), request: OptionRequest(), on: h.display).label
+        #expect(label.position == .bottomLeft && label.size == .medium)
+        #expect(label.automatic == [.look, .textColor])
+    }
+
+    @Test func storedDefaultsFillWhatIsLeftOut() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        try h.showOriginal()
+        try h.store.setLabelDefaults(LabelDefaults(style: .fixed(.frosted), textColor: .fixed(.light), position: .center, size: .large))
+        let label = try h.labeler.setLabel(LabelText("Mail"), on: h.display).label
+        #expect(label.look == .frosted && label.textColor == .light && label.position == .center && label.size == .large)
+        #expect(label.automatic.isEmpty)
+    }
+
+    @Test func aGivenOptionWinsOverTheDefault() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        try h.showOriginal()
+        try h.store.setLabelDefaults(LabelDefaults(style: .fixed(.frosted), position: .center, size: .large))
+        let small = try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(size: .small), on: h.display).label
+        #expect(small.size == .small && small.look == .frosted && small.position == .center)
+        let automatic = try h.labeler.setLabel(LabelText("Inbox"), request: OptionRequest(style: .automatic), on: h.display).label
+        #expect(automatic.automatic.contains(.look))
+    }
+
+    @Test func aDefaultReachesTheSameImageAsTheSameOptionsGiven() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        try h.showOriginal()
+        try h.store.setLabelDefaults(LabelDefaults(style: .fixed(.halo), textColor: .fixed(.dark), position: .top, size: .large))
+        try h.labeler.setLabel(LabelText("Mail"), on: h.display)
+        let fromDefaults = try #require(try h.manifest().stamps.last)
+        try h.labeler.removeLabel(on: h.display)
+        try h.store.resetLabelDefaults()
+        try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(look: .halo, textColor: .dark, position: .top, size: .large), on: h.display)
+        let given = try #require(try h.manifest().stamps.last)
+        #expect(given.id == fromDefaults.id)   // reused: the same reuse key
+    }
+
+    @Test func resetStoresAnEmptyRecordAndChangesNoLabel() throws {
+        let h = try LabelerHarness(); defer { h.cleanUp() }
+        try h.showOriginal()
+        #expect(try !h.store.hasEverSetLabelDefaults())
+        try h.store.setLabelDefaults(LabelDefaults(size: .large))
+        try h.labeler.setLabel(LabelText("Mail"), on: h.display)
+        try h.store.resetLabelDefaults()
+        #expect(try h.store.hasEverSetLabelDefaults())
+        #expect(try h.store.labelDefaults().isEmpty)
+        #expect(try h.manifest().stamps.last?.label.size == .large)
+    }
+}
+
+/// Spec 017 US2 scenario 7: every display labeled in one command takes the same defaults.
+@Suite struct SetLabelDefaultsOnSeveralDisplaysTests {
+    @Test func eachDisplayTakesTheSameDefaults() throws {
+        let other = FakeWallpaperSystem.makeDisplay(name: "LG HDR 4K", uuid: "DISPLAY-B", isMain: false, width: 800, height: 500, scale: 1)
+        let h = try LabelerHarness(extraDisplays: [other]); defer { h.cleanUp() }
+        try h.showOriginal()
+        let second = try SyntheticImages.write(SyntheticImages.dark(), to: h.root.appendingPathComponent("b.png"))
+        h.system.show(second, on: other)
+        try h.store.setLabelDefaults(LabelDefaults(style: .fixed(.halo), position: .top, size: .large))
+
+        // `dnm set` calls `setLabel` once per display (DisplayBatch); each call reads the same stored defaults.
+        let labels = try [h.display, other].map { try h.labeler.setLabel(LabelText("Mail"), request: OptionRequest(), on: $0).label }
+        #expect(labels.count == 2)
+        #expect(labels.allSatisfy { $0.look == .halo && $0.position == .top && $0.size == .large })
     }
 }

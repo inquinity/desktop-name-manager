@@ -67,7 +67,7 @@ import DNMTestSupport
         }
         let manifest = try store.readManifest()
         #expect(manifest.stamps.map(\.label.position) == positions)
-        #expect(manifest.schemaVersion == 3)
+        #expect(manifest.schemaVersion == 4)
     }
 
     @Test func newerSchemaVersionIsReadOnly() throws {
@@ -76,8 +76,8 @@ import DNMTestSupport
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let original = Data(#"{"schemaVersion": 99, "stamps": [], "changes": [], "future": true}"#.utf8)
         try original.write(to: store.manifestURL)
-        #expect(throws: DnmError.newerManifest(found: 99, supported: 3)) { try store.readManifest() }
-        #expect(throws: DnmError.newerManifest(found: 99, supported: 3)) { try store.transaction { $0.stamps = [] } }
+        #expect(throws: DnmError.newerManifest(found: 99, supported: 4)) { try store.readManifest() }
+        #expect(throws: DnmError.newerManifest(found: 99, supported: 4)) { try store.transaction { $0.stamps = [] } }
         #expect(try Data(contentsOf: store.manifestURL) == original)   // untouched
     }
 

@@ -30,7 +30,8 @@ import Testing
         h.system.readsBeforeSetShows = 8
         try h.showOriginal()
         try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(size: .large), on: h.display)
-        try h.labeler.setLabel(LabelText("Mail"), on: h.display)
+        // A different image: since spec 017 a size left out would keep `large` and reuse the first.
+        try h.labeler.setLabel(LabelText("Mail"), options: LabelOptions(size: .small), on: h.display)
         let stamps = try h.manifest().stamps
         #expect(stamps.count == 2)
         #expect(stamps.filter(\.isActive).count == 1)

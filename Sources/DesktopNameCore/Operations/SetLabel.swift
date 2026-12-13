@@ -19,18 +19,46 @@ extension DesktopLabeler {
     ///
     /// Order matters for crash safety: the stamp file is written, then the manifest saved, then the
     /// wallpaper set. A failure at the last step is rolled back, so nothing half-applied is left behind.
+    /// `options` are what was given: a `nil` option is left out and chosen by `resolve`.
     @discardableResult
     public func setLabel(_ text: LabelText, options: LabelOptions = LabelOptions(), on display: Display) throws -> SetLabelResult {
-        // One run at a time: read, decide, write and set the wallpaper without another run interleaving.
-        try store.exclusive { try performSetLabel(text, options: options, on: display) }
+        try setLabel(text, request: OptionRequest(given: options), on: display)
     }
 
-    private func performSetLabel(_ text: LabelText, options: LabelOptions, on display: Display) throws -> SetLabelResult {
+    /// Puts a label on the current Desktop of `display`, choosing every option left out in `request` (spec 017).
+    @discardableResult
+    public func setLabel(_ text: LabelText, request: OptionRequest, on display: Display) throws -> SetLabelResult {
+        // One run at a time: read, decide, write and set the wallpaper without another run interleaving.
+        try store.exclusive { try performSetLabel(text, request: request, on: display) }
+    }
+
+    /// The options a label is made with (spec 017, data-model.md Resolution), option by option: the one given; else,
+    /// on a relabel, the replaced label's own (an automatic style or color stays automatic); else the stored default;
+    /// else the built-in default, which is `nil` here (automatic, `Position.default`, `Size.default`).
+    public static func resolve(_ request: OptionRequest, keeping old: Label?, defaults: LabelDefaults?) -> LabelOptions {
+        let kept = old.map { label in
+            OptionRequest(style: Choice(label.automatic.contains(.look) ? nil : label.look),
+                          textColor: Choice(label.automatic.contains(.textColor) ? nil : label.textColor),
+                          position: label.automatic.contains(.position) ? nil : label.position,
+                          size: label.automatic.contains(.size) ? nil : label.size)
+        }
+        // On a relabel, an option the old label took as built in stays built in, rather than taking a default.
+        let stored = old == nil ? defaults : nil
+        let style = request.style ?? kept?.style ?? stored?.style
+        let textColor = request.textColor ?? kept?.textColor ?? stored?.textColor
+        return LabelOptions(look: style?.value, textColor: textColor?.value,
+                            position: request.position ?? kept?.position ?? stored?.position,
+                            size: request.size ?? kept?.size ?? stored?.size)
+    }
+
+    private func performSetLabel(_ text: LabelText, request: OptionRequest, on display: Display) throws -> SetLabelResult {
         try housekeeping()
         let current = try system.currentWallpaper(on: display)
         let manifest = try store.readManifest()
 
         let (original, replacing) = try labelingSource(current, in: manifest)
+        // A relabel keeps the replaced label's options for what is left out (spec 017 FR-009).
+        let options = Self.resolve(request, keeping: replacing?.label, defaults: manifest.defaults)
 
         // Render from the recorded original, never from a previous stamp, so labels do not stack.
         let baseURL = try Self.resolve(original)

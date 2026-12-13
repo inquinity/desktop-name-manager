@@ -101,7 +101,7 @@ func millis(_ seconds: Double) -> String { String(format: "%.0f ms", seconds * 1
                 _ = try LabelPreview.render(PreviewRequest(text: text, options: chip, maxPixelWidth: 240), source: chipSource)
             }
             allTime = max(allTime, Date().timeIntervalSince(started))
-            let full = try labeler.setLabel(text, options: options, on: display)
+            let full = try labeler.setLabel(text, request: OptionRequest(complete: options), on: display)
             try labeler.removeLabel(on: display)
             comparisons += 1
             if full.label.look != preview.label.look || full.label.textColor != preview.label.textColor {
@@ -148,10 +148,10 @@ final class PrototypeModel {
     func reopen() {
         let current = try? labeler.currentLabel(on: display)
         let started = Date()
-        let draft = EditorDraft(display: display, currentLabel: current, defaults: LabelOptions(), actions: EditorActions(
+        let draft = EditorDraft(display: display, currentLabel: current, defaults: LabelOptions(position: .default, size: .default), actions: EditorActions(
             apply: { text, options in
                 let started = Date()
-                let result = try labeler.setLabel(text, options: options, on: display)
+                let result = try labeler.setLabel(text, request: OptionRequest(complete: options), on: display)
                 self.status = "Applied in \(millis(Date().timeIntervalSince(started))): \(result.label.look.rawValue), "
                     + "\(result.label.position.rawValue), \(result.label.size.rawValue) (fake wallpaper, temporary store)"
             },

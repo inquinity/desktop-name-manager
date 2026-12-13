@@ -11,11 +11,24 @@ dropped (the same process as the sibling project).
   `right`, in Style and Preview's position grid, in Settings for new labels, and with `dnm set --position center`.
   The middle row sits halfway between the menu bar and the Dock. The six positions you already use are unchanged,
   and `bottom-left` is still the default.
+- **Your defaults for new labels, in one place, for the app and `dnm` alike.** Settings has a new Defaults pane with
+  every choice Style and Preview offers: style, color (including a custom color), all nine positions and size, and
+  "Reset to built-in defaults". It replaces the New Labels section of General; choices you made there are carried
+  over. The main window and Style and Preview use them for a Desktop with no label, and so does `dnm set` for any
+  option you leave out.
+- **New text keeps a label's look.** Changing a label's text, in the app or with `dnm set`, keeps its style, color,
+  position and size unless you name a new one. Before, `dnm set` reset what you left out.
+- **For scripts.** `dnm set` now fills an option you leave out from the Desktop's current label, else from your
+  defaults, so the same command can place a label differently on another Mac or Desktop. A script that must place a
+  label the same way everywhere should name every option. `--style automatic` and `--color automatic` ask for the
+  automatic choice whatever your defaults say.
+- **See which defaults are in effect.** `dnm check` lists them, `dnm check --json` has them as a `defaults` object,
+  and Settings › Configuration shows them too.
 
 ## Known gaps
 
-- **Going back to an older version.** Once any label uses `left`, `center` or `right`, version 0.5 and earlier cannot
-  read your labels: every command reports the stored data as damaged and changes nothing. To go back, start fresh:
-  with this version, remove every label (`dnm remove` on each labeled Desktop), which puts your own wallpapers back;
-  then delete the data folder that `dnm about` names (your display aliases go with it); then install the older
-  version.
+- **Going back to an older version.** This version keeps your defaults with your labels, so version 0.5 and earlier
+  cannot read your labels after this version has saved them once: every command says the stored data is "newer than
+  this tool understands" and changes nothing. To go back, start fresh: with this version, remove every label
+  (`dnm remove` on each labeled Desktop), which puts your own wallpapers back; then delete the data folder that
+  `dnm about` names (your display aliases and defaults go with it); then install the older version.

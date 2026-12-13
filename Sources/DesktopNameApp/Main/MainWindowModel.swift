@@ -4,11 +4,12 @@ import Observation
 
 /// The Settings window's panes, in sidebar order (contracts/app-ui.md §Settings window).
 public enum SettingsPane: String, CaseIterable, Hashable, Sendable {
-    case general, cleanUp, configuration, displays, labels, about
+    case general, defaults, cleanUp, configuration, displays, labels, about
 
     public var title: String {
         switch self {
         case .general: "General"
+        case .defaults: "Defaults"
         case .cleanUp: "Clean Up"
         case .configuration: "Configuration"
         case .displays: "Displays"
@@ -20,6 +21,7 @@ public enum SettingsPane: String, CaseIterable, Hashable, Sendable {
     public var symbol: String {
         switch self {
         case .general: "gearshape"
+        case .defaults: "slider.horizontal.3"
         case .cleanUp: "trash"
         case .configuration: "info.circle"
         case .displays: "display"
@@ -73,13 +75,12 @@ public final class MainWindowModel {
         let state = MenuBarState.read(for: display, controller: controller)
         self.state = state
         storage = (try? StorageSummary.read(controller.labeler, days: settings.cleanUpDays)) ?? .empty
-        quick = Self.makeQuick(display: display, label: state.currentLabel, controller: controller, settings: settings)
+        quick = Self.makeQuick(display: display, label: state.currentLabel, controller: controller)
     }
 
-    private static func makeQuick(display: Display, label: Label?, controller: LabelingController,
-                                  settings: AppSettings) -> QuickLabel {
-        QuickLabel(display: display, currentLabel: label, defaults: settings.newLabelOptions) { text, options in
-            try controller.apply(text, options: options, on: display)
+    private static func makeQuick(display: Display, label: Label?, controller: LabelingController) -> QuickLabel {
+        QuickLabel(display: display, currentLabel: label) { text, request in
+            try controller.apply(text, request: request, on: display)
         }
     }
 
@@ -90,7 +91,7 @@ public final class MainWindowModel {
         let untouched = quick.text == (state.currentLabel?.text.value ?? "")
         state = fresh
         if untouched, fresh.currentLabel != quick.currentLabel, quick.state != .applying, quick.state != .closed {
-            quick = Self.makeQuick(display: display, label: fresh.currentLabel, controller: controller, settings: settings)
+            quick = Self.makeQuick(display: display, label: fresh.currentLabel, controller: controller)
         }
     }
 

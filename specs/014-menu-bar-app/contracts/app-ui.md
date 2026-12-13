@@ -24,7 +24,8 @@ brackets appear only when their condition holds.
 2. The label field, placeholder "Label this Desktop", focused; it holds the current label, selected, or is empty. Beside
    it "Apply" (default, Return), off while the text is invalid or unchanged. One sentence under it when the text is
    too long (the editor's sentence); the field follows the editor's input rules. A Desktop with no label gets the
-   defaults for new labels from General; a labeled Desktop keeps its label's style and gets the new text. On success the main window closes.
+   shared defaults for new labels (Settings › Defaults since 0.6.0, spec 017), as `dnm set` with no options would; a
+   labeled Desktop keeps its label's style and gets the new text. On success the main window closes.
 3. "Style and Preview…": opens the editor in the same panel.
 4. [labeled] "Remove Label"
 5. [undo available] "Undo <Label|Remove> on <display>" (`checkUndo` passes; 60-second window)
@@ -62,6 +63,8 @@ Desktop on screen of one display.
 
 - Header: "Label this Desktop" and the display's name.
 - Label field: focused; holds the current label, selected, or is empty.
+- Options start on the label's own for a labeled Desktop, else on the shared defaults (built in where none is chosen;
+  spec 017). Apply sends every option as shown, so Automatic stays automatic whatever the defaults say.
 - Preview: this Desktop's wallpaper with the label as it would be applied (research R6).
 - Style: Automatic (with the choice it makes, for example "Automatic: frosted"), Plain, Halo, Frosted; each shown as a
   small render over this wallpaper.
@@ -111,7 +114,8 @@ One window with a sidebar, as in System Settings: the sidebar lists the panes wi
 right has its title at the top and its controls in grouped, rounded sections, a title on the left of each row and
 its control or value on the right. No explanatory lines under rows, except the two promises in About.
 
-Sidebar, in order (a gap between groups): General, Clean Up; Configuration, Displays, Labels; About.
+Sidebar, in order (a gap between groups): General, Defaults, Clean Up; Configuration, Displays, Labels; About
+(Defaults since 0.6.0, spec 017).
 
 The main window's Settings… opens it at General, Configuration… at Configuration, About Desktop Name Manager at About,
 "Labels in use" at Labels, and Clean Up… at Clean Up. Launching the app again while it runs opens it at General
@@ -127,15 +131,19 @@ The main window's Settings… opens it at General, Configuration… at Configura
     shortcut: "Another app is using this shortcut. Choose another." (macOS does not report other apps' shortcuts, so
     this is rare); or when it is the other hotkey's: "This shortcut opens the main window. Choose another." / "This
     shortcut opens Style and Preview. Choose another."
-  - New Labels: Style, Color, Position and Size, used for new labels from the main window and the editor. No sample:
-    the editor is where a label is seen before it is applied.
+  - (New Labels moved to its own pane, Defaults, in 0.6.0.)
+- **Defaults** (spec 017, its contracts/app-ui.md): a note ("Used for new labels, in the app and by dnm. A label that
+  gets new text keeps its own look."), Style, Color, Position (the editor's grid) and Size, and "Reset to built-in
+  defaults". Each change is saved at once in the label store in use. No sample: the editor is where a label is seen
+  before it is applied.
 - **Clean Up**: the red message when FR-016b holds; Space: "Labeled images use" with the size, and "Older than N days"; "Old labeled images: <count>": the list with a checkbox each, their display,
   reason and size. A bar pinned under the list, which never scrolls away however long the list is: "Select all", the
   selection's count and size ("3 selected, 5.8 MB"; the whole list's, "22 images, 53.7 MB", when nothing is selected)
   and "Delete Selected…", off until something is selected; a confirmation sheet naming the count and size. With
   nothing old: "No old images." and no bar.
 - **Configuration**: This Mac: macOS (version and chip), Separate Spaces (on or off, with a symbol), Displays (the
-  count; opens Displays). Storage: Labels in use (count and size; opens Labels), Old labeled images (size, with Clean
+  count; opens Displays). Label defaults (since 0.6.0, spec 017): Style, Color, Position and Size, each with its value
+  read-only, as `dnm check` reports them, with "Change…" opening Defaults. Storage: Labels in use (count and size; opens Labels), Old labeled images (size, with Clean
   Up…), Data folder (the path, shortened with `~`, with Show in Finder). Only what the app can read: no Accessibility
   row (the app does not use it) and no Space-shortcut row (macOS offers no public way to read it).
 - **Displays**: one section per display, headed by its name ("Main display" under the main one) with an "Add

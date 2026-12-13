@@ -31,6 +31,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // 0.5.x kept the defaults for new labels in the app's preferences; they move to the shared store once (spec 017).
+        AppSettings.carryOverLegacyDefaults(store: controller.labeler.store,
+                                            usingDefaultLocation: (ProcessInfo.processInfo.environment[Store.directoryOverrideVariable] ?? "").isEmpty)
         registrar.onPress = { [unowned self] kind in presenter.hotkey(kind, itemButton: statusItem.visibleButton) }
         hotkey.registerStored()
         hotkey.keepAWayToSettings()   // a hidden item needs a working main hotkey (FR-014a)

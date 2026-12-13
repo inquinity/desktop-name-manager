@@ -175,7 +175,7 @@ final class PopoverPresenter: NSObject, NSPopoverDelegate, NSWindowDelegate {
         keepPanelTop()
         guard let display else { return }
         let current = try? controller.labeler.currentLabel(on: display)
-        let draft = EditorDraft(display: display, currentLabel: current, defaults: settings.newLabelOptions, actions: EditorActions(
+        let draft = EditorDraft(display: display, currentLabel: current, defaults: controller.newLabelOptions(), actions: EditorActions(
             apply: { [controller] text, options in try controller.apply(text, options: options, on: display) },
             remove: { [controller] in try controller.remove(on: display) }))
         setPage(.editor(draft))

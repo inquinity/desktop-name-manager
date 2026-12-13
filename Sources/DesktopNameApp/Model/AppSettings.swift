@@ -8,7 +8,8 @@ public enum MenuBarMode: String, CaseIterable, Sendable {
 }
 
 /// The app's settings, kept in its own user defaults (spec 014, contracts/app-settings.md, research R9). `dnm` never
-/// reads them, and nothing here is written to the label store (FR-018).
+/// reads them. The defaults for new labels moved to the label store in 0.6.0 (spec 017, `LabelDefaultsModel`); the
+/// four keys that held them are read once by `carryOverLegacyDefaults` and then removed.
 ///
 /// An unknown or invalid value reads as the default and is not rewritten until the person changes that setting.
 @MainActor
@@ -20,6 +21,7 @@ public final class AppSettings {
         static let hotkeyModifiers = "hotkeyModifiers"
         static let editorHotkeyKeyCode = "editorHotkeyKeyCode"
         static let editorHotkeyModifiers = "editorHotkeyModifiers"
+        /// 0.5.x only; see `carryOverLegacyDefaults`.
         static let defaultLook = "defaultLook"
         static let defaultColor = "defaultColor"
         static let defaultPosition = "defaultPosition"
@@ -59,20 +61,6 @@ public final class AppSettings {
         case .editor: editorHotkey = shortcut
         }
     }
-    /// The defaults for new labels from the main window and the editor (FR-018). nil is Automatic.
-    public var defaultLook: Look? {
-        didSet { defaults.set(defaultLook?.rawValue ?? "automatic", forKey: Key.defaultLook) }
-    }
-    /// nil is Automatic.
-    public var defaultColor: TextColor? {
-        didSet { defaults.set(Self.spelling(of: defaultColor), forKey: Key.defaultColor) }
-    }
-    public var defaultPosition: Position {
-        didSet { defaults.set(defaultPosition.rawValue, forKey: Key.defaultPosition) }
-    }
-    public var defaultSize: Size {
-        didSet { defaults.set(defaultSize.rawValue, forKey: Key.defaultSize) }
-    }
     /// The age Clean Up lists by, 1 to 3650 days. A value out of range is kept in range when set.
     public var cleanUpDays: Int {
         didSet {
@@ -94,18 +82,9 @@ public final class AppSettings {
         hotkey = main
         let editor = Self.readHotkey(defaults, code: Key.editorHotkeyKeyCode, modifiers: Key.editorHotkeyModifiers)
         editorHotkey = editor == main ? nil : editor
-        defaultLook = Self.readLook(defaults.string(forKey: Key.defaultLook))
-        defaultColor = Self.readColor(defaults.string(forKey: Key.defaultColor))
-        defaultPosition = defaults.string(forKey: Key.defaultPosition).flatMap(Position.init(rawValue:)) ?? .default
-        defaultSize = defaults.string(forKey: Key.defaultSize).flatMap(Size.init(rawValue:)) ?? .default
         let days = defaults.object(forKey: Key.cleanUpDays) as? Int
         cleanUpDays = days.flatMap { Self.cleanUpDaysRange.contains($0) ? $0 : nil } ?? DesktopLabeler.defaultCleanupDays
         welcomeShown = defaults.object(forKey: Key.welcomeShown) as? Bool ?? false
-    }
-
-    /// The defaults for new labels, as the core takes them.
-    public var newLabelOptions: LabelOptions {
-        LabelOptions(look: defaultLook, textColor: defaultColor, position: defaultPosition, size: defaultSize)
     }
 
     // MARK: - Reading
@@ -127,25 +106,28 @@ public final class AppSettings {
             defaults.removeObject(forKey: modifiers)
         }
     }
+}
 
-    private static func readLook(_ value: String?) -> Look? {
-        guard let value, value != "automatic" else { return nil }
-        return Look(rawValue: value)
-    }
-
-    private static func readColor(_ value: String?) -> TextColor? {
-        guard let value, value != "automatic" else { return nil }
-        return try? LabelOptions.parse(style: nil, color: value, position: nil, size: nil).textColor
-    }
-
-    /// The spelling `dnm set --color` takes: `automatic`, `light`, `dark` or `#RRGGBB`.
-    static func spelling(of color: TextColor?) -> String {
-        switch color {
-        case nil: "automatic"
-        case .light?: "light"
-        case .dark?: "dark"
-        case let .custom(red, green, blue)?:
-            String(format: "#%02X%02X%02X", Int((red * 255).rounded()), Int((green * 255).rounded()), Int((blue * 255).rounded()))
+extension AppSettings {
+    /// Moves the 0.5.x app's defaults for new labels into the label store, once (spec 017, research R6).
+    ///
+    /// Copies only into the store at its usual location (not a `DNM_STORE_DIR` store) and only when the store has never
+    /// held defaults; a value that cannot be read is left out. The preference keys are removed after the store was
+    /// written, and also when the store already holds defaults, so the move is never tried again.
+    public static func carryOverLegacyDefaults(from preferences: UserDefaults = .standard, store: Store, usingDefaultLocation: Bool) {
+        let keys = [Key.defaultLook, Key.defaultColor, Key.defaultPosition, Key.defaultSize]
+        guard usingDefaultLocation, keys.contains(where: { preferences.object(forKey: $0) != nil }) else { return }
+        let old = LabelDefaults(style: preferences.string(forKey: Key.defaultLook).flatMap(Choice<Look>.init(spelling:)),
+                                textColor: preferences.string(forKey: Key.defaultColor).flatMap(Choice<TextColor>.init(spelling:)),
+                                position: preferences.string(forKey: Key.defaultPosition).flatMap(Position.init(spelling:)),
+                                size: preferences.string(forKey: Key.defaultSize).flatMap(Size.init(spelling:)))
+        do {
+            try store.transaction { manifest in
+                if manifest.defaults == nil { manifest.defaults = old }
+            }
+        } catch {
+            return   // tried again at the next start
         }
+        keys.forEach(preferences.removeObject(forKey:))
     }
 }

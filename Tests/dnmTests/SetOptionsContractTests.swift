@@ -37,20 +37,25 @@ import Testing
     @Test(.enabled(if: CLI.binary != nil))
     func theErrorNamesTheAcceptedValues() throws {
         let style = try CLI.run(["set", "x", "--style", "neon"])
-        #expect(style.errors.contains("plain, halo, frosted"))
+        #expect(style.errors.contains("automatic, plain, halo, frosted"))
         let position = try CLI.run(["set", "x", "--position", "middle"])   // spec 016 Q2: still not a position
         #expect(position.status == 2)
         #expect(position.errors.contains("top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right"))
         let color = try CLI.run(["set", "x", "--color", "red"])
-        #expect(color.errors.contains("#RRGGBB"))
+        #expect(color.errors.contains("automatic, light, dark, or #RRGGBB"))
     }
 
-    /// Spec 016 FR-007: `dnm set --help` lists the nine positions and names the default.
+    /// Spec 016 FR-007 and spec 017 FR-011: `dnm set --help` lists the nine positions, `automatic`, and how an option
+    /// left out is chosen.
     @Test(.enabled(if: CLI.binary != nil))
-    func setHelpListsTheNinePositions() throws {
+    func setHelpSaysHowOptionsLeftOutAreChosen() throws {
         let help = try CLI.run(["set", "--help"]).output.replacingOccurrences(of: "\n", with: " ")
             .split(separator: " ", omittingEmptySubsequences: true).joined(separator: " ")
-        #expect(help.contains("top-left, top, top-right, left, center, right, bottom-left (default), bottom or bottom-right."))
+        #expect(help.contains("top-left, top, top-right, left, center, right, bottom-left, bottom or bottom-right. Left out: as --style; built in: bottom-left."))
+        #expect(help.contains("automatic, plain, halo or frosted. Left out: the Desktop's current style, else the default chosen in the app, else automatic."))
+        #expect(help.contains("automatic, light, dark or #RRGGBB. Left out: as --style; built in: automatic."))
+        #expect(help.contains("small, medium or large. Left out: as --style; built in: medium."))
+        #expect(help.contains("A script that must place a label the same way on every Mac names every option."))
     }
 
     @Test(.enabled(if: CLI.binary != nil))
@@ -101,8 +106,27 @@ import Testing
         #expect(check.output.contains("Space shortcuts"))
         let json = try CLI.run(["check", "--json"], store: store)
         let root = try #require(try JSONSerialization.jsonObject(with: Data(json.output.utf8)) as? [String: Any])
-        #expect((root["items"] as? [[String: Any]])?.count == 7)
+        #expect((root["items"] as? [[String: Any]])?.count == 8)
+        // Spec 017 FR-014: the defaults in effect.
+        let defaults = try #require(root["defaults"] as? [String: String])
+        #expect(defaults == ["style": "automatic", "textColor": "automatic", "position": "bottom-left", "size": "medium"])
         #expect(!FileManager.default.fileExists(atPath: store))
+    }
+
+    /// Spec 017 FR-014: a default chosen in the app is reported, in text and JSON.
+    @Test(.enabled(if: CLI.binary != nil))
+    func checkShowsADefaultChosenInTheApp() throws {
+        let store = CLI.scratchStore()
+        defer { try? FileManager.default.removeItem(atPath: store) }
+        try FileManager.default.createDirectory(atPath: store, withIntermediateDirectories: true)
+        try Data(#"{"schemaVersion": 4, "stamps": [], "changes": [], "defaults": {"style": "halo", "position": "center"}}"#.utf8)
+            .write(to: URL(fileURLWithPath: store).appendingPathComponent("manifest.json"))
+        let text = try CLI.run(["check"], store: store).output
+        #expect(text.contains("halo style, automatic text color, center, medium"))
+        let json = try CLI.run(["check", "--json"], store: store)
+        let root = try #require(try JSONSerialization.jsonObject(with: Data(json.output.utf8)) as? [String: Any])
+        let defaults = try #require(root["defaults"] as? [String: String])
+        #expect(defaults == ["style": "halo", "textColor": "automatic", "position": "center", "size": "medium"])
     }
 
     @Test(.enabled(if: CLI.binary != nil))

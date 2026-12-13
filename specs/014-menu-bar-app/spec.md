@@ -123,7 +123,7 @@ product, installed with the app, and both read and write one store: a label set 
   the app; with none chosen, the built-in ones apply (bottom-left, medium, automatic style and color). No command-line
   syntax sets the defaults. The cost, accepted: a script that leaves options out follows the person's settings, so a
   script that must place a label the same way everywhere names its options. FR-018 is superseded; the change is built
-  in 0.6.0 by the Defaults pane feature (roadmap F13, spec 017, not yet written), which also settles:
+  in 0.6.0 by the Defaults pane feature (roadmap F13, specs/017-shared-defaults, built 2026-12-12), which also settles:
   - the defaults are kept in the label store the app and `dnm` share, not in the app's own preferences, so a
     throwaway store (`DNM_STORE_DIR`) has its own defaults and the rule survives a sandboxed App Store build;
   - defaults are for new labels: changing the text of a labeled Desktop keeps the label's options in the app and in
@@ -432,8 +432,9 @@ they share.
   and how to start ("To label a Desktop, click <the item> in the menu bar.", with the item drawn as it looks), with one
   button that dismisses it. It holds no settings and no actions. It MUST
   NOT show again once dismissed or closed, and a launch at login never shows it.
-- **FR-018**: *(Superseded 2026-12-12; see Clarifications, Session 2026-12-12, and spec 017 once written. Until 0.6.0
-  ships, the text below describes the released behavior.)* The app's label defaults MUST apply to labels made in the
+- **FR-018**: *(Superseded 2026-12-12; see Clarifications, Session 2026-12-12, and spec 017 (built for 0.6.0: shared
+  defaults kept in the label store, FR-005 to FR-009). Until 0.6.0 ships, the text below describes the released
+  behavior.)* The app's label defaults MUST apply to labels made in the
   app only; `dnm`'s defaults, options and output MUST NOT change, so scripts keep behaving exactly as documented.
 - **FR-019**: The About pane MUST show the essentials only: a header card with the app's icon and name, its version
   and build, and what it does in one line; that it needs no permissions and never connects; a link to the source; and

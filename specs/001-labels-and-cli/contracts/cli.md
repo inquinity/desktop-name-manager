@@ -78,15 +78,22 @@ Labels the target Desktop. A label is 1 to 30 characters after trimming, on one 
 characters (escape, tab and so on) or text-direction marks; emoji are allowed and count as one
 character each (FR-006, FR-007). A rejected label exits `2`.
 
-| Option | Values | Default |
+| Option | Values | Built-in default |
 |---|---|---|
 | `--position` | `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` (the middle row since 0.6.0, spec 016) | `bottom-left` |
 | `--size` | `small`, `medium`, `large` | `medium` |
-| `--style` | `plain`, `halo`, `frosted` | chosen automatically |
-| `--color` | `light`, `dark`, or `#RRGGBB` | chosen automatically |
+| `--style` | `automatic`, `plain`, `halo`, `frosted` (`automatic` since 0.6.0, spec 017) | `automatic` (chosen from the wallpaper) |
+| `--color` | `automatic`, `light`, `dark`, or `#RRGGBB` (`automatic` since 0.6.0) | `automatic` |
 
-- Options the user leaves out use their default; they never inherit from a label being
-  replaced (FR-009).
+- An option the user leaves out is chosen in this order (since 0.6.0, spec 017; it replaces FR-009's "never
+  inherit"): on a Desktop that already has a label, that label's own option (a style or color chosen
+  automatically stays automatic and is chosen again for the new text); else the default chosen in the app's
+  Settings › Defaults for the store in use; else the built-in default above. No option sets the defaults.
+- Help text: `--style` says "Left out: the Desktop's current style, else the default chosen in the app, else
+  automatic."; the others "Left out: as --style; built in: <value>."; the discussion adds "A script that must place a
+  label the same way on every Mac names every option."
+- An unknown `--style` or `--color` lists `automatic` first: `Use one of: automatic, plain, halo, frosted.`,
+  `Use automatic, light, dark, or #RRGGBB.`
 - Output (human): one line naming the display, the label, and the style and color chosen,
   for example `Labeled "Email" on Built-in Display (frosted, light text, bottom-left, medium).`
 - Replacing an existing label keeps the recorded original.
@@ -208,12 +215,13 @@ Full license texts are in Licenses/.
 ## `dnm check`
 
 Prints one line per item, in this order: macOS (version and chip), Separate Spaces, Displays (main
-marked), Accessibility (for the app running `dnm`), Space shortcuts (always "cannot be read", with where to
+marked), Aliases (spec 006), Label defaults (since 0.6.0, spec 017: each default in effect; `fix` when a stored entry
+cannot be read), Accessibility (for the app running `dnm`), Space shortcuts (always "cannot be read", with where to
 look), Stored labels (active labels, images, space, what `cleanup` could
 free). Each line starts with `ok`, `fix`, `?` or nothing (information); a `fix` or `?` line is followed by
 how to fix or where to look. Changes nothing, takes no lock and never prompts for a permission (FR-031).
 Exit `0`. `--json`: `{ "items": [ { "name", "state": "ok" | "attention" | "unknown" | "info", "detail",
-"fix": string or null } ] }`.
+"fix": string or null } ], "defaults": { "style", "textColor", "position", "size": string } }` (`defaults` since 0.6.0; left out when the store cannot be read).
 
 ## Exit codes (FR-013)
 

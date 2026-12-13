@@ -47,13 +47,14 @@ import DNMTestSupport
         #expect(saved.aliases == [DisplayAlias(name: "desk", displayUUID: "U", displayName: "Studio")])
     }
 
-    @Test func aVersionThreeManifestIsRefusedAndLeftAlone() throws {
+    @Test func aNewerManifestIsRefusedAndLeftAlone() throws {
         let root = try SyntheticImages.temporaryDirectory(); defer { try? FileManager.default.removeItem(at: root) }
         let store = Store(directory: root.appendingPathComponent("store", isDirectory: true))
         try FileManager.default.createDirectory(at: store.directory, withIntermediateDirectories: true)
-        let original = Data(#"{"schemaVersion": 4, "stamps": [], "changes": [], "aliases": []}"#.utf8)
+        let newer = Manifest.currentSchemaVersion + 1
+        let original = Data(#"{"schemaVersion": \#(newer), "stamps": [], "changes": [], "aliases": []}"#.utf8)
         try original.write(to: store.manifestURL)
-        #expect(throws: DnmError.newerManifest(found: 4, supported: 3)) { try store.readManifest() }
+        #expect(throws: DnmError.newerManifest(found: newer, supported: Manifest.currentSchemaVersion)) { try store.readManifest() }
         #expect(try Data(contentsOf: store.manifestURL) == original)
     }
 

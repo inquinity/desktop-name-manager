@@ -8,10 +8,10 @@
 |---|---|---|
 | `dnm <Tab>` | commands, `--help`, `--version` | generated |
 | `dnm <command> -<Tab>` | the command's options | generated |
-| `--style` | `plain` `halo` `frosted` | `Look.allCases` |
+| `--style` | `automatic` `plain` `halo` `frosted` | fixed: `automatic`, then `Look.allCases` (spec 017) |
 | `--position` | `top-left` `top` `top-right` `left` `center` `right` `bottom-left` `bottom` `bottom-right` (grid order, spec 016) | `Position.allCases` |
 | `--size` | `small` `medium` `large` | `Size.allCases` |
-| `--color` | `light` `dark` | fixed (a `#RRGGBB` value is typed) |
+| `--color` | `automatic` `light` `dark` | fixed (a `#RRGGBB` value is typed; `automatic` since spec 017) |
 | first word of `set` and `show`; every display word of `remove` and `undo` (spec 010); and every `--display` | `main`, connected display names, usable aliases | live, `DisplayResolver.completionCandidates(includeAliases: true)` (spec 008) |
 | second word of `set`; `--label` | nothing | |
 | `dnm alias <name>` | nothing (a new name) | |

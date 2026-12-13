@@ -13,6 +13,8 @@ Amends `specs/014-menu-bar-app/contracts/app-ui.md` (§Editor, §Settings window
 
 ## Settings › General › New Labels › Position
 
+*(Since spec 017, 0.6.0, this is Settings › Defaults › Position, which uses the editor's grid instead of a menu.)*
+
 - A menu of the nine positions in grid order, named as above. The chosen value is the position of new labels from the
   main window and the editor.
 

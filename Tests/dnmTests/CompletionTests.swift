@@ -112,6 +112,14 @@ import Testing
         #expect(script.contains("'top-left' 'top' 'top-right' 'left' 'center' 'right' 'bottom-left' 'bottom' 'bottom-right'"), "\(shell)")
     }
 
+    /// Spec 017 FR-006: `--style` and `--color` offer `automatic` first.
+    @Test(.enabled(if: CLI.binary != nil), arguments: ["zsh", "bash"])
+    func styleAndColorOfferAutomaticFirst(_ shell: String) throws {
+        let script = try CLI.run(["--generate-completion-script", shell]).output.replacingOccurrences(of: "'$'\\n''", with: "' '")
+        #expect(script.contains("'automatic' 'plain' 'halo' 'frosted'"), "\(shell)")
+        #expect(script.contains("'automatic' 'light' 'dark'"), "\(shell)")
+    }
+
     @Test(.enabled(if: CLI.binary != nil))
     func theScriptsRegisterTheBinary() throws {
         #expect(try CLI.run(["--generate-completion-script", "zsh"]).output.hasPrefix("#compdef dnm\n"))

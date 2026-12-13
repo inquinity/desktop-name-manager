@@ -13,13 +13,17 @@ public struct ConfigurationSummary: Equatable, Sendable {
     public var dataFolder: String
     /// The data folder itself, for Show in Finder.
     public var dataFolderURL: URL
+    /// The label defaults in effect, as `dnm check` reports them (spec 017), or nil when they could not be read.
+    public var defaults: DefaultsInEffect?
 
-    public init(macOS: String, separateSpaces: Bool, displayCount: Int, dataFolder: String, dataFolderURL: URL) {
+    public init(macOS: String, separateSpaces: Bool, displayCount: Int, dataFolder: String, dataFolderURL: URL,
+                defaults: DefaultsInEffect? = nil) {
         self.macOS = macOS
         self.separateSpaces = separateSpaces
         self.displayCount = displayCount
         self.dataFolder = dataFolder
         self.dataFolderURL = dataFolderURL
+        self.defaults = defaults
     }
 
     /// Reads it through `check` and `About.info`, with `configuration` the machine facts (`Configuration.current()`
@@ -32,7 +36,7 @@ public struct ConfigurationSummary: Equatable, Sendable {
         let displays = (try? labeler.system.displays().count) ?? 0
         let about = About.info(dataDirectory: labeler.store.directory)
         return ConfigurationSummary(macOS: macOS, separateSpaces: separate, displayCount: displays,
-                                    dataFolder: about.dataDirectory, dataFolderURL: labeler.store.directory)
+                                    dataFolder: about.dataDirectory, dataFolderURL: labeler.store.directory, defaults: report.defaults)
     }
 }
 

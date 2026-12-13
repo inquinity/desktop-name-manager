@@ -14,6 +14,8 @@ public final class SettingsModel {
     public let hotkey: HotkeySetting
     public let cleanUp: CleanUpModel
     public let displays: DisplaysModel
+    /// Settings › Defaults (spec 017).
+    public let labelDefaults: LabelDefaultsModel
     public private(set) var storage: StorageSummary = .empty
     public private(set) var configuration: ConfigurationSummary?
     public private(set) var labels: [LabelInUse] = []
@@ -40,6 +42,7 @@ public final class SettingsModel {
         self.machine = machine
         cleanUp = CleanUpModel(labeler: labeler)
         displays = DisplaysModel(labeler: labeler)
+        labelDefaults = LabelDefaultsModel(store: labeler.store)
     }
 
     /// Shows `pane` and reads what it needs.
@@ -54,6 +57,8 @@ public final class SettingsModel {
         switch pane {
         case .general:
             opensAtLogin = loginItem.isEnabled
+        case .defaults:
+            labelDefaults.reload()
         case .cleanUp:
             cleanUp.refresh(days: settings.cleanUpDays)
             readStorage()
