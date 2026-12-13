@@ -9,6 +9,8 @@ public final class DesktopLabeler {
     public let system: WallpaperSystem
     public let store: Store
     let time: TimeSource
+    /// The labeler's clock: what Undo's 60 seconds are measured by.
+    public var now: Date { time.now }
     /// How long to wait for macOS to report a wallpaper it was just told to show.
     let settleTimeout: TimeInterval
 

@@ -11,6 +11,13 @@ public final class LabelingController {
     public struct UndoOffer: Equatable, Sendable {
         public var removes: Bool
         public var displayName: String
+        /// When the store stops accepting this Undo (the change plus `Housekeeping.undoWindow`).
+        public var expires: Date
+
+        /// The window's Undo ends this long before the store's, so its button is gone before a click could be refused.
+        public static let margin: TimeInterval = 1
+        /// When the window hides its Undo button.
+        public var hidesAt: Date { expires.addingTimeInterval(-Self.margin) }
 
         public var title: String { "Undo \(removes ? "Remove" : "Label") on \(displayName)" }
         /// The main window's description beside its Undo button, which names the display already.
@@ -61,7 +68,9 @@ public final class LabelingController {
         guard (try? labeler.checkUndo(on: display, onScreen: true)) != nil,
               let record = try? labeler.store.readManifest().changes.first(where: { $0.displayUUID == display.uuid })
         else { return nil }
-        return UndoOffer(removes: record.kind == .remove, displayName: display.name)
+        let offer = UndoOffer(removes: record.kind == .remove, displayName: display.name,
+                              expires: record.at.addingTimeInterval(Housekeeping.undoWindow))
+        return labeler.now < offer.hidesAt ? offer : nil
     }
 }
 

@@ -1,4 +1,4 @@
-import DesktopNameApp
+@testable import DesktopNameApp
 import DesktopNameCore
 import DNMTestSupport
 import Foundation
@@ -64,6 +64,24 @@ import Testing
         #expect(model.state.currentLabel?.text.value == "Mail" && model.quick.text == "Mail")
         #expect(model.state.undo?.title == "Undo Label on Built-in Display")
         #expect(model.state.undo?.description == "Undo label change")
+    }
+
+    @Test func theUndoButtonGoesASecondBeforeTheStoreRefuses() async throws {
+        let rig = try AppRig()
+        try rig.labeler.setLabel(LabelText("Mail"), on: rig.display)
+        let model = MainWindowModel(display: rig.display, controller: rig.controller, settings: rig.settings(), actions: LabelingTests.noActions)
+        let offer = try #require(model.state.undo)
+        #expect(offer.expires.timeIntervalSince(offer.hidesAt) == LabelingController.UndoOffer.margin)
+        // Its time in the window ends: the button goes, and a late press does nothing.
+        model.undoEnded()
+        #expect(model.state.undo == nil)
+        await model.undo()
+        let label = try rig.labeler.currentLabel(on: rig.display)
+        #expect(model.message == nil && label?.text.value == "Mail")
+        // Read again within the last second, while the store would still accept it: no button.
+        rig.clock.advance(seconds: Housekeeping.undoWindow - 0.5)
+        model.storeChanged()
+        #expect(model.state.undo == nil)
     }
 }
 

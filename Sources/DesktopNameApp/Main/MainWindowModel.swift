@@ -66,6 +66,8 @@ public final class MainWindowModel {
     public private(set) var closed = false
 
     @ObservationIgnored private let controller: LabelingController
+    /// Counts Undo offers, so only the newest one's timer hides the button.
+    @ObservationIgnored private var undoGeneration = 0
     @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored public let actions: MainWindowActions
 
@@ -79,6 +81,27 @@ public final class MainWindowModel {
         storage = (try? StorageSummary.read(controller.labeler, days: settings.cleanUpDays)) ?? .empty
         quick = Self.makeQuick(display: display, label: state.currentLabel, controller: controller)
         newLabelOptions = controller.newLabelOptions()
+        scheduleUndoEnd()
+    }
+
+    /// Hides the Undo button when its time in the window ends, a second before the store's (UndoOffer.margin), so the
+    /// button is gone before a click on it could be refused. An Undo already pressed goes ahead: it is in time.
+    private func scheduleUndoEnd() {
+        undoGeneration += 1
+        guard let offer = state.undo else { return }
+        let generation = undoGeneration
+        let delay = max(0, offer.hidesAt.timeIntervalSince(controller.labeler.now))
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            guard let self, generation == self.undoGeneration else { return }
+            self.undoEnded()
+        }
+    }
+
+    /// The Undo button's time is up: hide it, unless an Undo is under way.
+    func undoEnded() {
+        guard !working, state.undo != nil else { return }
+        state.undo = nil
     }
 
     private static func makeQuick(display: Display, label: Label?, controller: LabelingController) -> QuickLabel {
@@ -94,6 +117,7 @@ public final class MainWindowModel {
         newLabelOptions = controller.newLabelOptions()
         let untouched = quick.text == (state.currentLabel?.text.value ?? "")
         state = fresh
+        scheduleUndoEnd()
         if untouched, fresh.currentLabel != quick.currentLabel, quick.state != .applying, quick.state != .closed {
             quick = Self.makeQuick(display: display, label: fresh.currentLabel, controller: controller)
         }
@@ -110,6 +134,7 @@ public final class MainWindowModel {
     }
 
     public func undo() async {
+        guard state.undo != nil else { return }   // its time ended
         await change { try self.controller.undo(on: self.display) }
     }
 
