@@ -78,4 +78,14 @@ Restore `Index.plist` from the backup only if a wallpaper is not as before. Remo
 
 ## Results
 
-_(not run yet)_
+2026-12-13, `0.6.0 build 105 · 9e8c889` (development build, its own data folder), a built-in and one external
+display, Desktops separate. The maintainer drove the app; `dnm list` and `dnm show` read the results.
+
+- Scenarios 1 to 9: pass (maintainer). Two identical displays were not available, so how macOS names them is still
+  unrecorded (scenario 6).
+- Fixed during the checks, each committed on its own: a wallpaper made by another data folder showed "This could not
+  be done" with an endless spinner (`0e90b61`); the field now follows the display while browsing (`b48b61f`); the
+  Window menu and "Switch to Style and Preview…" (spec 019, `8d6910c`, `78d8aec`, `9e8c889`).
+- Restoring afterwards: one `dnm remove` reached the Desktop next to the labeled one, after a Desktop switch, so the
+  label stayed on the other Desktop; removing it again from that Desktop restored it. Both Desktops had the same
+  picture, so nothing was lost. Why `dnm remove` took the other Desktop is not yet known (open).

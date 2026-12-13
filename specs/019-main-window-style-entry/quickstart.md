@@ -17,4 +17,6 @@ Run the automated checks of spec 018's quickstart (build, test, lint, dead code)
 
 ## Results
 
-_(not run yet)_
+2026-12-13, `0.6.0 build 105 · 9e8c889`, with spec 018's checks. Steps 1 to 3: pass (maintainer). The main window's
+layout, the Undo row and the Window menu were reworked during the checks; the decisions are in the spec's Session
+2026-12-13.

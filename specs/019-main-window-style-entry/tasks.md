@@ -19,4 +19,4 @@
 
 - [X] T007 README, spec 014 `contracts/app-ui.md` (Main window item 3), spec 018 `contracts/app-ui.md` (Window menu), release notes.
 - [X] T008 `just test`, `just lint`, the dead-code gate.
-- [ ] T009 Live checks in quickstart.md with the maintainer.
+- [X] T009 Live checks in quickstart.md with the maintainer.
