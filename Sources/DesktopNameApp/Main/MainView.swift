@@ -1,3 +1,4 @@
+import AppKit
 import DesktopNameCore
 import SwiftUI
 
@@ -12,19 +13,11 @@ public struct MainView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            desktopLine
+            desktopRows
             labelField
             if let message = model.quick.message ?? model.message { MessageLine(text: message) }
-            lookRow
             Divider()
-            VStack(alignment: .leading, spacing: 2) {
-                if model.state.currentLabel != nil {
-                    MenuRow(title: "Remove Label") { Task { await model.remove() } }.disabled(model.working)
-                }
-                if let undo = model.state.undo {
-                    MenuRow(title: undo.title) { Task { await model.undo() } }.disabled(model.working)
-                }
-            }
+            actionRow
             Divider()
             labelsRow
             storageRow
@@ -45,14 +38,30 @@ public struct MainView: View {
         .onChange(of: model.quick.state) { _, state in if state == .closed { model.actions.close() } }
     }
 
-    private var desktopLine: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(model.display.name).font(.caption).foregroundStyle(.secondary)
-            Text(model.state.currentLabel?.text.value ?? "No label")
-                .font(.headline)
-                .foregroundStyle(model.state.currentLabel == nil ? .secondary : .primary)
-                .fixedSize(horizontal: false, vertical: true)   // the label whole, wrapping if needed
-                .accessibilityLabel(model.state.currentLabel.map { "Label: \($0.text.value)" } ?? "No label")
+    /// The display, its Desktop's label and the label's format, each a title on the left and a value on the right
+    /// (spec 019 FR-001). The position is left out: the Desktop shows it.
+    private var desktopRows: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            InfoRow(title: "Current display", value: model.display.name)
+            InfoRow(title: "Current label", value: model.state.currentLabel?.text.value ?? "None",
+                    dimmed: model.state.currentLabel == nil)
+            InfoRow(title: "Format", value: model.formatLine, wraps: true)
+        }
+    }
+
+    /// Remove Label and Undo on the left, Style and Preview on the right (spec 019 FR-002).
+    private var actionRow: some View {
+        HStack(spacing: 8) {
+            if model.state.currentLabel != nil {
+                Button("Remove Label") { Task { await model.remove() } }.disabled(model.working)
+            }
+            if let undo = model.state.undo {
+                Button(undo.buttonTitle) { Task { await model.undo() } }
+                    .disabled(model.working)
+                    .accessibilityLabel(undo.title)
+            }
+            Spacer(minLength: 0)
+            Button("Style and Preview…") { model.actions.openEditor() }
         }
     }
 
@@ -67,20 +76,6 @@ public struct MainView: View {
             Button("Apply") { Task { await model.quick.apply() } }
                 .keyboardShortcut(.defaultAction)
                 .disabled(!model.quick.canApply)
-        }
-    }
-
-    /// How the label will look, with the way to change it beside it (spec 019 FR-001, FR-002).
-    private var lookRow: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(model.lookLine)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel("Look: \(model.lookLine)")
-            Spacer(minLength: 4)
-            Button("Style and Preview…") { model.actions.openEditor() }
-                .controlSize(.small)
         }
     }
 
@@ -139,6 +134,58 @@ struct MenuRow: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
+    }
+}
+
+/// A title on the left and its value on the right (spec 019 FR-001). A value too long for one line is cut at the end
+/// with an ellipsis, keeping `gap` from the title, and then, only then, shows in full as a tooltip; before it is cut the
+/// gap may shrink to `tightGap`, so an ellipsis never stands in for a letter or two that would fit. A `wraps` value
+/// takes more lines instead.
+struct InfoRow: View {
+    let title: String
+    let value: String
+    var dimmed = false
+    var wraps = false
+    @State private var width: CGFloat = 0
+
+    static let gap: CGFloat = 12
+    static let tightGap: CGFloat = 4
+
+    var body: some View {
+        let (gap, cut) = wraps || width == 0 ? (InfoRow.gap, false) : InfoRow.layout(title: title, value: value, width: width)
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text(title).fixedSize()
+            Spacer(minLength: gap)
+            Text(value)
+                .lineLimit(wraps ? nil : 1)
+                .truncationMode(.tail)
+                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: wraps)
+                .foregroundStyle(dimmed ? .secondary : .primary)
+                .help(cut ? value : "")
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(value)
+    }
+
+    /// The space between title and value, and whether the value is cut: whole with `gap` if it fits, whole with
+    /// `tightGap` if only that fits, else cut with `gap`.
+    static func layout(title: String, value: String, width: CGFloat) -> (gap: CGFloat, cut: Bool) {
+        if fits(title: title, value: value, width: width, gap: gap) { return (gap, false) }
+        if fits(title: title, value: value, width: width, gap: tightGap) { return (tightGap, false) }
+        return (gap, true)
+    }
+
+    /// True when the title, `gap` and the whole value fit in `width` at the body font.
+    static func fits(title: String, value: String, width: CGFloat, gap: CGFloat) -> Bool {
+        measure(title) + gap + measure(value) <= width
+    }
+
+    static func measure(_ text: String) -> CGFloat {
+        let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        return ceil((text as NSString).size(withAttributes: [.font: font]).width)
     }
 }
 

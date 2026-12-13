@@ -4,7 +4,7 @@
 
 ## Phase 1: User Story 1 - See how my label will look, and change it (P1)
 
-- [X] T001 [P] [US1] `Tests/DesktopNameAppTests/MainWindowLookTests.swift`: the look line for built-in defaults, chosen defaults, a labeled Desktop (custom color, `top right`), a change of defaults; the carried text only when it differs and is not blank.
+- [X] T001 [P] [US1] `Tests/DesktopNameAppTests/MainWindowLookTests.swift`: the format line (style, color, size) for built-in defaults, chosen defaults, a labeled Desktop (custom color), a change of defaults; the carried text only when it differs and is not blank.
 - [X] T002 [P] [US1] `EditorSessionTests.textFromTheMainWindowStartsAFreshDraftButNotAnOpenOne`.
 - [X] T003 [US1] `lookLine`, `newLabelOptions` and `textForStyleAndPreview` in `Sources/DesktopNameApp/Main/MainWindowModel.swift`.
 - [X] T004 [US1] The look row in `Sources/DesktopNameApp/Main/MainView.swift`; the menu row removed.

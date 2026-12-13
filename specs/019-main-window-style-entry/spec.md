@@ -42,21 +42,33 @@ window has no way in from that menu, so once in Settings the only way back is th
   main hotkey opens it (spec 014 FR-014): for the display of the app's frontmost window, under the item when the item
   is shown on that display, else as a floating panel near the top of that display.
 
+### Session 2026-12-13 (maintainer, during the live checks)
+
+- The top of the main window becomes three rows, each a title on the left and a value on the right in body text:
+  "Current display", "Current label" ("None" when there is none) and "Format". The format line moves above the field,
+  since it describes the Desktop's label, and leaves out the position, which the Desktop itself shows; the label's
+  style, color and size are not obvious from looking, so the line is worth having.
+- A value too long for its row is cut at the end with an ellipsis, keeping at least 12 points from the title; before
+  cutting, the space may shrink to 4 points, so an ellipsis never replaces a letter or two that would fit. A cut
+  value shows in full as a tooltip; a whole one has no tooltip (the Finder's convention). The format wraps instead.
+- "Remove Label" is a button, not a menu-like row. It sits in one row with "Style and Preview…" (right), between two
+  separators; Undo is a button in the same row while it is offered, titled "Undo Label" or "Undo Remove".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See how my label will look, and change it (Priority: P1)
 
-A person opens the main window, sees "Frosted, light text, top, large" under the field, decides they want it elsewhere,
+A person opens the main window, sees "Format: Frosted, light text, large" above the field, decides they want it elsewhere,
 types the text, and presses "Style and Preview…": the window opens with their text already in it.
 
 **Independent Test**: with defaults Frosted, Light, `top`, Large and an unlabeled Desktop, open the main window: the
-line reads "Frosted, light text, top, large". Type "Mail" and press "Style and Preview…": the window opens with "Mail".
+Format row reads "Frosted, light text, large". Type "Mail" and press "Style and Preview…": the window opens with "Mail".
 
 **Acceptance Scenarios**:
 
-1. **Given** an unlabeled Desktop, **When** the main window opens, **Then** a line under the field names the style,
-   text color, position and size the defaults give, with a "Style and Preview…" button beside it.
-2. **Given** a labeled Desktop, **When** the main window opens, **Then** the line names that label's look, which new
+1. **Given** an unlabeled Desktop, **When** the main window opens, **Then** the Format row above the field names the
+   style, text color and size the defaults give, and "Style and Preview…" is a button under the field.
+2. **Given** a labeled Desktop, **When** the main window opens, **Then** the Format row names that label's look, which new
    text keeps.
 3. **Given** text typed in the field, **When** the person presses "Style and Preview…" and the window is not open,
    **Then** it opens with that text; with the field untouched, it opens as before (the label's text, or empty).
@@ -88,11 +100,13 @@ on, under the item if it is shown there, else as a floating panel near the top o
 
 ## Requirements *(mandatory)*
 
-- **FR-001**: The main window MUST show, under the label field, one line naming the style, text color, position and
-  size Apply would use: the Desktop's label's own on a labeled Desktop, else the defaults in effect. Automatic choices
-  read "Automatic style" and "automatic text color"; positions use the editor's names, lowercased ("top left").
-- **FR-002**: A "Style and Preview…" button MUST sit on that line; the "Style and Preview…" row among the window's
-  actions MUST be removed.
+- **FR-001**: Above the label field the main window MUST show three rows, a title left and a value right: "Current
+  display", "Current label" ("None") and "Format", which names the style, text color and size Apply would use (not the
+  position): the Desktop's label's own on a labeled Desktop, else the defaults in effect. Automatic choices read
+  "Automatic style" and "automatic text color". Long values follow the Session 2026-12-13 rule (ellipsis, tooltip).
+- **FR-002**: Under the field, between separators, one row MUST hold "Remove Label" (labeled Desktop) and the Undo
+  button (while offered) on the left and "Style and Preview…" on the right, all buttons; the "Style and Preview…" row
+  among the window's actions MUST be removed.
 - **FR-003**: Text typed in the main window's field (different from the label's own) MUST be carried into Style and
   Preview when it opens fresh, by the button or by the editor hotkey; an open window keeps its edits.
 - **FR-004**: The Window menu MUST have "Main Window" above "Style and Preview", opening the main window for the

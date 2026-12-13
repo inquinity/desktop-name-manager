@@ -131,18 +131,19 @@ public final class MainWindowModel {
     }
 
     /// How a label applied from the field will look (spec 019 FR-001): the label's own look on a labeled Desktop, since
-    /// new text keeps it, else the defaults. For example "Frosted, light text, top, large".
-    public var lookLine: String {
+    /// new text keeps it, else the defaults. For example "Frosted, light text, large".
+    public var formatLine: String {
         if let label = state.currentLabel {
-            return Self.lookLine(look: label.automatic.contains(.look) ? nil : label.look,
-                                 color: label.automatic.contains(.textColor) ? nil : label.textColor,
-                                 position: label.position, size: label.size)
+            return Self.formatLine(look: label.automatic.contains(.look) ? nil : label.look,
+                                   color: label.automatic.contains(.textColor) ? nil : label.textColor,
+                                   size: label.size)
         }
-        return Self.lookLine(look: newLabelOptions.look, color: newLabelOptions.textColor,
-                             position: newLabelOptions.position ?? .default, size: newLabelOptions.size ?? .default)
+        return Self.formatLine(look: newLabelOptions.look, color: newLabelOptions.textColor,
+                               size: newLabelOptions.size ?? .default)
     }
 
-    static func lookLine(look: Look?, color: TextColor?, position: Position, size: Size) -> String {
+    /// Style, text color and size; not the position, which the Desktop itself shows (spec 019 FR-001).
+    static func formatLine(look: Look?, color: TextColor?, size: Size) -> String {
         let style = look.map { $0.rawValue.capitalized } ?? "Automatic style"
         let text = switch color {
         case nil: "automatic text color"
@@ -150,7 +151,7 @@ public final class MainWindowModel {
         case .dark?: "dark text"
         case let custom?: "\(custom.spelling) text"
         }
-        return "\(style), \(text), \(PositionName.of(position).lowercased()), \(size.rawValue)"
+        return "\(style), \(text), \(size.rawValue)"
     }
 
     /// The text to carry into Style and Preview (spec 019 FR-003): what was typed, when it differs from the label's own

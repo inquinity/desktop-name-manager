@@ -13,6 +13,8 @@ public final class LabelingController {
         public var displayName: String
 
         public var title: String { "Undo \(removes ? "Remove" : "Label") on \(displayName)" }
+        /// The main window's button, which names the display already ("Undo Label").
+        public var buttonTitle: String { "Undo \(removes ? "Remove" : "Label")" }
     }
 
     public let labeler: DesktopLabeler

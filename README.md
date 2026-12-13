@@ -42,13 +42,14 @@ Desktop Name Manager is also a menu-bar app. It labels the Desktop on screen, wi
 `dnm`, so each reads what the other made.
 
 - **The menu bar.** Click the item (a small icon, with "dnm" beside it unless you change that in Settings) to open
-  the main window: the Desktop's label, a field to type a new one, Remove Label, Undo (for 60 seconds), how many labels
+  the main window: the display, the Desktop's label and its format, a field to type a new one, Remove Label, Undo (for
+  60 seconds), Style and Preview, how many labels
   are in use, and the space old labeled images take. Return applies.
 - **Style and Preview.** A window of its own that shows the label over your wallpaper as you type, with the style,
   text color, position and size options. Move it anywhere and click elsewhere: it stays open with your edits, on every
   Desktop, and follows the Desktop on screen. With several displays, a menu at its top chooses which display's Desktop
   it labels. "Use as Defaults" makes its style, color, position and size your defaults. Open it from the main window,
-  where a line under the field says how your label will look, from Settings › Defaults ("Open Style and Preview…"),
+  where the Format row says how your label will look, from Settings › Defaults ("Open Style and Preview…"),
   or from the Window menu while Settings is open; Window › Main Window goes back to the main window.
 - **Hotkeys.** Two optional shortcuts, off until you record them in Settings: one opens the main window, one Style and
   Preview, on the display you are using. Pressing the main window's shortcut again moves it to the next display;

@@ -4,7 +4,7 @@ import DNMTestSupport
 import Foundation
 import Testing
 
-/// The main window's look line and the text it carries into Style and Preview (spec 019 FR-001, FR-003).
+/// The main window's format line and the text it carries into Style and Preview (spec 019 FR-001, FR-003).
 @MainActor
 @Suite struct MainWindowLookTests {
     static let noActions = MainWindowActions(openEditor: {}, openSettings: { _ in }, quit: {}, close: {})
@@ -15,13 +15,13 @@ import Testing
 
     @Test func anUnlabeledDesktopShowsTheBuiltInDefaults() throws {
         let app = try AppRig()
-        #expect(main(app).lookLine == "Automatic style, automatic text color, bottom left, medium")
+        #expect(main(app).formatLine == "Automatic style, automatic text color, medium")
     }
 
     @Test func anUnlabeledDesktopShowsTheChosenDefaults() throws {
         let app = try AppRig()
         try app.store.setLabelDefaults(LabelDefaults(style: .fixed(.frosted), textColor: .fixed(.light), position: .top, size: .large))
-        #expect(main(app).lookLine == "Frosted, light text, top, large")
+        #expect(main(app).formatLine == "Frosted, light text, large")
     }
 
     @Test func aLabeledDesktopShowsItsOwnLook() throws {
@@ -30,15 +30,15 @@ import Testing
         try app.labeler.setLabel(LabelText("Mail"),
                                  options: LabelOptions(look: .halo, textColor: .custom(red: 1, green: 0.5, blue: 0), position: .topRight, size: .small),
                                  on: app.display)
-        #expect(main(app).lookLine == "Halo, #FF8000 text, top right, small")
+        #expect(main(app).formatLine == "Halo, #FF8000 text, small")
     }
 
     @Test func theLineFollowsAChangeOfDefaults() throws {
         let app = try AppRig()
         let model = main(app)
-        try app.store.setLabelDefaults(LabelDefaults(position: .center))
+        try app.store.setLabelDefaults(LabelDefaults(size: .large))
         model.storeChanged()
-        #expect(model.lookLine.hasSuffix("center, medium"))
+        #expect(model.formatLine.hasSuffix(", large"))
     }
 
     @Test func typedTextIsCarriedOnlyWhenItDiffers() throws {

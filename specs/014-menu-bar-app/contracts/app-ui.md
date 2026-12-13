@@ -20,18 +20,21 @@ app's name. It does not change with Desktop switches. Its accessibility label is
 A panel under the menu-bar item (an `NSPopover`, research R2), opened by clicking the item. In order; items in
 brackets appear only when their condition holds.
 
-1. The Desktop it is about: the display's name, small, and under it the label in full, or "No label".
+1. The Desktop it is about (since 0.6.0, spec 019): three rows, a title left and a value right in body text:
+   "Current display", "Current label" (or "None") and "Format" (style, text color and size: the label's own, or the
+   defaults; "Frosted, light text, large"). A value too long is cut with an ellipsis and shows in full as a tooltip
+   (spec 019 Session 2026-12-13). (Before 0.6.0: the display's name, small, and the label in full, or "No label".)
 2. The label field, placeholder "Label this Desktop", focused; it holds the current label, selected, or is empty. Beside
    it "Apply" (default, Return), off while the text is invalid or unchanged. One sentence under it when the text is
    too long (the editor's sentence); the field follows the editor's input rules. A Desktop with no label gets the
    shared defaults for new labels (Settings › Defaults since 0.6.0, spec 017), as `dnm set` with no options would; a
    labeled Desktop keeps its label's style and gets the new text. On success the main window closes.
-3. Under the field (since 0.6.0, spec 019): one line saying how the label will look, the label's own look or the
-   defaults ("Frosted, light text, top, large"), with a "Style and Preview…" button beside it. The button closes the
-   main window and opens the Style and Preview window for this display (spec 018), with any text typed in the field.
-   (Before 0.6.0 "Style and Preview…" was a row among the actions and opened the editor in the same panel.)
-4. [labeled] "Remove Label"
-5. [undo available] "Undo <Label|Remove> on <display>" (`checkUndo` passes; 60-second window)
+3. separator, then one row of buttons (since 0.6.0, spec 019): [labeled] "Remove Label", [undo available] "Undo
+   Label" or "Undo Remove" (`checkUndo` passes; 60-second window), and on the right "Style and Preview…", which closes
+   the main window and opens the Style and Preview window for this display (spec 018), with any text typed in the
+   field. (Before 0.6.0 these were menu-like rows, Undo read "Undo <Label|Remove> on <display>", and Style and Preview
+   opened the editor in the same panel.)
+4. separator
 6. "Labels in use" with "<n> on <m> displays ›": opens the Labels pane.
 7. One storage row: "Space used: <size>" and under it "<size> in old images", with "Clean Up…" (opens the Clean Up
    pane). When FR-016b holds, the second line is red, with a warning symbol ("⚠︎ 63.4 MB in old images"); there is no
