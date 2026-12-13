@@ -39,9 +39,10 @@ import Testing
     }
 
     @Test func aLabeledImageNameIsNotTheTool() {
-        let foreign = MessageWording.sentence(for: DnmError.failure("The wallpaper FCCE867E.dnm.jpg was made by this tool but is not in this store (another build or a lost manifest). Choose a wallpaper in System Settings > Wallpaper, then run again. Nothing was changed."))
-        #expect(foreign.hasPrefix("The wallpaper FCCE867E.dnm.jpg was made by this app") && foreign.contains("then try again"))
+        let foreign = MessageWording.sentence(for: DnmError.failure("The wallpaper 1A2B3C4D.dnm.jpg was made by this tool but is not in this store (another build or a lost manifest). Choose a wallpaper in System Settings > Wallpaper, then run again. Nothing was changed."))
+        #expect(foreign.hasPrefix("The wallpaper 1A2B3C4D.dnm.jpg was made by this app") && foreign.contains("then try again"))
         #expect(MessageWording.appWording("Run dnm remove.") == "This could not be done. Nothing was changed.")
+        #expect(MessageWording.appWording("Not granted to the app running dnm.") == "This could not be done. Nothing was changed.")
     }
 
     @Test func aSentenceThatStillNamesTheToolIsReplaced() {

@@ -116,7 +116,7 @@ Window › Settings…: Settings opens and Style and Preview stays open with its
 **Acceptance Scenarios**:
 
 1. **Given** the app shows its menu bar, **When** the person opens the Window menu, **Then** it has "Style and
-   Preview" and "Settings…", and no "Main Window".
+   Preview…" and "Settings…", and no "Main Window".
 2. **Given** Settings is open, **When** the person chooses Window › Style and Preview… or presses the editor hotkey,
    **Then** Style and Preview opens (or comes forward) and Settings stays open.
 3. **Given** Settings › Defaults is open, **When** the person presses "Switch to Style and Preview…", **Then** Style

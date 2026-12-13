@@ -6,7 +6,9 @@
 
 The main window gets a line under its field that says how the label will look, with "Style and Preview…" beside it;
 typed text carries into Style and Preview; the Window menu gets "Main Window". Small: three model members, one view
-row, one menu item.
+row, one menu item. *(Changed 2026-12-13, during the live checks: three form rows above the field, a button row and an
+Undo row under it, and a Window menu with "Style and Preview…" and "Settings…" instead of "Main Window"; see the
+spec's Session 2026-12-13.)*
 
 ## Technical Context
 

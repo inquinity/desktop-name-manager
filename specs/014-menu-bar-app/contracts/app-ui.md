@@ -30,21 +30,21 @@ brackets appear only when their condition holds.
    shared defaults for new labels (Settings › Defaults since 0.6.0, spec 017), as `dnm set` with no options would; a
    labeled Desktop keeps its label's style and gets the new text. On success the main window closes.
 3. separator, then (since 0.6.0, spec 019) [undo available] a row "Undo label change" or "Undo remove label" with an
-   "Undo" button on the right, edged in faint red, with the seconds left beside it in small gray text ("42 s") (`checkUndo` passes; 60-second window), then a row of buttons:
+   "Undo" button on the right, edged in faint red, with the seconds left beside it in small gray text ("42 s") (`checkUndo` passes; 60-second window; the row goes by itself a second before the store's 60 seconds end, so a press is never refused), then a row of buttons:
    [labeled] "Remove Label", and on the right "Style and Preview…", which closes
    the main window and opens the Style and Preview window for this display (spec 018), with any text typed in the
    field. (Before 0.6.0 these were menu-like rows, Undo read "Undo <Label|Remove> on <display>", and Style and Preview
    opened the editor in the same panel.)
 4. separator
-6. "Labels in use" with "<n> on <m> displays ›": opens the Labels pane.
-7. One storage row: "Space used: <size>" and under it "<size> in old images", with "Clean Up…" (opens the Clean Up
+5. "Labels in use" with "<n> on <m> displays ›": opens the Labels pane.
+6. One storage row: "Space used: <size>" and under it "<size> in old images", with "Clean Up…" (opens the Clean Up
    pane). When FR-016b holds, the second line is red, with a warning symbol ("⚠︎ 63.4 MB in old images"); there is no
    separate banner.
-8. separator
-9. "Settings…" ⌘, (opens the Settings window at General)
-10. "Configuration…" (at Configuration)
-11. "About Desktop Name Manager" (at About)
-12. "Quit" ⌘Q
+7. separator
+8. "Settings…" ⌘, (opens the Settings window at General)
+9. "Configuration…" (at Configuration)
+10. "About Desktop Name Manager" (at About)
+11. "Quit" ⌘Q
 
 Two optional hotkeys (FR-014): the main hotkey opens this main window, the editor hotkey opens Style and Preview.
 Each opens for the active display (`NSScreen.main`, else the screen under the pointer). The main window opens under

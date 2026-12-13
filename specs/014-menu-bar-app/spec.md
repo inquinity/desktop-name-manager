@@ -221,7 +221,8 @@ label; switch the menu-bar mode in Settings and see the item change.
 3. **Given** the mode Hidden, **When** the menu bar is shown, **Then** the app has no menu-bar item, and the hotkey (if
    recorded) and launching the app again still work.
 4. **Given** the person switches Desktop, or a label is set, changed or removed in the app or with `dnm`, **When** the
-   main window is opened, **Then** it names the label of the Desktop now on screen of its display, or "No label".
+   main window is opened, **Then** it names the label of the Desktop now on screen of its display, or "No label" (since
+   0.6.0, "None" in its Label row, spec 019 FR-001).
 5. **Given** several displays, **When** the person clicks the item in one display's menu bar, **Then** the main window
    opens there and is about that display's Desktop on screen.
 6. **Given** a long label, **When** the main window shows it, **Then** it is shown whole.
@@ -373,7 +374,7 @@ they share.
 - **FR-012**: With several displays, the main window MUST be about the display whose menu bar was clicked, and the
   hotkey MUST open the main window for the active display (the display with the frontmost window).
 - **FR-013**: Clicking the menu-bar item MUST open the app's main window, a panel under the item, holding: the Desktop
-  it is about (its display, and its label or "No label"); the red message when FR-016b holds; the label field of
+  it is about (its display, and its label or "No label"; since 0.6.0 form rows with "None", spec 019 FR-001); the red message when FR-016b holds; the label field of
   FR-013a; "Style and Preview…", which opens the editor; Remove Label
   (only with a label); Undo (only within an undo window); the number of labels in use, which opens the Labels pane;
   the space labeled images use, with Clean Up…; and Settings…, Configuration…, About Desktop Name Manager and Quit.

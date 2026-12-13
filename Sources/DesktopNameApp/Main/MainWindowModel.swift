@@ -68,6 +68,7 @@ public final class MainWindowModel {
     @ObservationIgnored private let controller: LabelingController
     /// Counts Undo offers, so only the newest one's timer hides the button.
     @ObservationIgnored private var undoGeneration = 0
+    @ObservationIgnored private var undoTimer: Task<Void, Never>?
     @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored public let actions: MainWindowActions
 
@@ -88,12 +89,13 @@ public final class MainWindowModel {
     /// button is gone before a click on it could be refused. An Undo already pressed goes ahead: it is in time.
     private func scheduleUndoEnd() {
         undoGeneration += 1
+        undoTimer?.cancel()   // one timer at a time: each store change replaces the last
         guard let offer = state.undo else { return }
         let generation = undoGeneration
         let delay = max(0, offer.hidesAt.timeIntervalSince(controller.labeler.now))
-        Task { [weak self] in
+        undoTimer = Task { [weak self] in
             try? await Task.sleep(for: .seconds(delay))
-            guard let self, generation == self.undoGeneration else { return }
+            guard !Task.isCancelled, let self, generation == self.undoGeneration else { return }
             self.undoEnded()
         }
     }

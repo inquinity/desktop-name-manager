@@ -82,11 +82,24 @@ contents="${bundle}/Contents"
 bundle_id="$release_bundle_id"
 "$development" && bundle_id="${release_bundle_id}.dev"
 version="$("${repository_root}/scripts/ver")"
-# CFBundleVersion is the build number of what is packaged (docs/RELEASING.md). A development bundle packages the build
-# `just build` just counted and stamped, the clone's current reading; a release bundle is made from the release commit,
-# whose committed number is the release's.
+# CFBundleVersion is the build number of what is packaged (docs/RELEASING.md). A development bundle takes the number
+# stamped into the dnm it packages (scripts/build-stamp.sh), else the clone's current reading; a release bundle is made
+# from the release commit, whose committed number is the release's.
+stamped_build_number() {
+    local binary="${build_directory}/dnm" section
+    [[ -f "$binary" ]] || return 1
+    section="$(mktemp)"
+    if segedit "$binary" -extract __DNM build "$section" 2>/dev/null; then
+        awk -F= '$1 == "build" { print $2; found = 1 } END { exit !found }' "$section"
+        local status=$?
+        rm -f "$section"
+        return "$status"
+    fi
+    rm -f "$section"
+    return 1
+}
 if "$development"; then
-    build_number="$("${repository_root}/scripts/build-id" --number)"
+    build_number="$(stamped_build_number || "${repository_root}/scripts/build-id" --number)"
 else
     build_number="$("${repository_root}/scripts/build-num")"
 fi
