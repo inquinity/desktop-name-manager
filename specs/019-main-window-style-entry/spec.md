@@ -60,6 +60,9 @@ window has no way in from that menu, so once in Settings the only way back is th
 - The Undo row goes by itself when its time is up, a second before the store's 60 seconds end, so the button is never
   shown when a press would be refused ("Cannot undo: there is nothing to undo…", seen in the live check). An Undo
   pressed before then goes ahead.
+- Beside the Undo button, the seconds left until it goes, quiet: small gray text ("42 s") with digits of one width,
+  read by VoiceOver on request and never announced. A countdown in the description was weighed and declined: a number
+  ticking in the text pulls the eye and turns a safety net into a race.
 
 ## User Scenarios & Testing *(mandatory)*
 

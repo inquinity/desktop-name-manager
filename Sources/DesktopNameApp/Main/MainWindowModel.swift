@@ -98,6 +98,12 @@ public final class MainWindowModel {
         }
     }
 
+    /// Whole seconds until the Undo button goes (spec 019): shown beside it.
+    public func undoSecondsLeft() -> Int {
+        guard let offer = state.undo else { return 0 }
+        return max(0, Int(offer.hidesAt.timeIntervalSince(controller.labeler.now).rounded(.up)))
+    }
+
     /// The Undo button's time is up: hide it, unless an Undo is under way.
     func undoEnded() {
         guard !working, state.undo != nil else { return }

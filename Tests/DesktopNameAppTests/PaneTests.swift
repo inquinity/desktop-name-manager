@@ -72,6 +72,10 @@ import Testing
         let model = MainWindowModel(display: rig.display, controller: rig.controller, settings: rig.settings(), actions: LabelingTests.noActions)
         let offer = try #require(model.state.undo)
         #expect(offer.expires.timeIntervalSince(offer.hidesAt) == LabelingController.UndoOffer.margin)
+        #expect(model.undoSecondsLeft() == Int(Housekeeping.undoWindow - LabelingController.UndoOffer.margin))
+        rig.clock.advance(seconds: 20.5)
+        #expect(model.undoSecondsLeft() == Int(Housekeeping.undoWindow - LabelingController.UndoOffer.margin) - 20)
+        rig.clock.advance(seconds: -20.5)
         // Its time in the window ends: the button goes, and a late press does nothing.
         model.undoEnded()
         #expect(model.state.undo == nil)

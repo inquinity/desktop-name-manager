@@ -30,7 +30,7 @@ brackets appear only when their condition holds.
    shared defaults for new labels (Settings › Defaults since 0.6.0, spec 017), as `dnm set` with no options would; a
    labeled Desktop keeps its label's style and gets the new text. On success the main window closes.
 3. separator, then (since 0.6.0, spec 019) [undo available] a row "Undo label change" or "Undo remove label" with an
-   "Undo" button on the right, edged in faint red (`checkUndo` passes; 60-second window), then a row of buttons:
+   "Undo" button on the right, edged in faint red, with the seconds left beside it in small gray text ("42 s") (`checkUndo` passes; 60-second window), then a row of buttons:
    [labeled] "Remove Label", and on the right "Style and Preview…", which closes
    the main window and opens the Style and Preview window for this display (spec 018), with any text typed in the
    field. (Before 0.6.0 these were menu-like rows, Undo read "Undo <Label|Remove> on <display>", and Style and Preview

@@ -58,6 +58,15 @@ public struct MainView: View {
         HStack(spacing: 8) {
             Text(undo.description)
             Spacer(minLength: 8)
+            // The time left, quiet: small, gray, digits of one width; read on request, never announced.
+            TimelineView(.periodic(from: .now, by: 1)) { _ in
+                let seconds = model.undoSecondsLeft()
+                Text("\(seconds) s")
+                    .font(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel("\(seconds) seconds left")
+            }
             Button("Undo") { Task { await model.undo() } }
                 .disabled(model.working)
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.red.opacity(0.55), lineWidth: 1))
