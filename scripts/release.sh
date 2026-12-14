@@ -117,20 +117,26 @@ done
 
 if "$dev"; then
     [[ "$stage" != "record" ]] || die "record is not used for a dev build: the target version does not move" 2
-    # A published dev build is named by the one signed tag dev-<version>-<n> on HEAD; <n> is its build number.
+    # A published dev build is named by its signed tag dev-<version>-<n>; <n> is its build number. check, build and push
+    # need it on HEAD (just release --dev put it there). The later stages may run after HEAD has moved on: they take
+    # the tag on HEAD if there is one, else the highest-numbered dev-<version>-* tag, and say which.
     dev_tags="$(git -C "$repository_root" tag --points-at HEAD --list "dev-${version}-*")"
+    if [[ -z "$dev_tags" && " check build push " != *" ${stage} "* ]]; then
+        dev_tags="$(git -C "$repository_root" tag --list "dev-${version}-*" | sort -t- -k3,3n | tail -n 1)"
+        [[ -z "$dev_tags" ]] || print_colored "$COLOR_YELLOW" "No dev tag on HEAD: using ${dev_tags}, the highest for ${version}."
+    fi
     [[ -n "$dev_tags" && "$dev_tags" != *$'\n'* ]] \
-        || die "a --dev stage needs exactly one tag dev-${version}-<n> on HEAD: run just release --dev first"
+        || die "a --dev ${stage} needs exactly one tag dev-${version}-<n> on HEAD: run just release --dev first"
     [[ "$dev_tags" =~ ^dev-[0-9]+\.[0-9]+\.[0-9]+-([0-9]+)$ ]] || die "${dev_tags} is not a dev-<version>-<n> tag"
     build_number="${BASH_REMATCH[1]}"
     tag="$dev_tags"
-    # What the dev build prints for --version: like any dev build, with the commit (scripts/build-stamp.sh --dev-build).
-    release_display="${version} build ${build_number} · $("${repository_root}/scripts/build-id" --commit)"
+    # What the dev build prints for --version: like any dev build, with its commit (scripts/build-stamp.sh --dev-build,
+    # from a clean tree, so never with "+"). Taken from the tag, so a later edit or a moved HEAD does not change it.
+    release_display="${version} build ${build_number} · $(git -C "$repository_root" rev-parse --short=7 "${tag}^{commit}")"
     release_subject=""
     release_title="Desktop Name Manager ${version} build ${build_number} (dev build)"
-    # The cask version of the @dev cask (<version>,<n>), and of the cask this build is published in.
+    # The cask this build is published in.
     published_cask="$dev_cask_token"
-    published_cask_version="${version},${build_number}"
     artifact_directory="${repository_root}/build.noindex/release-artifacts/${tag}"
     zip_name="desktop-name-manager-${version}-${build_number}-arm64.zip"
 else
@@ -144,7 +150,6 @@ else
     release_subject="Release ${version} build ${build_number}"
     release_title="Desktop Name Manager ${version}"
     published_cask="$cask_token"
-    published_cask_version="$version"
     artifact_directory="${repository_root}/build.noindex/release-artifacts/${version}"
     zip_name="desktop-name-manager-${version}-arm64.zip"
 fi
@@ -707,7 +712,7 @@ cask_uninstalled_for_test=false
 # own install, but never for the user's real installation, so in that case the tap is left in place and said so.
 remove_temporary_tap() {
     if "$cask_installed_at_start" && ! "$cask_uninstalled_for_test" && any_cask_installed; then
-        print_colored "$COLOR_YELLOW" "Left the temporary tap ${temporary_tap} in place: untapping it would uninstall the installed dnm. Remove it later with: brew untap --force ${temporary_tap} (and brew untrust --tap ${temporary_tap})."
+        print_colored "$COLOR_YELLOW" "Left the temporary tap ${temporary_tap} in place: untapping it would uninstall the installed dnm. Remove it later by deleting its folder, $(brew --repository "$temporary_tap"), then: brew untrust --tap ${temporary_tap} (never brew untap --force while dnm is installed)."
         return 0
     fi
     brew untap --force "$temporary_tap" >/dev/null 2>&1 || true
@@ -747,6 +752,8 @@ stage_cask() {
     [[ -n "$installed_tokens" ]] && cask_installed_at_start=true
     [[ "$installed_tokens" != *$'\n'* ]] \
         || die "both ${cask_token} and ${dev_cask_token} are installed, which their conflicts_with should prevent: uninstall one first"
+    # A record left by an earlier run names a cask this run did not remove.
+    "$cask_installed_at_start" || rm -f "$removed_cask_record"
     if "$cask_installed_at_start" && ! "$uninstall_first"; then
         die "${installed_tokens} is installed on this Mac, and the cask test would uninstall it. Run this stage again with --uninstall-first, push the tap, then run the reinstall stage."
     fi
@@ -796,6 +803,9 @@ stage_cask() {
     # temporary tap, with its audit exceptions: brew fails a tap whose pre-release allowlist names a cask it does not
     # have, and the two casks name each other in conflicts_with. Only the casks written here are audited.
     remove_temporary_tap
+    if [[ -d "$(brew --repository "$temporary_tap")" ]]; then
+        die "the temporary tap ${temporary_tap} is left from an earlier run and dnm is installed: delete its folder, $(brew --repository "$temporary_tap"), then run brew untrust --tap ${temporary_tap} (never brew untap --force: it would uninstall dnm), and run this stage again"
+    fi
     brew tap-new --no-git "$temporary_tap" >/dev/null
     trap 'cask_stage_exit' EXIT
     if brew_has_trust; then brew trust --tap "$temporary_tap" >/dev/null; fi
@@ -882,15 +892,28 @@ stage_cask() {
 stage_reinstall() {
     require_command brew
     local token="$published_cask"
-    if [[ -s "$removed_cask_record" ]]; then token="$(cat "$removed_cask_record")"; fi
+    if [[ -s "$removed_cask_record" ]]; then
+        token="$(cat "$removed_cask_record")"
+    elif "$dev"; then
+        # Nothing was removed: installing @dev now would put this Mac on the dev track, which is a choice of its own.
+        print_colored "$COLOR_YELLOW" "The cask stage removed no cask from this Mac, so there is nothing to put back. To follow dev builds here, see \"Dev builds\" in the README."
+        return 0
+    fi
     [[ "$token" == "$cask_token" || "$token" == "$dev_cask_token" ]] \
         || die "${removed_cask_record#"${repository_root}"/} names an unknown cask: ${token}"
     local other_token="$dev_cask_token"
     [[ "$token" == "$dev_cask_token" ]] && other_token="$cask_token"
     [[ -z "$(installed_cask_tokens | grep -xF "$other_token" || true)" ]] \
         || die "${other_token} is installed on this Mac; reinstall does not switch tracks (see the README's \"Dev builds\")"
-    local this_build=true
-    [[ "$token" == "$published_cask" ]] || this_build=false
+    # The cask is put back at this build when the cask stage wrote it (a release writes @dev too, so a dev-track Mac
+    # moves on to the release): wait for the tap to serve that version, then check it. A cask the stage did not write
+    # (the release cask, after a dev build) is put back as the tap serves it.
+    local this_build=false expected_cask_version="" rendered_cask="${artifact_directory}/casks/${token}.rb"
+    if [[ -f "$rendered_cask" ]]; then
+        this_build=true
+        expected_cask_version="$(sed -n 's/^[[:space:]]*version "\([^"]*\)".*/\1/p' "$rendered_cask" | head -n 1)"
+        [[ -n "$expected_cask_version" ]] || die "no version in ${rendered_cask#"${repository_root}"/}"
+    fi
     require_go "install or upgrade ${token} from the tap on this Mac"
     local tap_cask="${published_tap}/${token}" served="" attempt
     if "$this_build"; then
@@ -898,12 +921,13 @@ stage_reinstall() {
             brew update >/dev/null 2>&1 || true
             # The first line is "<name>: <version>", or "<name>: <installed> → <available>" when an upgrade is pending:
             # take the last version (with its ",<n>" for @dev).
-            served="$(brew info --cask "$tap_cask" 2>/dev/null | sed -n 1p | grep -oE '[0-9]+\.[0-9]+\.[0-9]+(,[0-9]+)?' | tail -n 1)"
-            [[ "$served" == "$published_cask_version" ]] && break
-            print_colored "$COLOR_YELLOW" "The tap serves ${served:-nothing} (waiting for ${published_cask_version}; try ${attempt} of 12)..."
+            # (|| true: a tap that does not serve the cask yet is a reason to wait, not to stop under pipefail.)
+            served="$(brew info --cask "$tap_cask" 2>/dev/null | sed -n 1p | { grep -oE '[0-9]+\.[0-9]+\.[0-9]+(,[0-9]+)?' || true; } | tail -n 1)"
+            [[ "$served" == "$expected_cask_version" ]] && break
+            print_colored "$COLOR_YELLOW" "The tap serves ${served:-nothing} for ${token} (waiting for ${expected_cask_version}; try ${attempt} of 12)..."
             sleep 10
         done
-        [[ "$served" == "$published_cask_version" ]] || die "the tap does not serve ${published_cask_version} after two minutes: is the tap pushed?"
+        [[ "$served" == "$expected_cask_version" ]] || die "the tap does not serve ${token} ${expected_cask_version} after two minutes: is the tap pushed?"
     else
         brew update >/dev/null 2>&1 || true
     fi
@@ -914,7 +938,7 @@ stage_reinstall() {
     done
     if [[ -z "$installed" ]]; then
         brew install --cask "$tap_cask"
-    elif "$this_build" && [[ "$installed" != "$published_cask_version" ]]; then
+    elif "$this_build" && [[ "$installed" != "$expected_cask_version" ]]; then
         brew upgrade --cask "$tap_cask"
     fi
     local prefix reported alias_reported completion_file

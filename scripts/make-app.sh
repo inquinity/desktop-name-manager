@@ -100,7 +100,7 @@ stamp_value() {
 if "$development"; then
     build_number="$(stamp_value build || "${repository_root}/scripts/build-id" --number)"
 elif [[ "$(stamp_value kind || true)" == "dev" ]]; then
-    build_number="$(stamp_value build)"
+    build_number="$(stamp_value build)" || { print_colored "$COLOR_RED" "The dev build's stamp has no build number."; exit 1; }
 else
     build_number="$("${repository_root}/scripts/build-num")"
 fi

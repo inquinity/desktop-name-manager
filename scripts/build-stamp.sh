@@ -49,18 +49,23 @@ usage() {
     print_colored "$COLOR_YELLOW" "Writes build.noindex/stamps/<name>.txt and prints the linker flags that embed it."
 }
 
+kinds_given=0
 while (($# > 0)); do
     case "$1" in
-        --release) kind="release"; shift ;;
+        --release) kind="release"; kinds_given=$((kinds_given + 1)); shift ;;
         --bump) bump=true; shift ;;
         --dev-build)
             [[ $# -ge 2 && "$2" =~ ^[0-9]+$ ]] || { print_colored "$COLOR_RED" "--dev-build needs a build number"; usage; exit 2; }
-            kind="dev"; dev_build="$2"; shift 2 ;;
+            kind="dev"; dev_build="$2"; kinds_given=$((kinds_given + 1)); shift 2 ;;
         -h|--help) usage; exit 0 ;;
         *) print_colored "$COLOR_RED" "Unknown option: $1"; usage; exit 2 ;;
     esac
 done
 
+if ((kinds_given > 1)); then
+    print_colored "$COLOR_RED" "--release and --dev-build do not go together."
+    exit 2
+fi
 if [[ "$kind" != "interim" && "$bump" == true ]]; then
     print_colored "$COLOR_RED" "A release or published dev build never bumps the build number: --bump does not go with --release or --dev-build."
     exit 2

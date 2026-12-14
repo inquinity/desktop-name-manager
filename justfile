@@ -106,7 +106,7 @@ release *args: _require-clean _require-notes
         fi
         n="$(scripts/build-id --bump --number)"
         git tag -s "dev-$v-$n" -m "Desktop Name Manager $v build $n (dev build)"
-        printf '\nTagged dev-%s-%s (signed). Checking the gates; then: just publish build --dev, notarize --dev, verify --dev, and push/draft/publish/cask with --dev --go\n\n' "$v" "$n"
+        printf '\nTagged dev-%s-%s (signed). Checking the gates; then: just publish build --dev, notarize --dev, verify --dev; push, draft, publish with --dev --go; cask --dev --go --tap DIR [--uninstall-first]; reinstall --dev --go\n\n' "$v" "$n"
         scripts/release.sh "$v" check --dev
         exit 0
     fi

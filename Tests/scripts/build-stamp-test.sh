@@ -104,6 +104,8 @@ expect_equal "a dev build carries its commit" "$(scratch_git rev-parse --short=7
 expect_equal "a dev build is never counted" "$reading_before" "$("${scratch}/scripts/build-id" --number)"
 status=0; stamp --dev-build 112 --bump || status=$?
 expect_equal "--dev-build and --bump do not go together" "2" "$status"
+status=0; stamp --dev-build 112 --release || status=$?
+expect_equal "--dev-build and --release do not go together" "2" "$status"
 status=0; stamp --dev-build || status=$?
 expect_equal "--dev-build needs a number" "2" "$status"
 status=0; stamp --dev-build abc || status=$?

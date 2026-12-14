@@ -48,8 +48,8 @@ downloaded back from the published release, compared with the one recorded at bu
 
 ## Tasks
 
-- [x] D1. `scripts/build-stamp.sh --dev-build <n>`, with tests (`tests/scripts/build-stamp-test.sh`).
-- [x] D2. `scripts/make-app.sh release` takes a dev build's stamped number, with a test (`tests/scripts/make-app-test.sh`).
+- [x] D1. `scripts/build-stamp.sh --dev-build <n>`, with tests (`Tests/scripts/build-stamp-test.sh`).
+- [x] D2. `scripts/make-app.sh release` takes a dev build's stamped number, with a test (`Tests/scripts/make-app-test.sh`).
 - [x] D3. `just release --dev`; `just publish <stage> --dev`.
 - [x] D4. `scripts/release.sh --dev` for every stage; the two-cask `cask` stage; `reinstall` puts back the removed cask.
 - [x] D5. The `@dev` cask template, `conflicts_with` in the release cask, the dev-build notes template.

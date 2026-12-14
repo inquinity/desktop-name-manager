@@ -72,8 +72,10 @@ just publish <stage> --dev [--go] ...         # the same stages for that tag; re
 scripts/release.sh <version> <stage> --dev [--dry-run] [--go] [--tap DIR] [--uninstall-first]
 ```
 
-`--dev` needs exactly one tag `dev-<version>-<n>` on HEAD; `<n>` is the build number. Output goes to
-`build.noindex/release-artifacts/dev-<version>-<n>/`; there is no gate record.
+`check`, `build` and `push` with `--dev` need exactly one tag `dev-<version>-<n>` on HEAD; `<n>` is the build number.
+The later stages take that tag if HEAD has it, else the highest-numbered `dev-<version>-*` tag, and say so. The commit a
+dev build shows is the tag's. Output goes to `build.noindex/release-artifacts/dev-<version>-<n>/`; there is no gate
+record.
 
 | Stage | With `--dev` |
 |---|---|
@@ -84,7 +86,7 @@ scripts/release.sh <version> <stage> --dev [--dry-run] [--go] [--tap DIR] [--uni
 | `draft` | A draft pre-release, `--latest=false`, titled "Desktop Name Manager <version> build <n> (dev build)", notes from `packaging/dev-build-notes.md.template` and `UNRELEASED.md`. |
 | `publish` | Public, still a pre-release; fails if GitHub does not report it as one. |
 | `cask` | Writes only `Casks/desktop-name-manager@dev.rb` (version `<version>,<n>`, the dev-build url). Refuses if `@dev` holds a higher build. |
-| `reinstall` | As for a release. |
+| `reinstall` | Puts back the cask the `cask` stage removed. If it removed none, it installs nothing (installing `@dev` would switch this Mac's track). |
 | `record` | Refused. |
 
 A release's `cask` stage writes both casks: `desktop-name-manager` at `<version>`, and `@dev` at `<version>,<n>` with
@@ -97,5 +99,11 @@ For both kinds, the `cask` stage:
 - audits in a temporary tap holding every cask of the tap and its `audit_exceptions/`, and audits the casks it writes;
 - install-tests the cask this build is published in;
 - with `--uninstall-first`, removes whichever of the two casks is installed, and records it in
-  `build.noindex/release-artifacts/cask-removed-for-test`. `reinstall` puts that cask back. If that is the other
-  track's cask, it is reinstalled as the tap serves it, so `reinstall` never switches this Mac's track.
+  `build.noindex/release-artifacts/cask-removed-for-test` (a run that removes nothing deletes an old record);
+- refuses to start while a temporary tap from an earlier run is left and dnm is installed, and says to delete the tap's
+  folder rather than `brew untap --force`, which would uninstall dnm.
+
+`reinstall` puts back the cask named in that record and never switches this Mac's track. If this build's `cask` stage
+wrote that cask (the release cask, or `@dev`, which a release also writes), it waits until the tap serves the version
+written and checks `dnm --version`, `desktop-name --version` and the app's version and build. Otherwise (the release
+cask, after a dev build) it reinstalls it as the tap serves it.
