@@ -99,7 +99,8 @@ For both kinds, the `cask` stage:
 - audits in a temporary tap holding every cask of the tap and its `audit_exceptions/`, and audits the casks it writes;
 - install-tests the cask this build is published in;
 - with `--uninstall-first`, removes whichever of the two casks is installed, and records it in
-  `build.noindex/release-artifacts/cask-removed-for-test` (a run that removes nothing deletes an old record);
+  `build.noindex/release-artifacts/cask-removed-for-test`; the record is kept when a later run finds nothing installed
+  (a failed run left it, and `reinstall` still has to put that cask back);
 - refuses to start while a temporary tap from an earlier run is left and dnm is installed, and says to delete the tap's
   folder rather than `brew untap --force`, which would uninstall dnm.
 

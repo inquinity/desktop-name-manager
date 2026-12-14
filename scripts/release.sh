@@ -752,8 +752,8 @@ stage_cask() {
     [[ -n "$installed_tokens" ]] && cask_installed_at_start=true
     [[ "$installed_tokens" != *$'\n'* ]] \
         || die "both ${cask_token} and ${dev_cask_token} are installed, which their conflicts_with should prevent: uninstall one first"
-    # A record left by an earlier run names a cask this run did not remove.
-    "$cask_installed_at_start" || rm -f "$removed_cask_record"
+    # A record left by a failed run is kept when nothing is installed: it names the cask that run removed, which the
+    # reinstall stage still has to put back. Uninstalling a cask below writes a new record.
     if "$cask_installed_at_start" && ! "$uninstall_first"; then
         die "${installed_tokens} is installed on this Mac, and the cask test would uninstall it. Run this stage again with --uninstall-first, push the tap, then run the reinstall stage."
     fi
@@ -835,6 +835,10 @@ stage_cask() {
         cask_uninstalled_for_test=true
         log_result "uninstalled ${installed_tokens} from this Mac for the cask test; run the reinstall stage after the tap is pushed"
     fi
+    # The install test needs each cask name in one tap only: the two casks name each other in conflicts_with without a
+    # tap, and brew refuses a name that two taps hold. The audit is done, so keep only the cask under test.
+    find "${local_tap}/Casks" -name '*.rb' ! -name "${published_cask}.rb" -delete
+    rm -rf "${local_tap}/audit_exceptions"
     brew install --cask "${temporary_tap}/${published_cask}"
     local prefix main_version alias_version
     prefix="$(brew --prefix)"
