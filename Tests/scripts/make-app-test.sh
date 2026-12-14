@@ -75,6 +75,23 @@ version_from_xcconfig() {
 release_version_is_committed() {
     [[ "$(dry_run_field version release)" == "$("${repository_root}/scripts/ver") build $("${repository_root}/scripts/build-num")" ]]
 }
+# A published dev build is packaged as a release bundle carrying the number stamped from its dev tag: a stand-in dnm
+# with a "kind=dev" stamp is enough for the dry run to read it.
+dev_build_takes_the_stamped_number() {
+    local scratch status=0
+    scratch="$(mktemp -d "${TMPDIR:-/tmp}/make-app-test.XXXXXX")"
+    printf 'version=%s\nbuild=4242\ncommit=1a2b3c4\ndirty=0\nkind=dev\n' "$("${repository_root}/scripts/ver")" >"${scratch}/stamp.txt"
+    printf 'int main(void) { return 0; }\n' >"${scratch}/main.c"
+    if clang -o "${scratch}/dnm" "${scratch}/main.c" -Wl,-sectcreate,__DNM,build,"${scratch}/stamp.txt" 2>/dev/null; then
+        [[ "$(dry_run_field version --build-directory "$scratch" release)" == "$("${repository_root}/scripts/ver") build 4242" ]] \
+            && [[ "$(dry_run_field "bundle id" --build-directory "$scratch" release)" == "com.altmansoftwaredesign.desktop-name-manager" ]] \
+            || status=1
+    else
+        status=1
+    fi
+    rm -rf "$scratch"
+    return "$status"
+}
 needs_a_configuration() { ! "$make_app" --dry-run >/dev/null 2>&1; }
 rejects_unknown_options() { ! "$make_app" --dry-run --sign debug >/dev/null 2>&1; }
 build_directory_is_used() {
@@ -96,6 +113,7 @@ check "--dev uses the development bundle ID" dev_bundle_id
 check "without --dev the release bundle ID is used" release_bundle_id
 check "a development bundle takes the current build number" version_from_xcconfig
 check "a release bundle takes the committed build number" release_version_is_committed
+check "a published dev build keeps the release bundle ID and takes its stamped number" dev_build_takes_the_stamped_number
 check "a configuration is required" needs_a_configuration
 check "an unknown option is refused" rejects_unknown_options
 check "--build-directory names where the executables are" build_directory_is_used

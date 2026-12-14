@@ -36,7 +36,7 @@ struct BuildStamp: Equatable {
     var isRelease: Bool
 
     /// Parses the stamp text: lines of `key=value` with keys `version` (x.y.z), `build` (a whole number), `commit`
-    /// (hex), `dirty` (0 or 1) and `kind` (`interim` or `release`).
+    /// (hex), `dirty` (0 or 1) and `kind` (`interim`, `dev` for a published dev build, or `release`).
     static func parse(_ text: String) -> BuildStamp? {
         var values: [String: String] = [:]
         for line in text.split(whereSeparator: \.isNewline) {

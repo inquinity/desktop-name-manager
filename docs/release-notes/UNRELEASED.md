@@ -7,4 +7,4 @@ scripts/compose-release-notes.sh builds <version>.md from this file; this commen
 are dropped.
 -->
 
-_(nothing yet)_
+- Dev builds: builds ahead of each release are now published as pre-releases and installed through their own cask, `desktop-name-manager@dev`, which follows whichever is newer, the latest dev build or the latest release. See "Dev builds" in the README.

@@ -3,13 +3,16 @@
 # Write the build stamp (which commit a build came from) and print the linker flags that put it into the
 # binary. Used by the justfile and the live-kit script, so `dnm --version` says exactly what you are testing.
 #
-# Usage: scripts/build-stamp.sh [--bump] [--release] [--help]
+# Usage: scripts/build-stamp.sh [--bump] [--release] [--dev-build N] [--help]
 #   (no option)  a development build: reported as "<version> build <n> · <commit>[+]", + for uncommitted
 #                changes to tracked files
 #   --bump       first count this build (`just build`, `just build-release` and the live kit do, so every build has
 #                its own number; `just test` and the dead-code scan do not). Version.xcconfig is never edited by a build.
 #   --release    a release build: reported as "<version> build <build>". Only the release procedure (spec 005) uses
 #                this; it never bumps (the release commit already holds the release's build number).
+#   --dev-build N  a published dev build (docs/RELEASING.md, "Dev track"): reported like a development build,
+#                "<version> build N · <commit>", where N is the number in its dev-<version>-N tag. Like a release it
+#                needs a clean tree and never bumps (`just release --dev` already counted it).
 # The version comes from Version.xcconfig; the build number is scripts/build-id's odometer.
 #
 # Prints the linker flags on standard output, one per line (so a path with spaces stays one argument);
@@ -39,9 +42,10 @@ repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 stamp_directory="${repository_root}/build.noindex/stamps"
 kind="interim"
 bump=false
+dev_build=""
 
 usage() {
-    print_colored "$COLOR_YELLOW" "Usage: scripts/build-stamp.sh [--bump] [--release] [--help]"
+    print_colored "$COLOR_YELLOW" "Usage: scripts/build-stamp.sh [--bump] [--release] [--dev-build N] [--help]"
     print_colored "$COLOR_YELLOW" "Writes build.noindex/stamps/<name>.txt and prints the linker flags that embed it."
 }
 
@@ -49,13 +53,16 @@ while (($# > 0)); do
     case "$1" in
         --release) kind="release"; shift ;;
         --bump) bump=true; shift ;;
+        --dev-build)
+            [[ $# -ge 2 && "$2" =~ ^[0-9]+$ ]] || { print_colored "$COLOR_RED" "--dev-build needs a build number"; usage; exit 2; }
+            kind="dev"; dev_build="$2"; shift 2 ;;
         -h|--help) usage; exit 0 ;;
         *) print_colored "$COLOR_RED" "Unknown option: $1"; usage; exit 2 ;;
     esac
 done
 
-if [[ "$kind" == "release" && "$bump" == true ]]; then
-    print_colored "$COLOR_RED" "A release build never bumps the build number: --bump and --release do not go together."
+if [[ "$kind" != "interim" && "$bump" == true ]]; then
+    print_colored "$COLOR_RED" "A release or published dev build never bumps the build number: --bump does not go with --release or --dev-build."
     exit 2
 fi
 
@@ -64,9 +71,9 @@ commit_id="$("${repository_root}/scripts/build-id" --commit)"
 commit="${commit_id%+}"
 dirty=0
 [[ "$commit_id" == *+ ]] && dirty=1
-# A release build must match its commit exactly, and nothing untracked may sit in the tree either.
-if [[ "$kind" == "release" && -n "$(git -C "$repository_root" status --porcelain)" ]]; then
-    print_colored "$COLOR_RED" "A release build must come from a clean tree."
+# A release or published dev build must match its commit exactly, and nothing untracked may sit in the tree either.
+if [[ "$kind" != "interim" && -n "$(git -C "$repository_root" status --porcelain)" ]]; then
+    print_colored "$COLOR_RED" "A ${kind} build must come from a clean tree."
     exit 1
 fi
 
@@ -76,6 +83,8 @@ fi
 version="$("${repository_root}/scripts/ver")"
 if [[ "$kind" == "release" ]]; then
     build="$("${repository_root}/scripts/build-id" --release --number)"
+elif [[ "$kind" == "dev" ]]; then
+    build="$dev_build"
 elif "$bump"; then
     build="$("${repository_root}/scripts/build-id" --bump --number)"
 else

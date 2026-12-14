@@ -77,11 +77,19 @@ version:
 bump segment:
     scripts/bump-version.sh {{ segment }}
 
-# Cut a release of the version in Version.xcconfig: take the odometer's next build number, compose the notes, commit
-# "Release <v> build <n>", make the signed tag, then check the gates. Pushes nothing.
-release: _require-clean _require-notes
+# Takes the odometer's next build number, composes the notes, commits "Release <v> build <n>", makes the signed tag,
+# then checks the gates. With --dev (docs/RELEASING.md, "Dev track"): only the signed tag dev-<v>-<n> on HEAD, no commit.
+# Cut a release of the version in Version.xcconfig, or with --dev tag a dev build; pushes nothing.
+release *args: _require-clean _require-notes
     #!/usr/bin/env bash
     set -euo pipefail
+    dev=false
+    for arg in {{ args }}; do
+        case "$arg" in
+            --dev) dev=true ;;
+            *) echo "unknown argument: $arg (the only one is --dev)" >&2; exit 2 ;;
+        esac
+    done
     v="$(scripts/ver)"
     latest="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sed 's/^v//' | sort -V | tail -n 1)"
     if [[ -n "$latest" ]]; then
@@ -89,6 +97,18 @@ release: _require-clean _require-notes
         if [[ "$latest" == "$v" || "$top" != "$v" ]]; then
             echo "target $v is not above the latest release v$latest: raise it with just bump <minor|major>" >&2; exit 1
         fi
+    fi
+    if [[ "$dev" == true ]]; then
+        # A dev build changes nothing in the tree: the tag alone records its version and build number.
+        existing="$(git tag --points-at HEAD --list "dev-$v-*")"
+        if [[ -n "$existing" ]]; then
+            echo "HEAD already carries the dev tag $existing: publish that, or commit something new" >&2; exit 1
+        fi
+        n="$(scripts/build-id --bump --number)"
+        git tag -s "dev-$v-$n" -m "Desktop Name Manager $v build $n (dev build)"
+        printf '\nTagged dev-%s-%s (signed). Checking the gates; then: just publish build --dev, notarize --dev, verify --dev, and push/draft/publish/cask with --dev --go\n\n' "$v" "$n"
+        scripts/release.sh "$v" check --dev
+        exit 0
     fi
     n="$(scripts/bump-version.sh build)"
     notes="docs/release-notes/$v.md"
@@ -102,7 +122,7 @@ release: _require-clean _require-notes
     printf '\nTagged v%s (signed). Checking the gates; then: just publish build, notarize, verify, and push/draft/publish/cask with --go\n\n' "$v"
     scripts/release.sh "$v" check
 
-# Run one stage of the release procedure for the version in Version.xcconfig (see scripts/release.sh --help).
+# Run one stage of the release procedure (see scripts/release.sh --help); add --dev for a published dev build.
 publish stage *args:
     scripts/release.sh "$(scripts/ver)" {{ stage }} {{ args }}
 

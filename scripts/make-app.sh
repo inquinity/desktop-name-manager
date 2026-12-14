@@ -83,23 +83,24 @@ bundle_id="$release_bundle_id"
 "$development" && bundle_id="${release_bundle_id}.dev"
 version="$("${repository_root}/scripts/ver")"
 # CFBundleVersion is the build number of what is packaged (docs/RELEASING.md). A development bundle takes the number
-# stamped into the dnm it packages (scripts/build-stamp.sh), else the clone's current reading; a release bundle is made
-# from the release commit, whose committed number is the release's.
-stamped_build_number() {
-    local binary="${build_directory}/dnm" section
+# stamped into the dnm it packages (scripts/build-stamp.sh), else the clone's current reading. A release bundle has the
+# release bundle ID and is made either from the release commit, whose committed number is the release's, or for a
+# published dev build (docs/RELEASING.md, "Dev track"; stamp kind "dev"), whose number is the one stamped from its tag.
+# stamp_value <key>: a value of the stamp in the dnm being packaged, or failure when there is no such stamp or key.
+stamp_value() {
+    local key=$1 binary="${build_directory}/dnm" section status=1
     [[ -f "$binary" ]] || return 1
     section="$(mktemp)"
     if segedit "$binary" -extract __DNM build "$section" 2>/dev/null; then
-        awk -F= '$1 == "build" { print $2; found = 1 } END { exit !found }' "$section"
-        local status=$?
-        rm -f "$section"
-        return "$status"
+        awk -F= -v key="$key" '$1 == key { print $2; found = 1 } END { exit !found }' "$section" && status=0
     fi
     rm -f "$section"
-    return 1
+    return "$status"
 }
 if "$development"; then
-    build_number="$(stamped_build_number || "${repository_root}/scripts/build-id" --number)"
+    build_number="$(stamp_value build || "${repository_root}/scripts/build-id" --number)"
+elif [[ "$(stamp_value kind || true)" == "dev" ]]; then
+    build_number="$(stamp_value build)"
 else
     build_number="$("${repository_root}/scripts/build-num")"
 fi
