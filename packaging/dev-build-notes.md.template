@@ -1,0 +1,29 @@
+A dev build of Desktop Name Manager, for testing ahead of the @VERSION@ release: @VERSION@ build @BUILD@, commit @COMMIT@.
+It is signed and notarized like a release, but it has not had a release's checks.
+
+@NOTES@
+
+## Install
+
+Dev builds come through their own cask, which replaces the release cask on this Mac:
+
+```sh
+brew uninstall --cask desktop-name-manager   # if the release is installed; your labels and settings stay
+brew install --cask inquinity/tap/desktop-name-manager@dev
+```
+
+`brew upgrade` then brings whichever is newer, the next dev build or the next release. To go back to releases only:
+`brew uninstall --cask desktop-name-manager@dev`, then `brew install --cask inquinity/tap/desktop-name-manager`.
+
+macOS 27 or later, Apple silicon only. Neither the app nor `dnm` ever connects to the network.
+
+- Version: @VERSION@ build @BUILD@; source commit: @COMMIT@ (tag `@TAG@`)
+- Toolchain: @TOOLCHAIN@
+
+## Verify the download
+
+```sh
+shasum -a 256 -c @ZIP@.sha256   # expects: @ZIP@: OK
+```
+
+SHA-256 of `@ZIP@`: `@SHA256@`.

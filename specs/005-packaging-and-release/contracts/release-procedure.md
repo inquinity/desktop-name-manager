@@ -1,7 +1,7 @@
 # Contract: `scripts/release.sh`
 
 ```text
-scripts/release.sh <version> <stage> [--dry-run] [--go] [--tap DIR] [--help]
+scripts/release.sh <version> <stage> [--dev] [--dry-run] [--go] [--tap DIR] [--uninstall-first] [--help]
 just release                                  # before the stages: new build number, notes, "Release X build N", signed tag
 just bump <major|minor|revision>              # raise the target above the latest release
 just publish <stage> [--go] ...          # a stage for the version in Version.xcconfig
@@ -58,5 +58,52 @@ usage (unknown stage or option, malformed version).
 ## Output
 
 Progress and results on standard output; errors on standard error. Nothing written outside
-`build.noindex/release-artifacts/<version>/`, the gate record, a temporary folder (removed on exit) and,
-for `cask`, the tap clone's `Casks/desktop-name-manager.rb`.
+`build.noindex/release-artifacts/<version>/` (`dev-<version>-<n>/` for a dev build, and the
+`cask-removed-for-test` note beside them), the gate record (releases only), a temporary folder (removed on exit) and,
+for `cask`, the tap clone's `Casks/desktop-name-manager.rb` and `Casks/desktop-name-manager@dev.rb`.
+
+## Published dev builds
+
+From [amendment-dev-track.md](../amendment-dev-track.md) (after 0.6.0), following `docs/RELEASING.md`, "Dev track":
+
+```text
+just release --dev                            # the signed tag dev-<version>-<n> on HEAD (no commit), then check --dev
+just publish <stage> --dev [--go] ...         # the same stages for that tag; record is refused
+scripts/release.sh <version> <stage> --dev [--dry-run] [--go] [--tap DIR] [--uninstall-first]
+```
+
+`check`, `build` and `push` with `--dev` need exactly one tag `dev-<version>-<n>` on HEAD; `<n>` is the build number.
+The later stages take that tag if HEAD has it, else the highest-numbered `dev-<version>-*` tag, and say so. The commit a
+dev build shows is the tag's. Output goes to `build.noindex/release-artifacts/dev-<version>-<n>/`; there is no gate
+record.
+
+| Stage | With `--dev` |
+|---|---|
+| `check` | Clean tree, the signed dev tag on HEAD, the version in `Version.xcconfig`, `UNRELEASED.md` composes, no GitHub release for the tag, live checks recorded, `Acknowledgements.md` current, tests, lint, dead-code scan. No release-commit, gate-record or maintainer gates. |
+| `build` | As for a release, stamped `--dev-build <n>`: `dnm --version` is `<version> build <n> · <commit>`; the app has the release bundle ID and `CFBundleVersion` `<n>`; the zip is `desktop-name-manager-<version>-<n>-arm64.zip`. |
+| `notarize`, `verify` | As for a release. |
+| `push` | The tag alone, never `main`. |
+| `draft` | A draft pre-release, `--latest=false`, titled "Desktop Name Manager <version> build <n> (dev build)", notes from `packaging/dev-build-notes.md.template` and `UNRELEASED.md`. |
+| `publish` | Public, still a pre-release; fails if GitHub does not report it as one. |
+| `cask` | Writes only `Casks/desktop-name-manager@dev.rb` (version `<version>,<n>`, the dev-build url). Refuses if `@dev` holds a higher build. |
+| `reinstall` | Puts back the cask the `cask` stage removed. If it removed none, it installs nothing (installing `@dev` would switch this Mac's track). |
+| `record` | Refused. |
+
+A release's `cask` stage writes both casks: `desktop-name-manager` at `<version>`, and `@dev` at `<version>,<n>` with
+the release url, unless `@dev` holds a higher build number (then it is left and the stage says so).
+
+For both kinds, the `cask` stage:
+
+- takes the casks' SHA-256 from the zip downloaded back from the published release, and stops if it differs from the
+  one recorded at build time;
+- audits in a temporary tap holding every cask of the tap and its `audit_exceptions/`, and audits the casks it writes;
+- install-tests the cask this build is published in;
+- with `--uninstall-first`, removes whichever of the two casks is installed, and records it in
+  `build.noindex/release-artifacts/cask-removed-for-test` (a run that removes nothing deletes an old record);
+- refuses to start while a temporary tap from an earlier run is left and dnm is installed, and says to delete the tap's
+  folder rather than `brew untap --force`, which would uninstall dnm.
+
+`reinstall` puts back the cask named in that record and never switches this Mac's track. If this build's `cask` stage
+wrote that cask (the release cask, or `@dev`, which a release also writes), it waits until the tap serves the version
+written and checks `dnm --version`, `desktop-name --version` and the app's version and build. Otherwise (the release
+cask, after a dev build) it reinstalls it as the tap serves it.

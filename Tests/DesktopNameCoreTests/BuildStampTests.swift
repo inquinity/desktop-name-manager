@@ -8,6 +8,10 @@ import Testing
         #expect(stamp == BuildStamp(version: "0.1.0", build: "1", commit: "9398ae4", dirty: true, isRelease: false))
         #expect(BuildStamp.parse("version=1.2.3\nbuild=17\ncommit=abc123\ndirty=0\nkind=release")?.isRelease == true)
         #expect(BuildStamp.parse("version=1.2.3\nbuild=1700\ncommit=abc123\ndirty=0\nkind=interim")?.build == "1700")
+        // A published dev build (scripts/build-stamp.sh --dev-build) is not a release: it shows its commit.
+        let dev = try #require(BuildStamp.parse("version=0.6.1\nbuild=112\ncommit=1a2b3c4\ndirty=0\nkind=dev"))
+        #expect(!dev.isRelease)
+        #expect(DesktopNameCoreInfo.displayVersion(stamp: dev) == "0.6.1 build 112 · 1a2b3c4")
     }
 
     @Test(arguments: ["", "commit=\n", "version=0.1.0\nbuild=1\ncommit=not-hex!\n", "build=1\ncommit=abc\n",

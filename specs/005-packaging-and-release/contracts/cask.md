@@ -35,3 +35,22 @@ refuses to run while the cask is installed on that Mac.
 The zip holds `Desktop Name Manager.app` (with `dnm` in `Contents/Helpers/`), and the cask has `app "Desktop Name
 Manager.app"`, `binary "#{appdir}/Desktop Name Manager.app/Contents/Helpers/dnm"` and the same with `target:
 "desktop-name"`, besides the completion stanzas. Still no `zap`.
+
+The release cask also has `conflicts_with cask: "desktop-name-manager@dev"` (from the dev track, below).
+
+## The `desktop-name-manager@dev` cask
+
+From [amendment-dev-track.md](../amendment-dev-track.md). Rendered from `packaging/desktop-name-manager@dev.rb.template`
+into `Casks/desktop-name-manager@dev.rb` by a release's `cask` stage and by a dev build's (`--dev`). It is the release
+cask with these differences:
+
+| Stanza | Value | Why |
+|---|---|---|
+| `version` | `<version>,<build>` | a dev build and the release of the same version differ, so `brew upgrade` moves between them |
+| `url` | after a release: `.../download/v#{version.csv.first}/desktop-name-manager-#{version.csv.first}-arm64.zip`; after a dev build: `.../download/dev-#{version.csv.first}-#{version.csv.second}/desktop-name-manager-#{version.csv.first}-#{version.csv.second}-arm64.zip` | both interpolate the version, as Homebrew's audit requires |
+| `desc` | the release cask's, with "(dev builds)" | |
+| `livecheck` | `skip` | no livecheck can produce `<version>,<build>`; the release stages write the cask |
+| `conflicts_with` | `cask: "desktop-name-manager"` | both install the same app with the same bundle ID |
+
+The tap lists it as `"any"` in `audit_exceptions/github_prerelease_allowlist.json`, because it points at a pre-release
+or a full release in turn. Like the release cask it has no `zap` stanza.

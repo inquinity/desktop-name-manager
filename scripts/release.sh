@@ -9,11 +9,17 @@
 # "Release X build N" commit, signed tag), `just publish <stage>` runs these stages for it, and `record`
 # finally moves Version.xcconfig to the next revision.
 #
+# --dev runs the same stages for a published dev build (docs/RELEASING.md, "Dev track"): named by the signed tag
+# dev-<version>-<n> that `just release --dev` put on HEAD, built, signed and notarized like a release but stamped as a
+# dev build (it shows its commit), published as a GitHub pre-release that is never Latest, pushed as the tag alone,
+# and written only into the desktop-name-manager@dev cask. A release's cask stage writes @dev too, so dev-track Macs
+# move on to the release. A dev build has no gate record, and record is not used for it.
+#
 # Nothing is published, pushed or changed in the tap unless that stage is run with --go. Credentials
 # (SIGNING_IDENTITY, NOTARY_PROFILE) come from scripts/local-secret: the environment, else the local, git-ignored
 # Secrets.xcconfig; the identity can also be found in the keychain. No default, and never printed.
 #
-# Usage: scripts/release.sh <version> <stage> [--dry-run] [--go] [--tap DIR] [--uninstall-first] [--help]
+# Usage: scripts/release.sh <version> <stage> [--dev] [--dry-run] [--go] [--tap DIR] [--uninstall-first] [--help]
 
 set -euo pipefail
 
@@ -37,11 +43,14 @@ print_colored() {
 repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 release_repository="inquinity/desktop-name-manager"
 temporary_tap="dnmrelease/check"
-real_cask="inquinity/tap/desktop-name-manager"
+cask_token="desktop-name-manager"
+dev_cask_token="desktop-name-manager@dev"
+published_tap="inquinity/tap"
 stages="check build notarize verify push draft publish cask reinstall record"
 
 version=""
 stage=""
+dev=false
 dry_run=false
 go=false
 uninstall_first=false
@@ -50,7 +59,7 @@ temporary_directory=""
 unmet_gates=0
 
 usage() {
-    print_colored "$COLOR_YELLOW" "Usage: scripts/release.sh <version> <stage> [--dry-run] [--go] [--tap DIR] [--uninstall-first] [--help]"
+    print_colored "$COLOR_YELLOW" "Usage: scripts/release.sh <version> <stage> [--dev] [--dry-run] [--go] [--tap DIR] [--uninstall-first] [--help]"
     print_colored "$COLOR_YELLOW" "Stages, in order: ${stages}"
     print_colored "$COLOR_YELLOW" "  check     the gates (clean tree, signed tag on HEAD, version, tests, outskirts, live checks, reviews)"
     print_colored "$COLOR_YELLOW" "  build     release build, binary checks, signing, zip and SHA-256"
@@ -59,9 +68,12 @@ usage() {
     print_colored "$COLOR_YELLOW" "  push      push main and the tag to origin (needs --go)"
     print_colored "$COLOR_YELLOW" "  draft     create a draft GitHub release (needs --go)"
     print_colored "$COLOR_YELLOW" "  publish   make the draft public (needs --go)"
-    print_colored "$COLOR_YELLOW" "  cask      test the cask in a temporary local tap, write it into --tap DIR (needs --go); never pushes"
-    print_colored "$COLOR_YELLOW" "  reinstall put the cask back on this Mac from the tap, once the tap serves this version (needs --go)"
-    print_colored "$COLOR_YELLOW" "  record    append the procedure log to the gate record and start the next revision"
+    print_colored "$COLOR_YELLOW" "  cask      audit and test the casks in a temporary local tap, write them into --tap DIR (needs --go); never pushes"
+    print_colored "$COLOR_YELLOW" "            a release writes ${cask_token} and ${dev_cask_token}; a dev build only ${dev_cask_token}"
+    print_colored "$COLOR_YELLOW" "  reinstall put back the cask the cask stage removed, once the tap serves it (needs --go)"
+    print_colored "$COLOR_YELLOW" "  record    append the procedure log to the gate record and start the next revision (not for --dev)"
+    print_colored "$COLOR_YELLOW" "  --dev     a published dev build, named by the signed tag dev-<version>-<n> on HEAD (just release --dev):"
+    print_colored "$COLOR_YELLOW" "            a pre-release, never Latest; push sends the tag alone; cask writes only ${dev_cask_token}"
     print_colored "$COLOR_YELLOW" "  --uninstall-first  with cask: uninstall the cask installed on this Mac for the test (reinstall restores it)"
     print_colored "$COLOR_YELLOW" "  --dry-run  with check or build: list every unmet gate, sign ad hoc if no identity is set, send nothing"
     print_colored "$COLOR_YELLOW" "Credentials: SIGNING_IDENTITY and NOTARY_PROFILE, from the environment or the git-ignored Secrets.xcconfig"
@@ -83,6 +95,7 @@ cleanup() {
 
 while (($# > 0)); do
     case "$1" in
+        --dev) dev=true; shift ;;
         --dry-run) dry_run=true; shift ;;
         --go) go=true; shift ;;
         --tap) tap_directory="${2:?--tap needs a folder}"; shift 2 ;;
@@ -102,17 +115,45 @@ done
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "the version must look like 1.2.3, not \"${version}\"" 2
 [[ " ${stages} " == *" ${stage} "* ]] || die "unknown stage \"${stage}\"; stages: ${stages}" 2
 
-tag="v${version}"
-# The release commit holds the release's build number; read it from HEAD, which is what gets built and tagged.
-build_number="$(git -C "$repository_root" show HEAD:Version.xcconfig \
-    | awk -F' *= *' '$1 == "CURRENT_PROJECT_VERSION" { print $2; exit }')"
-[[ "$build_number" =~ ^[0-9]+$ ]] || die "no build number in Version.xcconfig at HEAD"
-# What a release build of this version prints for --version.
-release_display="${version} build ${build_number}"
-release_subject="Release ${version} build ${build_number}"
+if "$dev"; then
+    [[ "$stage" != "record" ]] || die "record is not used for a dev build: the target version does not move" 2
+    # A published dev build is named by its signed tag dev-<version>-<n>; <n> is its build number. check, build and push
+    # need it on HEAD (just release --dev put it there). The later stages may run after HEAD has moved on: they take
+    # the tag on HEAD if there is one, else the highest-numbered dev-<version>-* tag, and say which.
+    dev_tags="$(git -C "$repository_root" tag --points-at HEAD --list "dev-${version}-*")"
+    if [[ -z "$dev_tags" && " check build push " != *" ${stage} "* ]]; then
+        dev_tags="$(git -C "$repository_root" tag --list "dev-${version}-*" | sort -t- -k3,3n | tail -n 1)"
+        [[ -z "$dev_tags" ]] || print_colored "$COLOR_YELLOW" "No dev tag on HEAD: using ${dev_tags}, the highest for ${version}."
+    fi
+    [[ -n "$dev_tags" && "$dev_tags" != *$'\n'* ]] \
+        || die "a --dev ${stage} needs exactly one tag dev-${version}-<n> on HEAD: run just release --dev first"
+    [[ "$dev_tags" =~ ^dev-[0-9]+\.[0-9]+\.[0-9]+-([0-9]+)$ ]] || die "${dev_tags} is not a dev-<version>-<n> tag"
+    build_number="${BASH_REMATCH[1]}"
+    tag="$dev_tags"
+    # What the dev build prints for --version: like any dev build, with its commit (scripts/build-stamp.sh --dev-build,
+    # from a clean tree, so never with "+"). Taken from the tag, so a later edit or a moved HEAD does not change it.
+    release_display="${version} build ${build_number} · $(git -C "$repository_root" rev-parse --short=7 "${tag}^{commit}")"
+    release_subject=""
+    release_title="Desktop Name Manager ${version} build ${build_number} (dev build)"
+    # The cask this build is published in.
+    published_cask="$dev_cask_token"
+    artifact_directory="${repository_root}/build.noindex/release-artifacts/${tag}"
+    zip_name="desktop-name-manager-${version}-${build_number}-arm64.zip"
+else
+    tag="v${version}"
+    # The release commit holds the release's build number; read it from HEAD, which is what gets built and tagged.
+    build_number="$(git -C "$repository_root" show HEAD:Version.xcconfig \
+        | awk -F' *= *' '$1 == "CURRENT_PROJECT_VERSION" { print $2; exit }')"
+    [[ "$build_number" =~ ^[0-9]+$ ]] || die "no build number in Version.xcconfig at HEAD"
+    # What a release build of this version prints for --version.
+    release_display="${version} build ${build_number}"
+    release_subject="Release ${version} build ${build_number}"
+    release_title="Desktop Name Manager ${version}"
+    published_cask="$cask_token"
+    artifact_directory="${repository_root}/build.noindex/release-artifacts/${version}"
+    zip_name="desktop-name-manager-${version}-arm64.zip"
+fi
 notes_file="${repository_root}/docs/release-notes/${version}.md"
-artifact_directory="${repository_root}/build.noindex/release-artifacts/${version}"
-zip_name="desktop-name-manager-${version}-arm64.zip"
 app_name="Desktop Name Manager.app"
 payload="${artifact_directory}/payload"
 zip_path="${artifact_directory}/${zip_name}"
@@ -130,7 +171,8 @@ mkdir -p "$artifact_directory"
 temporary_directory="$(mktemp -d "${TMPDIR:-/tmp}/dnm-release.XXXXXX")"
 trap cleanup EXIT
 
-[[ -f "$gate_record" ]] || die "no gate record for ${version}: create ${gate_record#"${repository_root}"/} first"
+# A dev build has no gate record: its procedure log stays in its artifact folder.
+"$dev" || [[ -f "$gate_record" ]] || die "no gate record for ${version}: create ${gate_record#"${repository_root}"/} first"
 
 # --- Helpers ---------------------------------------------------------------------------------------
 
@@ -196,6 +238,8 @@ head_is_release_commit() { [[ "$(git log -1 --format=%s)" == "$release_subject" 
 
 release_notes_exist() { [[ -s "$notes_file" ]]; }
 
+unreleased_notes_compose() { scripts/compose-release-notes.sh --check >/dev/null 2>&1; }
+
 version_is_unreleased() { ! gh release view "$tag" --repo "$release_repository" >/dev/null 2>&1; }
 
 tests_pass() { just test >"${temporary_directory}/test.log" 2>&1; }
@@ -256,8 +300,14 @@ stage_check() {
     gate "the working tree is clean" tree_is_clean
     gate "${tag} is a signed, annotated tag on HEAD" tag_is_signed_on_head
     gate "${version} is the version in Version.xcconfig (found $(source_version))" version_matches_source
-    gate "HEAD is the release commit \"${release_subject}\"" head_is_release_commit
-    gate "docs/release-notes/${version}.md exists" release_notes_exist
+    if "$dev"; then
+        # A dev build may come from any commit, and its notes are composed from UNRELEASED.md, which stays.
+        print_colored "$COLOR_YELLOW" "NOTE  dev build from $(git rev-parse --abbrev-ref HEAD) at $(git rev-parse --short HEAD)"
+        gate "docs/release-notes/UNRELEASED.md composes" unreleased_notes_compose
+    else
+        gate "HEAD is the release commit \"${release_subject}\"" head_is_release_commit
+        gate "docs/release-notes/${version}.md exists" release_notes_exist
+    fi
     if "$dry_run"; then
         print_colored "$COLOR_YELLOW" "SKIP  no GitHub release ${tag} yet (dry run: not asked)"
     else
@@ -265,7 +315,9 @@ stage_check() {
     fi
     gate "live checks are recorded for macOS 27" live_checks_recorded
     gate "Acknowledgements.md is up to date (license check)" acknowledgements_current
-    gate "every maintainer gate in ${gate_record#"${repository_root}"/} is checked" maintainer_gates_checked
+    if ! "$dev"; then
+        gate "every maintainer gate in ${gate_record#"${repository_root}"/} is checked" maintainer_gates_checked
+    fi
     gate "just test passes" tests_pass
     gate "just lint passes (shellcheck, and the shared files are current)" lint_passes
     gate "just dead-code finds no unused code" dead_code_is_clean
@@ -296,15 +348,17 @@ stage_build() {
         tree_is_clean || die "the working tree is not clean: a release build comes from the tagged commit alone, so commit or discard the changes and retry"
         tag_is_signed_on_head || die "${tag} is not a signed tag on HEAD: run the check stage again"
     fi
-    local stamp_option="--release" expected_version="$release_display"
+    local stamp_options=(--release) expected_version="$release_display"
+    "$dev" && stamp_options=(--dev-build "$build_number")
     if "$dry_run" && ! tree_is_clean; then
-        stamp_option=""
+        stamp_options=()
         expected_version=""
         print_colored "$COLOR_YELLOW" "Dirty tree: building with an interim stamp for the dry run."
     fi
-    # Captured first, so a refused stamp stops the stage with its own message.
+    # Captured first, so a refused stamp stops the stage with its own message. (The empty-array form keeps bash 3.2
+    # from treating an empty array as unset under set -u.)
     local stamp_output stamp_flags=() stamp_flag
-    stamp_output="$(scripts/build-stamp.sh ${stamp_option:+"$stamp_option"})" || die "the build stamp was refused (see above)"
+    stamp_output="$(scripts/build-stamp.sh ${stamp_options[@]+"${stamp_options[@]}"})" || die "the build stamp was refused (see above)"
     while IFS= read -r stamp_flag; do
         stamp_flags+=("$stamp_flag")
     done <<<"$stamp_output"
@@ -339,6 +393,12 @@ stage_build() {
     fi
     [[ "$(plutil -extract CFBundleShortVersionString raw -o - "${app}/Contents/Info.plist")" == "$version" ]] \
         || die "the app's Info.plist does not carry version ${version}"
+    if [[ -n "$expected_version" ]]; then
+        [[ "$(plutil -extract CFBundleVersion raw -o - "${app}/Contents/Info.plist")" == "$build_number" ]] \
+            || die "the app's Info.plist does not carry build ${build_number}"
+        [[ "$(plutil -extract CFBundleIdentifier raw -o - "${app}/Contents/Info.plist")" == "com.altmansoftwaredesign.desktop-name-manager" ]] \
+            || die "the app does not carry the release bundle identifier"
+    fi
     log_result "built dnm ${reported_version} for $(lipo -archs "$binary") and the app"
     generate_completion_files "$binary" "$payload"
 
@@ -484,22 +544,41 @@ stage_verify() {
 }
 
 render_release_notes() {
-    local notes="${artifact_directory}/release-notes.md" sha
+    local notes="${artifact_directory}/release-notes.md" sha template="packaging/release-notes.md.template"
     sha="$(recorded_sha256)"
-    [[ -s "$notes_file" ]] || die "docs/release-notes/${version}.md is missing: run just release first"
-    local body toolchain commit
+    local body toolchain commit composed
+    if "$dev"; then
+        # A dev build's notes are composed from UNRELEASED.md, which stays where it is.
+        template="packaging/dev-build-notes.md.template"
+        composed="${temporary_directory}/composed-notes.md"
+        scripts/compose-release-notes.sh --version "$version" --name "Desktop Name Manager" >"$composed" \
+            || die "the notes in docs/release-notes/UNRELEASED.md do not compose"
+    else
+        [[ -s "$notes_file" ]] || die "docs/release-notes/${version}.md is missing: run just release first"
+        composed="$notes_file"
+    fi
     # The composed notes without their title (GitHub shows the release title).
-    body="$(sed '1{/^# /d;}' "$notes_file" | sed '/./,$!d')"
+    body="$(sed '1{/^# /d;}' "$composed" | sed '/./,$!d')"
     toolchain="$(swift --version 2>&1 | head -n 1)"
     commit="$(git rev-parse --short "${tag}^{commit}")"
     NOTES="$body" TOOLCHAIN="$toolchain" COMMIT="$commit" SHA="$sha" VERSION="$version" BUILD="$build_number" \
+        TAG="$tag" ZIP="$zip_name" \
         perl -0pe 's/\@NOTES\@/$ENV{NOTES}/g; s/\@TOOLCHAIN\@/$ENV{TOOLCHAIN}/g; s/\@COMMIT\@/$ENV{COMMIT}/g;
-                   s/\@SHA256\@/$ENV{SHA}/g; s/\@BUILD\@/$ENV{BUILD}/g; s/\@VERSION\@/$ENV{VERSION}/g' \
-        packaging/release-notes.md.template >"$notes"
+                   s/\@SHA256\@/$ENV{SHA}/g; s/\@BUILD\@/$ENV{BUILD}/g; s/\@VERSION\@/$ENV{VERSION}/g;
+                   s/\@TAG\@/$ENV{TAG}/g; s/\@ZIP\@/$ENV{ZIP}/g' \
+        "$template" >"$notes"
     printf "%s" "$notes"
 }
 
 stage_push() {
+    if "$dev"; then
+        require_go "push the tag ${tag} to origin (not main)"
+        tag_is_signed_on_head || die "${tag} is not a signed tag on HEAD: run just release --dev first"
+        # A dev build may come from any branch; pushing its tag publishes that commit, and nothing else.
+        git push origin "refs/tags/${tag}"
+        log_result "pushed ${tag} to origin (the tag alone)"
+        return 0
+    fi
     require_go "push main and the tag ${tag} to origin"
     tag_is_signed_on_head || die "${tag} is not a signed tag on HEAD: run just release first"
     [[ "$(git rev-parse --abbrev-ref HEAD)" == "main" ]] || die "not on main"
@@ -509,7 +588,9 @@ stage_push() {
 }
 
 stage_draft() {
-    require_go "create a DRAFT release ${tag} on ${release_repository} with ${zip_name} and its .sha256 (not public)"
+    local kind_note=""
+    "$dev" && kind_note=", marked as a pre-release that is never Latest"
+    require_go "create a DRAFT release ${tag} on ${release_repository} with ${zip_name} and its .sha256 (not public)${kind_note}"
     require_command gh
     require_file "$zip_path" build
     grep -q "Accepted" "${artifact_directory}/notarization.json" 2>/dev/null || die "the zip is not notarized: run notarize and verify first"
@@ -519,13 +600,20 @@ stage_draft() {
         || die "this zip was not verified: run verify first"
     local notes
     notes="$(render_release_notes)"
+    local kind_options=()
+    "$dev" && kind_options=(--prerelease --latest=false)
     gh release create "$tag" "$zip_path" "${zip_path}.sha256" --repo "$release_repository" --draft --verify-tag \
-        --title "Desktop Name Manager ${version}" --notes-file "$notes"
-    log_result "draft release ${tag} created"
+        ${kind_options[@]+"${kind_options[@]}"} --title "$release_title" --notes-file "$notes"
+    log_result "draft release ${tag} created${kind_note}"
 }
 
 stage_publish() {
-    require_go "check the draft ${tag}'s download against the recorded SHA-256, then make the release PUBLIC"
+    local kind_note="" kind_options=()
+    if "$dev"; then
+        kind_note=" as a pre-release, never Latest"
+        kind_options=(--prerelease --latest=false)
+    fi
+    require_go "check the draft ${tag}'s download against the recorded SHA-256, then make the release PUBLIC${kind_note}"
     require_command gh
     local is_draft
     is_draft="$(gh release view "$tag" --repo "$release_repository" --json isDraft -q .isDraft 2>/dev/null)" \
@@ -535,8 +623,12 @@ stage_publish() {
     gh release download "$tag" --repo "$release_repository" --pattern "$zip_name" --dir "$downloaded"
     [[ "$(shasum -a 256 "${downloaded}/${zip_name}" | awk '{print $1}')" == "$(recorded_sha256)" ]] \
         || die "the draft's ${zip_name} does not match the recorded SHA-256"
-    gh release edit "$tag" --repo "$release_repository" --draft=false --verify-tag
-    log_result "release ${tag} published"
+    gh release edit "$tag" --repo "$release_repository" --draft=false --verify-tag ${kind_options[@]+"${kind_options[@]}"}
+    if "$dev"; then
+        [[ "$(gh release view "$tag" --repo "$release_repository" --json isPrerelease -q .isPrerelease)" == "true" ]] \
+            || die "${tag} was published but is not a pre-release: mark it as one on GitHub now"
+    fi
+    log_result "release ${tag} published${kind_note}"
 }
 
 # Shell completions (spec 007), generated by the binary being released so they always match it: a zsh file per
@@ -567,23 +659,49 @@ generate_completion_files() {
     log_result "completions: zsh (dnm, desktop-name) and bash files generated, registered and syntax-checked"
 }
 
+# Two casks (docs/RELEASING.md, "Dev track"). The release cask's version is <version>; @dev's is <version>,<n>, so a dev
+# build of a version and that version's release differ and `brew upgrade` moves between them. @dev's url line has two
+# forms, both interpolated from the version (Homebrew's audit treats a literal url as unversioned).
+dev_cask_release_url="https://github.com/${release_repository}/releases/download/v#{version.csv.first}/desktop-name-manager-#{version.csv.first}-arm64.zip"
+dev_cask_dev_url="https://github.com/${release_repository}/releases/download/dev-#{version.csv.first}-#{version.csv.second}/desktop-name-manager-#{version.csv.first}-#{version.csv.second}-arm64.zip"
+# The SHA-256 the casks get: of the asset downloaded back from the published release (set by the cask stage).
+cask_sha256=""
+# Which cask the cask stage uninstalled from this Mac for its test, so the reinstall stage puts back that one.
+removed_cask_record="${repository_root}/build.noindex/release-artifacts/cask-removed-for-test"
+
+# render_cask <template> <output> <cask version> [<url>]: a cask from its template, with dnm's own Accessibility note.
 render_cask() {
-    local cask="${artifact_directory}/desktop-name-manager.rb" scope
+    local template=$1 output=$2 cask_version=$3 url=${4:-} scope
     # The Accessibility note shown by dnm itself (security plan S1).
     scope="$(sed -n 's/.*public static let accessibilityScope = "\(.*\)"$/\1/p' Sources/DesktopNameCore/Operations/About.swift)"
     [[ -n "$scope" ]] || die "cannot read About.accessibilityScope for the cask caveats"
-    SCOPE="$scope" SHA="$(recorded_sha256)" VERSION="$version" \
-        perl -0pe 's/\@ACCESSIBILITY_SCOPE\@/$ENV{SCOPE}/g; s/\@SHA256\@/$ENV{SHA}/g; s/\@VERSION\@/$ENV{VERSION}/g' \
-        packaging/desktop-name-manager.rb.template >"$cask"
-    grep -q '^ *zap ' "$cask" && die "the cask must not have a zap stanza"
-    printf "%s" "$cask"
+    [[ -n "$cask_sha256" ]] || die "no SHA-256 of the published download to put in the cask"
+    SCOPE="$scope" SHA="$cask_sha256" VERSION="$cask_version" URL="$url" \
+        perl -0pe 's/\@ACCESSIBILITY_SCOPE\@/$ENV{SCOPE}/g; s/\@SHA256\@/$ENV{SHA}/g; s/\@VERSION\@/$ENV{VERSION}/g;
+                   s/\@URL\@/$ENV{URL}/g' \
+        "$template" >"$output"
+    if grep -q '^ *zap ' "$output"; then die "$(basename "$output") must not have a zap stanza"; fi
+    if grep -q '@[A-Z0-9_]*@' "$output"; then die "$(basename "$output") still has a placeholder"; fi
+}
+
+# The build number in a @dev cask's version (<version>,<n>), or nothing.
+dev_cask_build() {
+    sed -n 's/^[[:space:]]*version "[^",]*,\([0-9][0-9]*\)".*/\1/p' "$1" | head -n 1
 }
 
 brew_has_trust() { brew help trust >/dev/null 2>&1; }
 
-# True when some version of the cask is installed on this Mac (the Caskroom has a folder for its name). Homebrew
-# matches an installed cask to a tap by name only, so this is the same whichever tap holds a cask of that name.
-cask_is_installed() { [[ -d "$(brew --caskroom)/desktop-name-manager" ]]; }
+# The casks of dnm installed on this Mac, one per line: the Caskroom has a folder for each installed cask's name.
+# Homebrew matches an installed cask to a tap by name only, so this is the same whichever tap holds it.
+installed_cask_tokens() {
+    local caskroom token
+    caskroom="$(brew --caskroom)"
+    for token in "$cask_token" "$dev_cask_token"; do
+        if [[ -d "${caskroom}/${token}" ]]; then printf '%s\n' "$token"; fi
+    done
+}
+
+any_cask_installed() { [[ -n "$(installed_cask_tokens)" ]]; }
 
 cask_installed_at_start=false
 cask_uninstalled_for_test=false
@@ -593,8 +711,8 @@ cask_uninstalled_for_test=false
 # UNINSTALLS any installed cask of the same name (it is matched to the tap by name): that is wanted for the test's
 # own install, but never for the user's real installation, so in that case the tap is left in place and said so.
 remove_temporary_tap() {
-    if "$cask_installed_at_start" && ! "$cask_uninstalled_for_test" && cask_is_installed; then
-        print_colored "$COLOR_YELLOW" "Left the temporary tap ${temporary_tap} in place: untapping it would uninstall the installed dnm. Remove it later with: brew untap --force ${temporary_tap} (and brew untrust --tap ${temporary_tap})."
+    if "$cask_installed_at_start" && ! "$cask_uninstalled_for_test" && any_cask_installed; then
+        print_colored "$COLOR_YELLOW" "Left the temporary tap ${temporary_tap} in place: untapping it would uninstall the installed dnm. Remove it later by deleting its folder, $(brew --repository "$temporary_tap"), then: brew untrust --tap ${temporary_tap} (never brew untap --force while dnm is installed)."
         return 0
     fi
     brew untap --force "$temporary_tap" >/dev/null 2>&1 || true
@@ -613,58 +731,111 @@ cask_stage_exit() {
     local exit_status=$?
     remove_temporary_tap
     if "$cask_uninstalled_for_test" && ((exit_status != 0)); then
-        print_colored "$COLOR_RED" "The cask test failed after dnm was uninstalled from this Mac. To get the published version back: brew install --cask inquinity/tap/desktop-name-manager"
+        print_colored "$COLOR_RED" "The cask test failed after dnm was uninstalled from this Mac. To get it back: brew install --cask ${published_tap}/$(cat "$removed_cask_record" 2>/dev/null || printf '%s' "$cask_token")"
     fi
     cleanup
 }
 
 stage_cask() {
-    require_go "test the cask in a temporary local tap (${temporary_tap}), then write Casks/desktop-name-manager.rb into the tap clone given with --tap"
+    local written_note="Casks/${dev_cask_token}.rb"
+    "$dev" || written_note="Casks/${cask_token}.rb and Casks/${dev_cask_token}.rb"
+    require_go "audit ${written_note} and test ${published_cask} in a temporary local tap (${temporary_tap}), then write ${written_note} into the tap clone given with --tap"
     require_command brew
-    [[ -n "$tap_directory" && -d "${tap_directory}/Casks" ]] || die "--tap must name the local clone of the tap (a folder with Casks/)"
-    # The test below installs and then uninstalls a cask with the same name, which would remove an installation
-    # of dnm from this Mac (it did, for 0.1.1). Refuse unless --uninstall-first says that is intended; the
-    # reinstall stage puts it back once the tap is pushed.
-    local cask_installed=false
-    cask_is_installed && cask_installed=true
-    cask_installed_at_start=$cask_installed
-    if "$cask_installed" && ! "$uninstall_first"; then
-        die "desktop-name-manager is installed on this Mac, and the cask test would uninstall it. Run this stage again with --uninstall-first, push the tap, then run the reinstall stage."
+    require_command gh
+    [[ -n "$tap_directory" && -f "${tap_directory}/Casks/${cask_token}.rb" ]] \
+        || die "--tap must name the local clone of the tap (a folder with Casks/${cask_token}.rb)"
+    # The test below installs and then uninstalls a cask of dnm, which would remove an installation of dnm from this Mac
+    # (it did, for 0.1.1), and the two casks conflict with each other. Refuse unless --uninstall-first says that is
+    # intended; the reinstall stage puts the removed cask back once the tap is pushed.
+    local installed_tokens
+    installed_tokens="$(installed_cask_tokens)"
+    [[ -n "$installed_tokens" ]] && cask_installed_at_start=true
+    [[ "$installed_tokens" != *$'\n'* ]] \
+        || die "both ${cask_token} and ${dev_cask_token} are installed, which their conflicts_with should prevent: uninstall one first"
+    # A record left by an earlier run names a cask this run did not remove.
+    "$cask_installed_at_start" || rm -f "$removed_cask_record"
+    if "$cask_installed_at_start" && ! "$uninstall_first"; then
+        die "${installed_tokens} is installed on this Mac, and the cask test would uninstall it. Run this stage again with --uninstall-first, push the tap, then run the reinstall stage."
     fi
     # brew puts the app in /Applications and refuses to replace one it did not install.
     local applications_directory="/Applications"
-    if [[ -e "${applications_directory}/${app_name}" ]] && ! "$cask_installed"; then
+    if [[ -e "${applications_directory}/${app_name}" ]] && ! "$cask_installed_at_start"; then
         die "${applications_directory}/${app_name} exists and was not installed by the cask: move it aside for the cask test"
     fi
     local is_draft
     is_draft="$(gh release view "$tag" --repo "$release_repository" --json isDraft -q .isDraft 2>/dev/null || printf 'missing')"
     [[ "$is_draft" == "false" ]] || die "${tag} is not published yet: the cask must point at a public download"
-    local cask
-    cask="$(render_cask)"
+    if "$dev"; then
+        [[ "$(gh release view "$tag" --repo "$release_repository" --json isPrerelease -q .isPrerelease)" == "true" ]] \
+            || die "${tag} is not a pre-release: a dev build must not look like a release"
+    fi
+    # The casks' SHA-256 is of the asset downloaded back from the release, never of the local file (docs/RELEASING.md);
+    # it must also be the zip that was notarized and verified here.
+    local downloaded="${temporary_directory}/published"
+    gh release download "$tag" --repo "$release_repository" --pattern "$zip_name" --dir "$downloaded" \
+        || die "could not download ${zip_name} from the release ${tag}"
+    cask_sha256="$(shasum -a 256 "${downloaded}/${zip_name}" | awk '{print $1}')"
+    [[ "$cask_sha256" == "$(recorded_sha256)" ]] || die "the published ${zip_name} does not match the recorded SHA-256"
+    log_result "the published ${zip_name} matches the recorded SHA-256"
 
-    # FR-011: audit and test from a local copy before anything reaches the tap.
+    local rendered="${artifact_directory}/casks" written_files=()
+    rm -rf "$rendered"
+    mkdir -p "$rendered"
+    if ! "$dev"; then
+        render_cask "packaging/${cask_token}.rb.template" "${rendered}/${cask_token}.rb" "$version"
+        written_files+=("${cask_token}.rb")
+    fi
+    # @dev never moves to a lower build number: a newer dev build stays until a newer release replaces it.
+    local tap_dev_cask="${tap_directory}/Casks/${dev_cask_token}.rb" current_build=""
+    [[ -f "$tap_dev_cask" ]] && current_build="$(dev_cask_build "$tap_dev_cask")"
+    if [[ -n "$current_build" ]] && ((10#$current_build > 10#$build_number)); then
+        "$dev" && die "Casks/${dev_cask_token}.rb already holds build ${current_build}, newer than ${build_number}"
+        print_colored "$COLOR_YELLOW" "Casks/${dev_cask_token}.rb holds build ${current_build}, newer than this release's ${build_number}: left as it is."
+        log_result "left Casks/${dev_cask_token}.rb at build ${current_build}, newer than this release"
+    else
+        local url="$dev_cask_release_url"
+        "$dev" && url="$dev_cask_dev_url"
+        render_cask "packaging/${dev_cask_token}.rb.template" "${rendered}/${dev_cask_token}.rb" "${version},${build_number}" "$url"
+        written_files+=("${dev_cask_token}.rb")
+    fi
+
+    # FR-011: audit and test from a local copy before anything reaches the tap. Every cask of the tap goes into the
+    # temporary tap, with its audit exceptions: brew fails a tap whose pre-release allowlist names a cask it does not
+    # have, and the two casks name each other in conflicts_with. Only the casks written here are audited.
     remove_temporary_tap
+    if [[ -d "$(brew --repository "$temporary_tap")" ]]; then
+        die "the temporary tap ${temporary_tap} is left from an earlier run and dnm is installed: delete its folder, $(brew --repository "$temporary_tap"), then run brew untrust --tap ${temporary_tap} (never brew untap --force: it would uninstall dnm), and run this stage again"
+    fi
     brew tap-new --no-git "$temporary_tap" >/dev/null
     trap 'cask_stage_exit' EXIT
     if brew_has_trust; then brew trust --tap "$temporary_tap" >/dev/null; fi
-    local local_tap
+    local local_tap file audit_tokens=()
     local_tap="$(brew --repository "$temporary_tap")"
     mkdir -p "${local_tap}/Casks"
-    cp "$cask" "${local_tap}/Casks/desktop-name-manager.rb"
+    cp "${tap_directory}"/Casks/*.rb "${local_tap}/Casks/"
+    if [[ -d "${tap_directory}/audit_exceptions" ]]; then
+        cp -R "${tap_directory}/audit_exceptions" "${local_tap}/"
+    fi
+    for file in "${written_files[@]}"; do
+        cp "${rendered}/${file}" "${local_tap}/Casks/${file}"
+        audit_tokens+=("${temporary_tap}/${file%.rb}")
+    done
     # --strict and --online (the download, checksum and livecheck work), but not --new: that applies Homebrew's own
     # cask repository's acceptance rules, such as a minimum number of GitHub stars, which a personal tap does not need.
-    brew audit --cask --strict --online "${temporary_tap}/desktop-name-manager"
-    log_result "brew audit --cask --strict --online passed"
+    brew audit --cask --strict --online "${audit_tokens[@]}"
+    log_result "brew audit --cask --strict --online passed for ${written_files[*]}"
 
-    # The audit and the downloads have passed, so only now is an installation removed (the test installs the cask under
-    # its real name, which collides with it).
-    if "$cask_installed"; then
-        print_colored "$COLOR_BRIGHTYELLOW" "Uninstalling desktop-name-manager for the test (--uninstall-first); the reinstall stage restores it."
-        brew uninstall --cask "$real_cask"
+    # The audit and the downloads have passed, so only now is an installation removed (the test installs a cask of dnm,
+    # which collides with it).
+    if "$cask_installed_at_start"; then
+        print_colored "$COLOR_BRIGHTYELLOW" "Uninstalling ${installed_tokens} for the test (--uninstall-first); the reinstall stage restores it."
+        mkdir -p "$(dirname "$removed_cask_record")"
+        printf '%s\n' "$installed_tokens" >"$removed_cask_record"
+        brew uninstall --cask "${published_tap}/${installed_tokens}"
         cask_uninstalled_for_test=true
-        log_result "uninstalled the cask installed on this Mac for the cask test; run the reinstall stage after the tap is pushed"
+        log_result "uninstalled ${installed_tokens} from this Mac for the cask test; run the reinstall stage after the tap is pushed"
     fi
-    brew install --cask "${temporary_tap}/desktop-name-manager"
+    brew install --cask "${temporary_tap}/${published_cask}"
     local prefix main_version alias_version
     prefix="$(brew --prefix)"
     # Shell completions (spec 007): installed with the cask, and gone with it.
@@ -682,11 +853,11 @@ stage_cask() {
         app_problem="the installed app's signature does not verify"
     elif [[ "$(plutil -extract CFBundleShortVersionString raw -o - "${installed_app}/Contents/Info.plist")" != "$version" \
         || "$(plutil -extract CFBundleVersion raw -o - "${installed_app}/Contents/Info.plist")" != "$build_number" ]]; then
-        app_problem="the installed app does not carry ${release_display}"
+        app_problem="the installed app does not carry ${version} build ${build_number}"
     elif [[ "$("${installed_app}/Contents/Helpers/dnm" --version)" != "$release_display" ]]; then
         app_problem="the dnm inside the installed app does not report ${release_display}"
     fi
-    brew uninstall --cask "${temporary_tap}/desktop-name-manager"
+    brew uninstall --cask "${temporary_tap}/${published_cask}"
     [[ -z "$app_problem" ]] || die "after a local install, ${app_problem}"
     [[ ! -e "$installed_app" ]] || die "uninstalling left the app behind"
     [[ "$main_version" == "$release_display" && "$alias_version" == "$release_display" ]] \
@@ -697,56 +868,95 @@ stage_cask() {
     done
     [[ -z "$missing_completions" ]] || die "installing the cask did not put these completion files in place:${missing_completions}"
     [[ -z "$leftover_completions" ]] || die "uninstalling left these completion files behind:${leftover_completions}"
-    log_result "local install (the app in /Applications, signed, ${release_display}; dnm and desktop-name report ${release_display}), completion files in place and uninstall passed"
+    log_result "local install of ${published_cask} (the app in /Applications, signed, ${version} build ${build_number}; dnm and desktop-name report ${release_display}), completion files in place and uninstall passed"
     remove_temporary_tap
 
-    cp "$cask" "${tap_directory}/Casks/desktop-name-manager.rb"
-    log_result "wrote Casks/desktop-name-manager.rb into the tap clone (not pushed)"
+    local add_paths=() commit_message="desktop-name-manager ${version}"
+    "$dev" && commit_message="${dev_cask_token} ${version},${build_number}"
+    for file in "${written_files[@]}"; do
+        cp "${rendered}/${file}" "${tap_directory}/Casks/${file}"
+        add_paths+=("Casks/${file}")
+    done
+    log_result "wrote ${add_paths[*]} into the tap clone (not pushed)"
     print_colored "$COLOR_GREEN" "Review, then commit and push the tap yourself:"
     print_colored "$COLOR_GREEN" "  git -C '${tap_directory}' diff"
-    print_colored "$COLOR_GREEN" "  git -C '${tap_directory}' add Casks/desktop-name-manager.rb"
-    print_colored "$COLOR_GREEN" "  git -C '${tap_directory}' commit -m 'desktop-name-manager ${version}'"
+    print_colored "$COLOR_GREEN" "  git -C '${tap_directory}' add ${add_paths[*]}"
+    print_colored "$COLOR_GREEN" "  git -C '${tap_directory}' commit -m '${commit_message}'"
     print_colored "$COLOR_GREEN" "  git -C '${tap_directory}' push"
 }
 
-# Put the cask back on this Mac after the cask stage uninstalled it: wait until the tap serves this version (a push is
-# not visible at once; the first install after the 0.1.2 push got 0.1.1), install or upgrade, and check what a user sees.
+# Put back the cask the cask stage uninstalled: wait until the tap serves this build (a push is not visible at once; the
+# first install after the 0.1.2 push got 0.1.1), install or upgrade, and check what a user sees. The track this Mac is on
+# never changes here: if the cask stage removed the other track's cask (a release-track Mac, after a dev build's
+# cask stage), that one is put back, as the tap serves it.
 stage_reinstall() {
-    require_go "install or upgrade desktop-name-manager ${version} from the tap on this Mac"
     require_command brew
-    local tap_cask="inquinity/tap/desktop-name-manager" served="" attempt
-    for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    local token="$published_cask"
+    if [[ -s "$removed_cask_record" ]]; then
+        token="$(cat "$removed_cask_record")"
+    elif "$dev"; then
+        # Nothing was removed: installing @dev now would put this Mac on the dev track, which is a choice of its own.
+        print_colored "$COLOR_YELLOW" "The cask stage removed no cask from this Mac, so there is nothing to put back. To follow dev builds here, see \"Dev builds\" in the README."
+        return 0
+    fi
+    [[ "$token" == "$cask_token" || "$token" == "$dev_cask_token" ]] \
+        || die "${removed_cask_record#"${repository_root}"/} names an unknown cask: ${token}"
+    local other_token="$dev_cask_token"
+    [[ "$token" == "$dev_cask_token" ]] && other_token="$cask_token"
+    [[ -z "$(installed_cask_tokens | grep -xF "$other_token" || true)" ]] \
+        || die "${other_token} is installed on this Mac; reinstall does not switch tracks (see the README's \"Dev builds\")"
+    # The cask is put back at this build when the cask stage wrote it (a release writes @dev too, so a dev-track Mac
+    # moves on to the release): wait for the tap to serve that version, then check it. A cask the stage did not write
+    # (the release cask, after a dev build) is put back as the tap serves it.
+    local this_build=false expected_cask_version="" rendered_cask="${artifact_directory}/casks/${token}.rb"
+    if [[ -f "$rendered_cask" ]]; then
+        this_build=true
+        expected_cask_version="$(sed -n 's/^[[:space:]]*version "\([^"]*\)".*/\1/p' "$rendered_cask" | head -n 1)"
+        [[ -n "$expected_cask_version" ]] || die "no version in ${rendered_cask#"${repository_root}"/}"
+    fi
+    require_go "install or upgrade ${token} from the tap on this Mac"
+    local tap_cask="${published_tap}/${token}" served="" attempt
+    if "$this_build"; then
+        for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            brew update >/dev/null 2>&1 || true
+            # The first line is "<name>: <version>", or "<name>: <installed> → <available>" when an upgrade is pending:
+            # take the last version (with its ",<n>" for @dev).
+            # (|| true: a tap that does not serve the cask yet is a reason to wait, not to stop under pipefail.)
+            served="$(brew info --cask "$tap_cask" 2>/dev/null | sed -n 1p | { grep -oE '[0-9]+\.[0-9]+\.[0-9]+(,[0-9]+)?' || true; } | tail -n 1)"
+            [[ "$served" == "$expected_cask_version" ]] && break
+            print_colored "$COLOR_YELLOW" "The tap serves ${served:-nothing} for ${token} (waiting for ${expected_cask_version}; try ${attempt} of 12)..."
+            sleep 10
+        done
+        [[ "$served" == "$expected_cask_version" ]] || die "the tap does not serve ${token} ${expected_cask_version} after two minutes: is the tap pushed?"
+    else
         brew update >/dev/null 2>&1 || true
-        # The first line is "<name>: <version>", or "<name>: <installed> → <available>" when an upgrade is pending: take the last version.
-        served="$(brew info --cask "$tap_cask" 2>/dev/null | sed -n 1p | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | tail -n 1)"
-        [[ "$served" == "$version" ]] && break
-        print_colored "$COLOR_YELLOW" "The tap serves ${served:-nothing} (waiting for ${version}; try ${attempt} of 12)..."
-        sleep 10
-    done
-    [[ "$served" == "$version" ]] || die "the tap does not serve ${version} after two minutes: is the tap pushed?"
-    local installed prefix reported alias_reported completion_file
+    fi
+    local installed="" version_folder
     # The installed version is the (last) version folder of the cask in the Caskroom; the glob skips ".metadata".
-    installed=""
-    local version_folder
-    for version_folder in "$(brew --caskroom)/desktop-name-manager"/*/; do
+    for version_folder in "$(brew --caskroom)/${token}"/*/; do
         [[ -d "$version_folder" ]] && installed="$(basename "$version_folder")"
     done
     if [[ -z "$installed" ]]; then
         brew install --cask "$tap_cask"
-    elif [[ "$installed" != "$version" ]]; then
+    elif "$this_build" && [[ "$installed" != "$expected_cask_version" ]]; then
         brew upgrade --cask "$tap_cask"
     fi
+    local prefix reported alias_reported completion_file
     prefix="$(brew --prefix)"
     reported="$("${prefix}/bin/dnm" --version)"
     alias_reported="$("${prefix}/bin/desktop-name" --version)"
-    [[ "$reported" == "$release_display" && "$alias_reported" == "$release_display" ]] \
-        || die "after the reinstall, dnm reports ${reported} and desktop-name ${alias_reported}, not ${release_display}"
-    [[ "$(plutil -extract CFBundleShortVersionString raw -o - "/Applications/${app_name}/Contents/Info.plist" 2>/dev/null)" == "$version" ]] \
-        || die "after the reinstall, the app in /Applications is not ${version}"
+    [[ "$reported" == "$alias_reported" ]] || die "after the reinstall, dnm reports ${reported} but desktop-name ${alias_reported}"
+    if "$this_build"; then
+        [[ "$reported" == "$release_display" ]] || die "after the reinstall, dnm reports ${reported}, not ${release_display}"
+        [[ "$(plutil -extract CFBundleShortVersionString raw -o - "/Applications/${app_name}/Contents/Info.plist" 2>/dev/null)" == "$version" \
+            && "$(plutil -extract CFBundleVersion raw -o - "/Applications/${app_name}/Contents/Info.plist" 2>/dev/null)" == "$build_number" ]] \
+            || die "after the reinstall, the app in /Applications is not ${version} build ${build_number}"
+    fi
     while IFS= read -r completion_file; do
         [[ -e "$completion_file" ]] || die "after the reinstall, ${completion_file} is not in place"
     done < <(completion_files)
-    log_result "reinstall: dnm reports ${release_display} from the tap, the app is in /Applications, completion files in place"
+    rm -f "$removed_cask_record"
+    log_result "reinstall: ${token} from the tap; dnm reports ${reported}, the app is in /Applications, completion files in place"
 }
 
 stage_record() {
@@ -779,5 +989,9 @@ if "$dry_run" && [[ "$stage" != "check" && "$stage" != "build" ]]; then
     exit 0
 fi
 
-print_colored "$COLOR_BRIGHTYELLOW" "Release ${version}: ${stage}${dry_run_note}"
+if "$dev"; then
+    print_colored "$COLOR_BRIGHTYELLOW" "Dev build ${tag}: ${stage}${dry_run_note}"
+else
+    print_colored "$COLOR_BRIGHTYELLOW" "Release ${version}: ${stage}${dry_run_note}"
+fi
 "stage_${stage}"

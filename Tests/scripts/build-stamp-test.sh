@@ -95,6 +95,26 @@ expect_equal "a release build says so" "release" "$(stamp_value kind)"
 status=0; stamp --release --bump || status=$?
 expect_equal "--release and --bump do not go together" "2" "$status"
 
+# A published dev build (docs/RELEASING.md, "Dev track"): the number comes from its dev-<version>-<n> tag.
+reading_before="$("${scratch}/scripts/build-id" --number)"
+stamp --dev-build 112
+expect_equal "a dev build carries the number it is given" "112" "$(stamp_value build)"
+expect_equal "a dev build says so" "dev" "$(stamp_value kind)"
+expect_equal "a dev build carries its commit" "$(scratch_git rev-parse --short=7 HEAD)" "$(stamp_value commit)"
+expect_equal "a dev build is never counted" "$reading_before" "$("${scratch}/scripts/build-id" --number)"
+status=0; stamp --dev-build 112 --bump || status=$?
+expect_equal "--dev-build and --bump do not go together" "2" "$status"
+status=0; stamp --dev-build 112 --release || status=$?
+expect_equal "--dev-build and --release do not go together" "2" "$status"
+status=0; stamp --dev-build || status=$?
+expect_equal "--dev-build needs a number" "2" "$status"
+status=0; stamp --dev-build abc || status=$?
+expect_equal "--dev-build refuses a number that is not whole" "2" "$status"
+printf 'w\n' >"${scratch}/tracked.txt"
+status=0; stamp --dev-build 112 || status=$?
+expect_equal "a dev build refuses a dirty tree" "1" "$status"
+scratch_git checkout -- tracked.txt
+
 if ((failures > 0)); then
     print_colored "$COLOR_RED" "${failures} check(s) failed"
     exit 1

@@ -36,6 +36,24 @@ the app. The release is signed and notarized by Apple, with the ticket stapled t
 To build from source instead (Xcode 27 command-line tools): `just build-release`, then use
 `build.noindex/release/dnm`.
 
+### Dev builds
+
+Builds ahead of the next release are published too, for testing: signed and notarized like a release, listed as
+pre-releases on the [Releases](https://github.com/inquinity/desktop-name-manager/releases) page, and installed through
+their own cask, `desktop-name-manager@dev`. That cask follows whichever is newer, the latest dev build or the latest
+release, so `brew upgrade` moves you on to the release when it comes out. A dev build shows its commit in
+`dnm --version` and the About box (`0.6.1 build 112 · 1a2b3c4`).
+
+A Mac follows one track or the other. Both casks install the same app, so your labels and settings carry across:
+
+```sh
+brew uninstall --cask desktop-name-manager                   # leave the release track
+brew install --cask inquinity/tap/desktop-name-manager@dev   # follow dev builds
+```
+
+Back to releases only: `brew uninstall --cask desktop-name-manager@dev`, then
+`brew install --cask inquinity/tap/desktop-name-manager`.
+
 ## The app
 
 Desktop Name Manager is also a menu-bar app. It labels the Desktop on screen, with the same labels and files as
@@ -333,7 +351,7 @@ Good to know:
 ## Uninstall
 
 ```sh
-brew uninstall --cask desktop-name-manager
+brew uninstall --cask desktop-name-manager   # or desktop-name-manager@dev, if you follow dev builds
 ```
 
 This removes `dnm` and `desktop-name`. Your wallpapers stay exactly as they are, labeled ones included, and
@@ -368,7 +386,8 @@ just build-release  # optimized build: build.noindex/release/dnm (counted like j
 just version      # the version and build number from Version.xcconfig, e.g. "0.2.2 build 6"
 just bump <s>     # raise the target version above the latest release (minor or major); a release already starts the next revision
 just release      # cut a release of the target version in Version.xcconfig: new build number, notes, commit, signed tag
-just publish <stage> [--go]  # run a stage of scripts/release.sh for that version (see spec 005)
+just release --dev  # tag a dev build instead: the signed tag dev-<version>-<n> on HEAD, no commit
+just publish <stage> [--dev] [--go]  # run a stage of scripts/release.sh for that release or dev build (see spec 005)
 just dead-code     # unused-code scan (needs `brew install tiny-earth-moon/tap/outskirts`)
 just kit          # assemble the live-test kit to copy to another Mac
 ```
