@@ -54,10 +54,10 @@ downloaded back from the published release, compared with the one recorded at bu
 - [x] D4. `scripts/release.sh --dev` for every stage; the two-cask `cask` stage; `reinstall` puts back the removed cask.
 - [x] D5. The `@dev` cask template, `conflicts_with` in the release cask, the dev-build notes template.
 - [x] D6. Contracts, README ("Dev builds"), `CLAUDE.md`, release notes.
-- [ ] D7. The tap: `Casks/desktop-name-manager@dev.rb` at `0.6.0,109`, `conflicts_with` in the release cask, the
+- [x] D7. The tap: `Casks/desktop-name-manager@dev.rb` at `0.6.0,109`, `conflicts_with` in the release cask, the
   allowlist entry `"any"`, the README row (pushed with the maintainer's approval).
-- [ ] D8. The shared `docs/RELEASING.md` (Status, Project differences) changed in homebrew-tap and synced here.
-- [ ] D9. The first dev build, with the maintainer's approval of each outward stage.
+- [x] D8. The shared `docs/RELEASING.md` (Status, Project differences) changed in homebrew-tap and synced here.
+- [x] D9. The first dev build, with the maintainer's approval: `dev-0.6.1-110`, published 2026-12-13 as a pre-release; `@dev` at `0.6.1,110`, the release cask still at 0.6.0. Its cask stage found that the install test needed the other casks removed from the temporary tap (fixed in the same run).
 
 Risk: medium for the scripts and templates; each publish is high and has its own approval. Rollback: revert the commits;
 a published dev build is removed by deleting its pre-release and its `dev-*` tag; the tap commit is reverted on its own.
