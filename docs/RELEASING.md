@@ -233,11 +233,16 @@ A **published dev build** is signed and notarized like a release and published a
 On a Mac that should follow the dev track:
 
 ```bash
+brew update
 brew uninstall --cask <cask>
 brew install --cask inquinity/tap/<cask>@dev
 ```
 
-After that, `brew upgrade` brings whichever is newest. Back to releases only:
+`brew update` comes first because Homebrew refreshes its copy of the tap only about once a day, and
+`brew install` does not always refresh it: an install soon after a cask stage can read the previous
+`@dev` cask and install the build before (this happened on 2026-12-14, when `belvedere@dev` installed
+2.3.0 build 37 instead of 2.3.1 build 42). If it does, `brew update` then `brew upgrade --cask
+<cask>@dev` brings the right one. After that, `brew upgrade` brings whichever is newest. Back to releases only:
 `brew uninstall --cask <cask>@dev`, then `brew install --cask inquinity/tap/<cask>`.
 
 ## Dead code
@@ -350,4 +355,4 @@ The rules are the same everywhere; these are the places a project's stage list o
   It implements the [Dev track](#dev-track): a dev build's Release configuration is given the tag's build
   number and `SI_BUILD_COMMIT`, and its zip is `sidebar-icons-<v>-<n>.zip`. Until 1.0.0 a release is a
   pre-release too, so what tells the tracks apart is the `v` tag, which its release cask's `livecheck` matches.
-<!-- conventions-sha256: b33afa302af38a2b363ea247fbfaca47245b272771d4b8d9284a9fdd319e786a -->
+<!-- conventions-sha256: 97266105f1fa7b495e92f4f52ed88075dda344501d5d48b14a298d2f44ef39a1 -->
